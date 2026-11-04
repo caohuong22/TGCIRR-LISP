@@ -11,12 +11,25 @@ param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 # ===========================================================================
 $ErrorActionPreference = 'Stop'
 
-Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
+# Add-Type (WPF) can quyen tao window station. Trong phien khong co desktop/station
+# (IDE, CI, tac vu chay nen) no nem Win32Exception "A required privilege is not held
+# by the client". Truong hop do BO QUA buoc icon thay vi lam chet ca package.ps1:
+# build van chay, chi la icon native giu nguyen ban da commit.
+$iconsOk = $true
+try {
+    Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 
-if (-not ('Tgirrr.CadLisp.ToolIcons' -as [type])) {
-    Add-Type -Path (Join-Path $Root 'src\shared\ToolIcons.cs') `
-        -ReferencedAssemblies PresentationCore, PresentationFramework, WindowsBase, System.Xaml
+    if (-not ('Tgirrr.CadLisp.ToolIcons' -as [type])) {
+        Add-Type -Path (Join-Path $Root 'src\shared\ToolIcons.cs') `
+            -ReferencedAssemblies PresentationCore, PresentationFramework, WindowsBase, System.Xaml
+    }
+} catch {
+    $iconsOk = $false
+    Write-Host ("Icon: bo qua buoc sinh BMP - khong tao duoc WPF trong phien nay ({0})" -f $_.Exception.Message) -ForegroundColor Yellow
+    Write-Host '      Icon native se giu nguyen ban hien co trong src\menu\icons.' -ForegroundColor Yellow
 }
+
+if ($iconsOk) {
 
 $catalog = ([System.IO.File]::ReadAllText((Join-Path $Root 'src\catalog\tools.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json)
 
@@ -47,3 +60,7 @@ foreach ($t in $catalog.tools) {
     $count += 2
 }
 Write-Host ("Icon: {0} file BMP -> {1}" -f $count, $outDir) -ForegroundColor Green
+
+} else {
+    Write-Host 'Icon: khong sinh lai BMP (giu nguyen file trong src\menu\icons).' -ForegroundColor DarkGray
+}

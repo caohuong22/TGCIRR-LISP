@@ -1,80 +1,195 @@
 {
   "$comment": "NGUON THAT DUY NHAT cho metadata cong cu TGIRR (ten lenh, nhan, tooltip, nhom, menu, docs). scripts/gen-catalog.ps1 sinh: src/menu/TGIRR_CAD.mnu, bang lenh trong docs/COMMANDS.md, src/shared/ToolCatalog.generated.cs (palette + Quick Tools + Ribbon tooltip). SUA FILE NAY, KHONG sua cac file sinh.",
   "groups": [
-    { "key": "BOUNDARY", "title": "RANH GIỚI & BIÊN DẠNG", "accent": "Cyan" },
-    { "key": "DESIGN", "title": "THIẾT KẾ & HỆ THỐNG", "accent": "Green" },
-    { "key": "UTIL", "title": "GHI CHÚ & TIỆN ÍCH", "accent": "Amber" },
-    { "key": "PRINT", "title": "IN ẤN & KHUNG TÊN", "accent": "Green" }
+    {
+      "key": "BOUNDARY",
+      "title": "RANH GIỚI & BIÊN DẠNG",
+      "accent": "Cyan"
+    },
+    {
+      "key": "DESIGN",
+      "title": "THIẾT KẾ & HỆ THỐNG",
+      "accent": "Green"
+    },
+    {
+      "key": "UTIL",
+      "title": "GHI CHÚ & TIỆN ÍCH",
+      "accent": "Amber"
+    },
+    {
+      "key": "PRINT",
+      "title": "IN ẤN & KHUNG TÊN",
+      "accent": "Green"
+    }
   ],
   "ribbonPanels": [
     {
       "title": "CHỌN",
       "items": [
-        { "id": "SBS" },
-        { "id": "SBSE" },
-        { "id": "SCH" }
+        {
+          "id": "SBS"
+        },
+        {
+          "id": "SBSE"
+        },
+        {
+          "id": "SCH"
+        }
       ]
     },
     {
       "title": "RANH GIỚI",
       "items": [
-        { "id": "HBD" },
-        { "id": "JH" },
-        { "id": "SP2PL" },
-        { "id": "CVPL" }
+        {
+          "id": "HBD"
+        },
+        {
+          "id": "JH"
+        },
+        {
+          "id": "SP2PL"
+        },
+        {
+          "id": "CVPL"
+        }
       ]
     },
     {
       "title": "ĐO",
       "items": [
-        { "id": "TL" }
+        {
+          "id": "TL"
+        },
+        {
+          "id": "TDL"
+        },
+        {
+          "id": "QLD"
+        }
       ]
     },
     {
       "title": "VĂN BẢN",
       "items": [
-        { "id": "CPLUS" },
-        { "id": "TGN" },
-        { "id": "DOITEXT" },
-        { "id": "DOIMTEXT" }
+        {
+          "id": "CPLUS"
+        },
+        {
+          "id": "TGN"
+        },
+        {
+          "id": "DOITEXT"
+        },
+        {
+          "id": "DOIMTEXT"
+        }
       ]
     },
     {
       "title": "LAYER",
       "items": [
-        { "id": "TGL" },
-        { "id": "TGLADD" }
+        {
+          "id": "TGL"
+        },
+        {
+          "id": "TGLADD"
+        }
       ]
     },
     {
       "title": "NÉT VẼ",
       "items": [
-        { "id": "TNET" },
-        { "id": "VDNG" }
+        {
+          "id": "TNET"
+        },
+        {
+          "id": "VDNG"
+        }
       ]
     },
     {
       "title": "KHUNG TÊN",
       "items": [
-        { "id": "KHO" },
-        { "id": "TENBV" }
+        {
+          "id": "KHO"
+        },
+        {
+          "id": "TENBV"
+        },
+        {
+          "id": "DANHMUC"
+        },
+        {
+          "id": "IN"
+        }
       ]
     },
     {
       "title": "GIAO DIỆN",
       "items": [
-        { "id": "TGIRRPALETTE" },
-        { "id": "TGIRRQUICK" },
-        { "id": "TGIRRSETTINGS" }
+        {
+          "id": "TGIRRPALETTE"
+        },
+        {
+          "id": "TGIRRQUICK"
+        },
+        {
+          "id": "TGIRRSETTINGS"
+        }
       ]
     }
   ],
   "loadUnits": [
-    { "file": "SBS.lsp", "commands": [ "SBS", "SBSE", "SCH" ], "note": "Nhom chon doi tuong theo mau." },
-    { "file": "HBD.lsp", "commands": [ "HBD", "JH", "SP2PL" ], "note": "Nhom duong bao / gop hatch / spline sang polyline." },
-    { "file": "DOITEXT.lsp", "commands": [ "DOITEXT", "DOIMTEXT" ], "note": "Nhom chuyen doi Text <-> MText." },
-    { "file": "KHO.lsp", "commands": [ "KHO", "TENBV" ], "note": "Nhom khung ten ban ve (chen khung, dien thong tin)." },
-    { "file": "TGIRRBAR.lsp", "commands": [ "TGIRRBAR" ], "note": "Thanh cong cu icon native TGIRR CAD." }
+    {
+      "file": "SBS.lsp",
+      "commands": [
+        "SBS",
+        "SBSE",
+        "SCH"
+      ],
+      "note": "Nhom chon doi tuong theo mau."
+    },
+    {
+      "file": "HBD.lsp",
+      "commands": [
+        "HBD",
+        "JH",
+        "SP2PL"
+      ],
+      "note": "Nhom duong bao / gop hatch / spline sang polyline."
+    },
+    {
+      "file": "DOITEXT.lsp",
+      "commands": [
+        "DOITEXT",
+        "DOIMTEXT"
+      ],
+      "note": "Nhom chuyen doi Text <-> MText."
+    },
+    {
+      "file": "KHO.lsp",
+      "commands": [
+        "KHO",
+        "TENBV"
+      ],
+      "note": "Nhom khung ten ban ve (chen khung, dien thong tin)."
+    },
+    {
+      "file": "QLDIM.lsp",
+      "commands": [
+        "QLD",
+        "QLDX",
+        "QLDH"
+      ],
+      "note": "Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai."
+    },
+    {
+      "file": "TGIRRBAR.lsp",
+      "commands": [
+        "TGIRRBAR"
+      ],
+      "note": "Thanh cong cu icon native TGIRR CAD."
+    }
   ],
   "tools": [
     {
@@ -83,10 +198,17 @@
       "cmd": "HBD",
       "icon": "boundary",
       "label": "Bound Hatch",
-      "aliases": [ "BH", "TGBOUND" ],
+      "aliases": [
+        "BH",
+        "TGBOUND"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "RANH GIỚI",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": true,
       "requiresSelection": true,
       "runner": "command",
@@ -96,8 +218,15 @@
         "usage": "Chọn trước các Hatch rồi bấm nút, hoặc bấm nút rồi quét chọn. Tùy chọn M lọc theo mẫu cỏ, J tự hợp nhất mảng giáp nhau. Đường bao nằm trên layer TG-BOUND.",
         "command": "Lệnh: HBD (hoặc BH, TGBOUND)"
       },
-      "menu": { "tag": "HBD", "label": "Ve duong bao Hatch co (&HBD)", "help": "Ve duong bao Boundary Polyline xung quanh cac doi tuong Hatch co" },
-      "docs": { "section": "RANH GIỚI", "function": "Vẽ đường bao Polyline (Boundary) quanh Hatch cỏ, tự gán Layer `TG-BOUND`" }
+      "menu": {
+        "tag": "HBD",
+        "label": "Ve duong bao Hatch co (&HBD)",
+        "help": "Ve duong bao Boundary Polyline xung quanh cac doi tuong Hatch co"
+      },
+      "docs": {
+        "section": "RANH GIỚI",
+        "function": "Vẽ đường bao Polyline (Boundary) quanh Hatch cỏ, tự gán Layer `TG-BOUND`"
+      }
     },
     {
       "role": "tool",
@@ -105,10 +234,17 @@
       "cmd": "JH",
       "icon": "join-hatch",
       "label": "Gộp Hatch",
-      "aliases": [ "MH", "JOINHATCH" ],
+      "aliases": [
+        "MH",
+        "JOINHATCH"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "RANH GIỚI",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": true,
       "requiresSelection": true,
       "runner": "command",
@@ -118,8 +254,15 @@
         "usage": "Chọn 2 hoặc nhiều Hatch phân mảnh giáp nhau rồi bấm nút JH. Lệnh triệt tiêu vách ngăn ở giữa, tạo 1 Hatch mới và 1 đường bao chung.",
         "command": "Lệnh: JH (hoặc MH, JOINHATCH)"
       },
-      "menu": { "tag": "JH", "label": "Gop cac Hatch thanh 1 (&JH)", "help": "Gop cac Hatch phan manh giap nhau thanh 1 va tao duong bao chung" },
-      "docs": { "section": "RANH GIỚI", "function": "Gộp các Hatch phân mảnh giáp nhau thành 1 Hatch duy nhất + 1 Boundary chung" }
+      "menu": {
+        "tag": "JH",
+        "label": "Gop cac Hatch thanh 1 (&JH)",
+        "help": "Gop cac Hatch phan manh giap nhau thanh 1 va tao duong bao chung"
+      },
+      "docs": {
+        "section": "RANH GIỚI",
+        "function": "Gộp các Hatch phân mảnh giáp nhau thành 1 Hatch duy nhất + 1 Boundary chung"
+      }
     },
     {
       "role": "tool",
@@ -127,10 +270,17 @@
       "cmd": "SP2PL",
       "icon": "spline-polyline",
       "label": "Spline/Region sang Polyline",
-      "aliases": [ "REG2PL", "C2PL" ],
+      "aliases": [
+        "REG2PL",
+        "C2PL"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "RANH GIỚI",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -140,8 +290,15 @@
         "usage": "Bấm nút rồi quét chọn các SPLINE/REGION cần chuyển. Gõ REG2PL hoặc C2PL nếu quen tên cũ.",
         "command": "Lệnh: SP2PL (hoặc REG2PL, C2PL)"
       },
-      "menu": { "tag": "SP2PL", "label": "Chuyen SPLINE/REGION sang Polyline (&SP2PL)", "help": "Chuyen nhanh cac doi tuong SPLINE/REGION sang LWPOLYLINE khap kin" },
-      "docs": { "section": "RANH GIỚI", "function": "Chuyển đổi nhanh các đối tượng Spline và Region thành Polyline khép kín" }
+      "menu": {
+        "tag": "SP2PL",
+        "label": "Chuyen SPLINE/REGION sang Polyline (&SP2PL)",
+        "help": "Chuyen nhanh cac doi tuong SPLINE/REGION sang LWPOLYLINE khap kin"
+      },
+      "docs": {
+        "section": "RANH GIỚI",
+        "function": "Chuyển đổi nhanh các đối tượng Spline và Region thành Polyline khép kín"
+      }
     },
     {
       "role": "tool",
@@ -150,10 +307,18 @@
       "managed": true,
       "icon": "convert-polyline",
       "label": "Convert sang Polyline",
-      "aliases": [ "CVP", "CVPLG", "CV2PL" ],
+      "aliases": [
+        "CVP",
+        "CVPLG",
+        "CV2PL"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "RANH GIỚI",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": true,
       "requiresSelection": false,
       "runner": "command",
@@ -163,8 +328,15 @@
         "usage": "Bấm nút rồi quét chọn đối tượng cần chuyển. ARC/CIRCLE chuyển chính xác bằng bulge; SPLINE/ELLIPSE rời rạc 128 điểm mẫu.",
         "command": "Lệnh: CVPL (hoặc CVP, CVPLG)"
       },
-      "menu": { "tag": "CVPL", "label": "Chuyen LINE/ARC/CIRCLE/SPLINE sang Polyline (&CVPL)", "help": "Chuyen LINE/ARC/CIRCLE/ELLIPSE/SPLINE/POLYLINE/REGION sang LWPOLYLINE (CVPLG giu nguon)" },
-      "docs": { "section": "RANH GIỚI", "function": "Convert LINE, ARC, CIRCLE, ELLIPSE, SPLINE, POLYLINE kiểu cũ, REGION sang LWPOLYLINE (xóa nguồn); `CVPLG` giữ nguồn" }
+      "menu": {
+        "tag": "CVPL",
+        "label": "Chuyen LINE/ARC/CIRCLE/SPLINE sang Polyline (&CVPL)",
+        "help": "Chuyen LINE/ARC/CIRCLE/ELLIPSE/SPLINE/POLYLINE/REGION sang LWPOLYLINE (CVPLG giu nguon)"
+      },
+      "docs": {
+        "section": "RANH GIỚI",
+        "function": "Convert LINE, ARC, CIRCLE, ELLIPSE, SPLINE, POLYLINE kiểu cũ, REGION sang LWPOLYLINE (xóa nguồn); `CVPLG` giữ nguồn"
+      }
     },
     {
       "role": "tool",
@@ -175,7 +347,11 @@
       "aliases": [],
       "group": "BOUNDARY",
       "ribbonPanel": "CHỌN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -185,8 +361,15 @@
         "usage": "Chọn Polyline kín làm vùng bao, chọn một đối tượng mẫu; các đối tượng giống mẫu nằm phần lớn trong vùng sẽ được chọn.",
         "command": "Lệnh: SBS"
       },
-      "menu": { "tag": "SBS", "label": "Chon doi tuong giong mau (&SBS)", "help": "Chon cac doi tuong giong mau nam phan lon trong Polyline kin" },
-      "docs": { "section": "CHỌN", "function": "Chọn đối tượng giống mẫu nằm phần lớn trong Polyline kín" }
+      "menu": {
+        "tag": "SBS",
+        "label": "Chon doi tuong giong mau (&SBS)",
+        "help": "Chon cac doi tuong giong mau nam phan lon trong Polyline kin"
+      },
+      "docs": {
+        "section": "CHỌN",
+        "function": "Chọn đối tượng giống mẫu nằm phần lớn trong Polyline kín"
+      }
     },
     {
       "role": "tool",
@@ -194,10 +377,17 @@
       "cmd": "SBSE",
       "icon": "select-exact",
       "label": "Chọn chính xác",
-      "aliases": [ "SBE", "SE" ],
+      "aliases": [
+        "SBE",
+        "SE"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "CHỌN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -207,8 +397,15 @@
         "usage": "Chọn Polyline kín làm vùng bao rồi chọn một đối tượng mẫu. Chỉ đối tượng trùng khớp hoàn toàn (nội dung chữ, tên block kể cả Dynamic Block) nằm trong vùng được chọn.",
         "command": "Lệnh: SBSE (hoặc SBE, SE)"
       },
-      "menu": { "tag": "SBSE", "label": "Chon chinh xac theo mau (trung chu) (&SBSE)", "help": "Chon chinh xac doi tuong theo mau trong bien kin (trung ca noi dung TEXT/MTEXT)" },
-      "docs": { "section": "CHỌN", "function": "Chọn chính xác theo mẫu trong Polyline kín (bắt buộc trùng nội dung chữ TEXT/MTEXT, tên Block)" }
+      "menu": {
+        "tag": "SBSE",
+        "label": "Chon chinh xac theo mau (trung chu) (&SBSE)",
+        "help": "Chon chinh xac doi tuong theo mau trong bien kin (trung ca noi dung TEXT/MTEXT)"
+      },
+      "docs": {
+        "section": "CHỌN",
+        "function": "Chọn chính xác theo mẫu trong Polyline kín (bắt buộc trùng nội dung chữ TEXT/MTEXT, tên Block)"
+      }
     },
     {
       "role": "tool",
@@ -216,10 +413,16 @@
       "cmd": "SCH",
       "icon": "select-hatch",
       "label": "Chọn Hatch cùng mẫu",
-      "aliases": [ "SH" ],
+      "aliases": [
+        "SH"
+      ],
       "group": "BOUNDARY",
       "ribbonPanel": "CHỌN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -229,8 +432,15 @@
         "usage": "Chọn một Hatch làm mẫu, rồi quét vùng cần lọc; nhấn Enter để tìm trong toàn bộ bản vẽ hiện hành.",
         "command": "Lệnh: SCH (hoặc SH)"
       },
-      "menu": { "tag": "SCH", "label": "Chon Hatch cung mau (&SCH)", "help": "Chon nhanh Hatch cung layer, mau va pattern theo Hatch mau" },
-      "docs": { "section": "CHỌN", "function": "Chọn nhanh Hatch cùng layer, màu và pattern theo Hatch mẫu" }
+      "menu": {
+        "tag": "SCH",
+        "label": "Chon Hatch cung mau (&SCH)",
+        "help": "Chon nhanh Hatch cung layer, mau va pattern theo Hatch mau"
+      },
+      "docs": {
+        "section": "CHỌN",
+        "function": "Chọn nhanh Hatch cùng layer, màu và pattern theo Hatch mẫu"
+      }
     },
     {
       "role": "tool",
@@ -242,7 +452,11 @@
       "aliases": [],
       "group": "DESIGN",
       "ribbonPanel": "NÉT VẼ",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -252,8 +466,16 @@
         "usage": "Chọn Boundary kín (LWPOLYLINE/CIRCLE), đặt khoảng cách dây và khoảng lùi rồi bấm RẢI DÂY. Mặc định hàng dây thẳng song song trục dài của Boundary.",
         "command": "Lệnh: VDNG"
       },
-      "menu": { "tag": "VDNG", "label": "Rai day nho giot (&VDNG)", "help": "Ve day nho giot ben trong Boundary kin", "separatorBefore": true },
-      "docs": { "section": "TƯỚI", "function": "Vẽ dây nhỏ giọt bên trong Boundary kín (tự tạo layer `TG-DRIP`) — chọn hướng dây thủ công, nối zigzag liên tục, ghi chú + thống kê chiều dài" }
+      "menu": {
+        "tag": "VDNG",
+        "label": "Rai day nho giot (&VDNG)",
+        "help": "Ve day nho giot ben trong Boundary kin",
+        "separatorBefore": true
+      },
+      "docs": {
+        "section": "TƯỚI",
+        "function": "Vẽ dây nhỏ giọt bên trong Boundary kín (tự tạo layer `TG-DRIP`) — chọn hướng dây thủ công, nối zigzag liên tục, ghi chú + thống kê chiều dài"
+      }
     },
     {
       "role": "tool",
@@ -265,7 +487,11 @@
       "aliases": [],
       "group": "DESIGN",
       "ribbonPanel": "NÉT VẼ",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "window",
@@ -275,8 +501,15 @@
         "usage": "Nhập tên, đoạn gạch, khoảng trống, nội dung chữ và tỷ lệ; xem trước rồi bấm Tạo và nạp vào CAD.",
         "command": "Cửa sổ: TNET"
       },
-      "menu": { "tag": "TNET", "label": "Tao net ve co chu (&TNET)", "help": "Mo hop thoai tao/chinh sua net ve co chu (file LIN)" },
-      "docs": { "section": "NÉT VẼ", "function": "Mở hộp thoại tạo/chỉnh sửa nét vẽ có chữ (file LIN); tự đo chiều dài vùng chữ trong CAD để căn chữ cân giữa hai đoạn gạch" }
+      "menu": {
+        "tag": "TNET",
+        "label": "Tao net ve co chu (&TNET)",
+        "help": "Mo hop thoai tao/chinh sua net ve co chu (file LIN)"
+      },
+      "docs": {
+        "section": "NÉT VẼ",
+        "function": "Mở hộp thoại tạo/chỉnh sửa nét vẽ có chữ (file LIN); tự đo chiều dài vùng chữ trong CAD để căn chữ cân giữa hai đoạn gạch"
+      }
     },
     {
       "role": "tool",
@@ -288,7 +521,11 @@
       "aliases": [],
       "group": "DESIGN",
       "ribbonPanel": "LAYER",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -298,8 +535,15 @@
         "usage": "Bấm nút: lệnh tự tạo các layer còn thiếu và giữ nguyên layer đã có.",
         "command": "Lệnh: TGL"
       },
-      "menu": { "tag": "TGL", "label": "Tao bo layer chuan (&TGL)", "help": "Tao bo layer tieu chuan va dat TG-DRIP lam layer hien hanh" },
-      "docs": { "section": "LAYER", "function": "Tạo bộ Layer tiêu chuẩn và đặt `TG-DRIP` làm layer hiện hành" }
+      "menu": {
+        "tag": "TGL",
+        "label": "Tao bo layer chuan (&TGL)",
+        "help": "Tao bo layer tieu chuan va dat TG-DRIP lam layer hien hanh"
+      },
+      "docs": {
+        "section": "LAYER",
+        "function": "Tạo bộ Layer tiêu chuẩn và đặt `TG-DRIP` làm layer hiện hành"
+      }
     },
     {
       "role": "tool",
@@ -311,7 +555,11 @@
       "aliases": [],
       "group": "DESIGN",
       "ribbonPanel": "LAYER",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -321,8 +569,15 @@
         "usage": "Nhập tên Layer, màu ACI và kiểu nét. Nếu Layer đã có trong kho, lệnh sẽ cập nhật cấu hình của Layer đó.",
         "command": "Lệnh: TGLADD"
       },
-      "menu": { "tag": "TGLADD", "label": "Them Layer vao kho (&TGLADD)", "help": "Tao/cap nhat Layer va luu mau, net vao kho Layer TGIRR" },
-      "docs": { "section": "LAYER", "function": "Thêm hoặc cập nhật Layer tùy chỉnh trong kho Layer TGIRR" }
+      "menu": {
+        "tag": "TGLADD",
+        "label": "Them Layer vao kho (&TGLADD)",
+        "help": "Tao/cap nhat Layer va luu mau, net vao kho Layer TGIRR"
+      },
+      "docs": {
+        "section": "LAYER",
+        "function": "Thêm hoặc cập nhật Layer tùy chỉnh trong kho Layer TGIRR"
+      }
     },
     {
       "role": "tool",
@@ -334,7 +589,11 @@
       "aliases": [],
       "group": "UTIL",
       "ribbonPanel": "ĐO",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": true,
       "requiresSelection": true,
       "runner": "command",
@@ -344,8 +603,86 @@
         "usage": "Chọn trước toàn bộ đối tượng rồi bấm nút, hoặc bấm nút rồi quét chọn khi được hỏi. Tổng chiều dài hiện trong hộp thoại và ở dòng lệnh.",
         "command": "Lệnh: TL (chọn trước hoặc chọn khi được hỏi)"
       },
-      "menu": { "tag": "TL", "label": "Tong chieu dai (&TL)", "help": "Cong tong chieu dai cac duong da chon truoc (hoac chon khi duoc hoi)", "separatorBefore": true },
-      "docs": { "section": "ĐO", "function": "Cộng tổng chiều dài các đường đã chọn trước (hoặc chọn khi được hỏi)" }
+      "menu": {
+        "tag": "TL",
+        "label": "Tong chieu dai (&TL)",
+        "help": "Cong tong chieu dai cac duong da chon truoc (hoac chon khi duoc hoi)",
+        "separatorBefore": true
+      },
+      "docs": {
+        "section": "ĐO",
+        "function": "Cộng tổng chiều dài các đường đã chọn trước (hoặc chọn khi được hỏi)"
+      }
+    },
+    {
+      "role": "tool",
+      "id": "TDL",
+      "cmd": "TDL",
+      "managed": true,
+      "icon": "dim-route",
+      "label": "Dim tuyến ống",
+      "aliases": [],
+      "group": "UTIL",
+      "ribbonPanel": "ĐO",
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
+      "keepSelection": true,
+      "requiresSelection": false,
+      "runner": "command",
+      "tip": {
+        "title": "TDL — Dim theo tuyến ống",
+        "desc": "Chọn tuyến ống (Line/Arc/Polyline), tool tự tách từng đoạn — kể cả cung tròn — rồi đặt dim thẳng hàng lệch về một phía. Dim nằm trên layer TG-DIM; chạy lại cho cùng tuyến sẽ thay dim cũ, không nhân bản.",
+        "usage": "Chọn tuyến → nhập khoảng lệch dim → chọn cách dim cung tròn (dây cung/bán kính/không) → chọn phía đặt dim (trái/phải hoặc click một điểm). Cài đặt được nhớ ở %APPDATA%\\TGIRR\\dim-route.txt cho lần sau.",
+        "command": "Lệnh: TDL"
+      },
+      "menu": {
+        "tag": "TDL",
+        "label": "Dim theo tuyen ong (&TDL)",
+        "help": "Dat dim thang hang cho tung doan cua tuyen ong, ke ca cung tron"
+      },
+      "docs": {
+        "section": "ĐO",
+        "function": "Đặt dim thẳng hàng cho từng đoạn của tuyến ống (hỗ trợ cung tròn), layer `TG-DIM`, chạy lại tự thay dim cũ"
+      }
+    },
+    {
+      "role": "tool",
+      "id": "QLD",
+      "cmd": "QLD",
+      "icon": "dim-manage",
+      "label": "Quản lý dim",
+      "aliases": [
+        "QLDX",
+        "QLDH"
+      ],
+      "group": "UTIL",
+      "ribbonPanel": "ĐO",
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
+      "keepSelection": false,
+      "requiresSelection": false,
+      "runner": "command",
+      "tip": {
+        "title": "QLD — Quản lý dim của TGIRR",
+        "desc": "Bảng quản lý riêng cho dim do TDL tạo: đếm theo từng tuyến, chọn tất cả, bật/tắt layer TG-DIM, chạy lại dim cho một tuyến, xoá dim của tuyến, dọn dim mồ côi (tuyến đã xoá), xoá tất cả.",
+        "usage": "Gõ QLD để mở bảng. QLDX = xoá hết dim của TGIRR (có xác nhận). QLDH = bật/tắt layer TG-DIM. Dim được nhận diện bằng XData TGIRR_DIM nên không lẫn với dim khác trong bản vẽ.",
+        "command": "Lệnh: QLD (kèm QLDX, QLDH)"
+      },
+      "menu": {
+        "tag": "QLD",
+        "label": "Quan ly dim TGIRR (&QLD)",
+        "help": "Xem/xoa/an-hien/chay lai dim do TDL tao (XData TGIRR_DIM)"
+      },
+      "docs": {
+        "section": "ĐO",
+        "function": "Quản lý dim riêng của TGIRR: đếm theo tuyến, chọn hết, bật/tắt layer, chạy lại, xoá theo tuyến / mồ côi / tất cả"
+      }
     },
     {
       "role": "tool",
@@ -357,7 +694,11 @@
       "aliases": [],
       "group": "UTIL",
       "ribbonPanel": "VĂN BẢN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "dialog",
@@ -367,8 +708,15 @@
         "usage": "Chọn phạm vi, số bắt đầu, bước nhảy, kích thước khung và chiều cao chữ trong hộp thoại; có thể sắp thứ tự thủ công, theo tọa độ hoặc theo một đường dẫn Polyline.",
         "command": "Lệnh: TGN"
       },
-      "menu": { "tag": "TGN", "label": "Danh so doi tuong / vung tuoi (&TGN)", "help": "Danh so doi tuong / vung tuoi bang nhan tron/ellipse" },
-      "docs": { "section": "ĐÁNH SỐ", "function": "Đánh số đối tượng / vùng tưới bằng nhãn tròn/ellipse" }
+      "menu": {
+        "tag": "TGN",
+        "label": "Danh so doi tuong / vung tuoi (&TGN)",
+        "help": "Danh so doi tuong / vung tuoi bang nhan tron/ellipse"
+      },
+      "docs": {
+        "section": "ĐÁNH SỐ",
+        "function": "Đánh số đối tượng / vùng tưới bằng nhãn tròn/ellipse"
+      }
     },
     {
       "role": "tool",
@@ -380,7 +728,11 @@
       "aliases": [],
       "group": "UTIL",
       "ribbonPanel": "VĂN BẢN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "dialog",
@@ -390,8 +742,15 @@
         "usage": "Chọn nội dung cần tăng trong UI rồi bấm liên tiếp các điểm đặt. Với Attribute, CPLUS copy nguyên Block và chỉ đổi đúng Attribute đã chọn.",
         "command": "Cửa sổ / Lệnh: CPLUS"
       },
-      "menu": { "tag": "CPLUS", "label": "Copy theo quy luật (&CPLUS)", "help": "Copy TEXT/MTEXT/Multileader/Attribute/Dimension theo quy luat" },
-      "docs": { "section": "VĂN BẢN", "function": "Copy TEXT/MTEXT/Multileader/Attribute/Dimension Override theo số, chữ A–Z hoặc danh sách" }
+      "menu": {
+        "tag": "CPLUS",
+        "label": "Copy theo quy luật (&CPLUS)",
+        "help": "Copy TEXT/MTEXT/Multileader/Attribute/Dimension theo quy luat"
+      },
+      "docs": {
+        "section": "VĂN BẢN",
+        "function": "Copy TEXT/MTEXT/Multileader/Attribute/Dimension Override theo số, chữ A–Z hoặc danh sách"
+      }
     },
     {
       "role": "tool",
@@ -399,10 +758,17 @@
       "cmd": "DOITEXT",
       "icon": "mtext-text",
       "label": "Đổi MText sang Text",
-      "aliases": [ "M2T", "MTEXT2TEXT" ],
+      "aliases": [
+        "M2T",
+        "MTEXT2TEXT"
+      ],
       "group": "UTIL",
       "ribbonPanel": "VĂN BẢN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -412,8 +778,15 @@
         "usage": "Chọn các MText cần chuyển, chọn chế độ List (gom danh sách) hoặc In-place (tại chỗ), rồi pick điểm đặt và khoảng cách dòng nếu chọn List.",
         "command": "Lệnh: DOITEXT (hoặc M2T, MTEXT2TEXT)"
       },
-      "menu": { "tag": "DOITEXT", "label": "Chuyen MText sang Text / Gom list (&DOITEXT)", "help": "Chuyen MText sang Text tai cho hoac gom nhieu MText thanh 1 danh sach cot thang hang" },
-      "docs": { "section": "VĂN BẢN", "function": "Chuyển MText sang Text tại chỗ hoặc gom nhiều MText thành 1 danh sách cột thẳng hàng" }
+      "menu": {
+        "tag": "DOITEXT",
+        "label": "Chuyen MText sang Text / Gom list (&DOITEXT)",
+        "help": "Chuyen MText sang Text tai cho hoac gom nhieu MText thanh 1 danh sach cot thang hang"
+      },
+      "docs": {
+        "section": "VĂN BẢN",
+        "function": "Chuyển MText sang Text tại chỗ hoặc gom nhiều MText thành 1 danh sách cột thẳng hàng"
+      }
     },
     {
       "role": "tool",
@@ -421,10 +794,17 @@
       "cmd": "DOIMTEXT",
       "icon": "text-mtext",
       "label": "Gộp Text thành MText",
-      "aliases": [ "T2M", "TEXT2MTEXT" ],
+      "aliases": [
+        "T2M",
+        "TEXT2MTEXT"
+      ],
       "group": "UTIL",
       "ribbonPanel": "VĂN BẢN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
@@ -434,8 +814,15 @@
         "usage": "Chọn các TEXT cần gộp, pick điểm chèn MTEXT (Enter để lấy điểm gốc trên cùng), rồi chọn xóa hay giữ TEXT gốc.",
         "command": "Lệnh: DOIMTEXT (hoặc T2M, TEXT2MTEXT)"
       },
-      "menu": { "tag": "DOIMTEXT", "label": "Gop nhieu Text thanh 1 MText (&T2M)", "help": "Gop cac dong TEXT thanh 1 MTEXT nhieu doan (Enter xuong dong trong MTEXT)" },
-      "docs": { "section": "VĂN BẢN", "function": "Gộp nhiều TEXT thành 1 MTEXT nhiều đoạn, giữ layer/style/màu/chiều cao/góc xoay/điểm bám dính" }
+      "menu": {
+        "tag": "DOIMTEXT",
+        "label": "Gop nhieu Text thanh 1 MText (&T2M)",
+        "help": "Gop cac dong TEXT thanh 1 MTEXT nhieu doan (Enter xuong dong trong MTEXT)"
+      },
+      "docs": {
+        "section": "VĂN BẢN",
+        "function": "Gộp nhiều TEXT thành 1 MTEXT nhiều đoạn, giữ layer/style/màu/chiều cao/góc xoay/điểm bám dính"
+      }
     },
     {
       "role": "tool",
@@ -446,18 +833,29 @@
       "aliases": [],
       "group": "PRINT",
       "ribbonPanel": "KHUNG TÊN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
       "tip": {
         "title": "KHO — Chèn khung bản vẽ trống",
         "desc": "Chèn khung bản vẽ trống TGIRR_TB_A2 (chỉ nét khung + các ô, không logo/chữ) vào Layout, tự scale theo khổ A1/A2/A3/A4. Thiếu file mẫu sẽ dùng khung đơn giản 180x70 mm.",
-        "usage": "Chạy trong Layout, chọn khổ giấy (mặc định A3). KHO chèn khung trống và tự đặt Page Setup: đúng khổ giấy, vùng in = Layout, tỷ lệ 1:1. Tự thêm TEXT/MTEXT vào các ô.",
+        "usage": "Chạy trong Layout, chọn khổ giấy (mặc định lấy khổ đã chọn trong hộp thoại TENBV). KHO chèn khung trống và tự đặt Page Setup: đúng khổ giấy, vùng in = Layout, tỷ lệ 1:1. Điền thông tin bằng TENBV.",
         "command": "Lệnh: KHO"
       },
-      "menu": { "tag": "KHO", "label": "Chen khung ban ve trong (&KHO)", "help": "Chen khung ban ve trong TGIRR_TB_A2 (A1/A2/A3/A4), chi co net khung va cac o" },
-      "docs": { "section": "IN ẤN", "function": "Chèn khung bản vẽ trống `TGIRR_TB_A2.dwg` (chỉ nét khung + ô) vào Layout theo khổ A1/A2/A3/A4; thiếu file mẫu thì dùng khung đơn giản `TGIRR_TB_<khổ>`" }
+      "menu": {
+        "tag": "KHO",
+        "label": "Chen khung ban ve trong (&KHO)",
+        "help": "Chen khung ban ve trong TGIRR_TB_A2 (A1/A2/A3/A4), chi co net khung va cac o"
+      },
+      "docs": {
+        "section": "IN ẤN",
+        "function": "Chèn khung bản vẽ trống `TGIRR_TB_A2.dwg` (chỉ nét khung + ô) vào Layout theo khổ A1/A2/A3/A4; thiếu file mẫu thì dùng khung đơn giản `TGIRR_TB_<khổ>`"
+      }
     },
     {
       "role": "tool",
@@ -468,18 +866,99 @@
       "aliases": [],
       "group": "PRINT",
       "ribbonPanel": "KHUNG TÊN",
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "keepSelection": false,
       "requiresSelection": false,
       "runner": "command",
       "tip": {
-        "title": "TENBV — Điền thông tin khung tên (khung đơn giản)",
-        "desc": "Điền/đồng bộ 12 trường của khung đơn giản dự phòng (khi thiếu TGIRR_TB_A2.dwg). Khung mẫu công ty không có attribute nên sửa trực tiếp trên bản vẽ.",
-        "usage": "Chọn T để áp dụng mọi layout hoặc L cho layout hiện tại, rồi nhập từng trường (Enter giữ giá trị cũ). Thông tin lưu trong bản vẽ nên mở lại vẫn còn.",
-        "command": "Lệnh: TENBV"
+        "title": "TENBV — Điền thông tin khung tên",
+        "desc": "Hộp thoại nhập thông tin dự án/bản vẽ (dự án, địa điểm, chủ đầu tư, TVGS, nhà thầu, hạng mục, tên bản vẽ, ký hiệu, tỷ lệ, ngày, người vẽ…) rồi tự điền vào khung tên theo vị trí đã hiệu chỉnh.",
+        "usage": "Điền thông tin, chọn khổ giấy, bấm Áp dụng. Lần đầu bấm \"Hiệu chỉnh vị trí\" (hoặc gõ TENBVCAL) để click vị trí từng ô một lần; hồ sơ lưu ở %APPDATA%\\TGIRR và dùng lại cho mọi bản vẽ (Nhập/Xuất hồ sơ để gửi đồng nghiệp).",
+        "command": "Lệnh: TENBV (hiệu chỉnh vị trí: TENBVCAL)"
       },
-      "menu": { "tag": "TENBV", "label": "Dien thong tin khung ten (&TENBV)", "help": "Dien/dong bo thong tin khung ten cho layout hien tai hoac tat ca layout" },
-      "docs": { "section": "IN ẤN", "function": "Điền/đồng bộ attribute của khung đơn giản dự phòng (dictionary `TGIRR_PROJECT`); khung mẫu công ty sửa trực tiếp" }
+      "menu": {
+        "tag": "TENBV",
+        "label": "Dien thong tin khung ten (&TENBV)",
+        "help": "Hop thoai nhap thong tin du an/ban ve roi dien vao khung ten"
+      },
+      "docs": {
+        "section": "IN ẤN",
+        "function": "Nhập thông tin dự án/bản vẽ bằng hộp thoại và điền vào khung tên theo vị trí (hiệu chỉnh bằng `TENBVCAL`)"
+      }
+    },
+    {
+      "role": "tool",
+      "id": "DANHMUC",
+      "cmd": "DANHMUC",
+      "managed": true,
+      "icon": "title-index",
+      "label": "Danh mục bản vẽ",
+      "aliases": [],
+      "group": "PRINT",
+      "ribbonPanel": "KHUNG TÊN",
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
+      "keepSelection": false,
+      "requiresSelection": false,
+      "runner": "command",
+      "tip": {
+        "title": "DANHMUC — Lập danh mục bản vẽ theo Layout",
+        "desc": "Quét MỌI layout của bản vẽ, đọc thông tin khung tên do TENBV ghi (MText + XData TGIRR_TB) rồi lập danh mục bản vẽ: chèn bảng AcDbTable vào layout chọn và/hoặc xuất CSV mở được bằng Excel.",
+        "usage": "Bấm nút hoặc gõ DANHMUC. Hộp thoại xem trước các dòng (STT, Layout, số bản vẽ, tên bản vẽ, tỷ lệ, khổ giấy, ngày…), tick chọn cột cần in, chọn Layout chèn bảng rồi pick điểm đặt; nút Xuất CSV ghi file UTF-8 (có BOM) cạnh file DWG. Layout chưa điền khung tên bằng TENBV sẽ để trống.",
+        "command": "Lệnh: DANHMUC"
+      },
+      "menu": {
+        "tag": "DANHMUC",
+        "label": "Danh muc ban ve theo Layout (&DANHMUC)",
+        "help": "Quet khung ten moi layout, chen bang danh muc (AcDbTable) va xuat CSV"
+      },
+      "docs": {
+        "section": "IN ẤN",
+        "function": "Lập danh mục bản vẽ theo Layout từ thông tin khung tên (`TENBV`): chèn bảng `AcDbTable` vào layout chọn + xuất CSV (UTF-8 BOM) mở bằng Excel"
+      }
+    },
+    {
+      "role": "tool",
+      "id": "IN",
+      "cmd": "IN",
+      "managed": true,
+      "icon": "print-profile",
+      "label": "In theo Layout",
+      "aliases": [
+        "TGIRRIN"
+      ],
+      "group": "PRINT",
+      "ribbonPanel": "KHUNG TÊN",
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
+      "keepSelection": false,
+      "requiresSelection": false,
+      "runner": "command",
+      "tip": {
+        "title": "TGIRRIN — Bảng quản lý profile in theo Layout",
+        "desc": "Bảng liệt kê MỌI layout của bản vẽ hiện hành kèm cấu hình in (page setup) đang dùng: máy in, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in theo màu. Chọn profile in đã lưu để áp cho một layout hoặc cho tất cả layout bằng PlotSettingsValidator.",
+        "usage": "Bấm nút hoặc gõ TGIRRIN. Bảng hiện từng layout + page setup hiện hành; chọn profile in ở ô chọn rồi bấm \"Áp cho dòng chọn\" hoặc \"Áp cho TẤT CẢ layout\". Phần dưới sửa/ lưu profile (tên, máy in .pc3, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in .ctb/.stb) và \"Lưu profile mới từ layout...\" để lấy nguyên page setup của một layout. Kho profile ở %APPDATA%\\TGIRR\\print-profiles.txt. Lệnh chỉ ĐẶT page setup, KHÔNG in.",
+        "command": "Lệnh: TGIRRIN"
+      },
+      "menu": {
+        "tag": "TGIRRIN",
+        "label": "Bang quan ly profile in theo Layout (TGIRRIN)",
+        "help": "Xem page setup tung layout, ap profile in da luu cho mot hoac tat ca layout"
+      },
+      "docs": {
+        "section": "IN ẤN",
+        "function": "Bảng quản lý profile in theo Layout: đọc page setup hiện hành của mọi layout, áp profile in đã lưu (máy in, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in màu) cho một hoặc tất cả layout bằng `PlotSettingsValidator` — không in thật"
+      }
     },
     {
       "role": "ui",
@@ -488,15 +967,27 @@
       "icon": "palette",
       "label": "Bảng công cụ Palette",
       "aliases": [],
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "tip": {
         "title": "TGIRRPALETTE — Bảng công cụ Palette",
         "desc": "Bật/tắt palette công cụ TGIRR CAD chứa toàn bộ lệnh theo nhóm.",
         "usage": "Palette tự nhớ vị trí, kích thước và trạng thái neo giữa các phiên CAD.",
         "command": "Lệnh: TGIRRPALETTE"
       },
-      "menu": { "tag": "PALETTE", "label": "Bang cong cu Palette (&PALETTE)", "help": "Bat hoac tat bang cong cu TGIRR CAD Palette", "separatorBefore": true },
-      "docs": { "section": "GIAO DIỆN", "function": "Bật/tắt bảng công cụ Palette (AutoCAD, ZWCAD & GstarCAD)" }
+      "menu": {
+        "tag": "PALETTE",
+        "label": "Bang cong cu Palette (&PALETTE)",
+        "help": "Bat hoac tat bang cong cu TGIRR CAD Palette",
+        "separatorBefore": true
+      },
+      "docs": {
+        "section": "GIAO DIỆN",
+        "function": "Bật/tắt bảng công cụ Palette (AutoCAD, ZWCAD & GstarCAD)"
+      }
     },
     {
       "role": "ui",
@@ -505,15 +996,26 @@
       "icon": "quick",
       "label": "Palette Quick Tools",
       "aliases": [],
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "tip": {
         "title": "TGIRRQUICK — Palette Quick Tools riêng",
         "desc": "Bật/tắt palette Quick Tools dockable riêng chứa các nút đã ghim ★.",
         "usage": "Bấm ★ ở một nút trên palette TGIRR CAD để ghim vào Quick Tools. Quick Tools tự mở khi có nút ghim và tự ẩn khi bỏ ghim hết.",
         "command": "Lệnh: TGIRRQUICK"
       },
-      "menu": { "tag": "QUICK", "label": "Palette Quick Tools da ghim (&QUICK)", "help": "Bat hoac tat palette Quick Tools rieng (cac nut da ghim vao Quick Tools)" },
-      "docs": { "section": "GIAO DIỆN", "function": "Bật/tắt palette Quick Tools riêng — chứa các nút đã ghim ★ (AutoCAD, ZWCAD & GstarCAD)" }
+      "menu": {
+        "tag": "QUICK",
+        "label": "Palette Quick Tools da ghim (&QUICK)",
+        "help": "Bat hoac tat palette Quick Tools rieng (cac nut da ghim vao Quick Tools)"
+      },
+      "docs": {
+        "section": "GIAO DIỆN",
+        "function": "Bật/tắt palette Quick Tools riêng — chứa các nút đã ghim ★ (AutoCAD, ZWCAD & GstarCAD)"
+      }
     },
     {
       "role": "ui",
@@ -522,15 +1024,27 @@
       "label": "Cài đặt nạp LISP",
       "icon": "settings",
       "aliases": [],
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "tip": {
         "title": "TGIRRSETTINGS — Cài đặt nạp LISP",
         "desc": "Bật/tắt nạp từng file AutoLISP của TGIRR để tránh xung đột với LISP khác.",
         "usage": "Mở hộp thoại, bỏ dấu các LISP không muốn nạp rồi bấm Lưu. LISP đã nạp trong phiên hiện tại không gỡ được, nên thay đổi áp dụng từ lần khởi động CAD sau.",
         "command": "Lệnh: TGIRRSETTINGS"
       },
-      "menu": { "tag": "SETTINGS", "label": "Cai dat nap LISP (&SETTINGS)", "help": "Bat/tat nap tung file AutoLISP cua TGIRR de tranh xung dot", "separatorBefore": true },
-      "docs": { "section": "GIAO DIỆN", "function": "Bật/tắt nạp từng file AutoLISP (SBS, HBD, DOITEXT, TGIRRBAR) để tránh xung đột" }
+      "menu": {
+        "tag": "SETTINGS",
+        "label": "Cai dat nap LISP (&SETTINGS)",
+        "help": "Bat/tat nap tung file AutoLISP cua TGIRR de tranh xung dot",
+        "separatorBefore": true
+      },
+      "docs": {
+        "section": "GIAO DIỆN",
+        "function": "Bật/tắt nạp từng file AutoLISP (SBS, HBD, DOITEXT, TGIRRBAR) để tránh xung đột"
+      }
     },
     {
       "role": "ui",
@@ -538,16 +1052,30 @@
       "cmd": "TGIRRBAR",
       "icon": "toolbar",
       "label": "Thanh công cụ icon",
-      "aliases": [ "TGIRRTB" ],
-      "hosts": [ "AutoCAD", "ZWCAD", "GstarCAD" ],
+      "aliases": [
+        "TGIRRTB"
+      ],
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
       "tip": {
         "title": "TGIRRBAR — Thanh công cụ icon native",
         "desc": "Bật thanh công cụ icon native (dock/kéo thả như toolbar CAD) chứa toàn bộ lệnh TGIRR, icon 16x16 và 32x32.",
         "usage": "Gõ TGIRRBAR: lệnh tự thêm thư mục chứa icon vào Support File Search Path, nạp TGIRR_CAD.mnu và bật thanh TGIRR CAD. Bấm chuột phải lên thanh để dock trái/phải/trên hoặc đổi sang icon lớn.",
         "command": "Lệnh: TGIRRBAR (hoặc TGIRRTB)"
       },
-      "menu": { "tag": "BAR", "label": "Bat thanh cong cu icon (&TGIRRBAR)", "help": "Bat thanh cong cu icon native (toolbar TGIRR CAD) tu file TGIRR_CAD.mnu", "separatorBefore": true },
-      "docs": { "section": "GIAO DIỆN", "function": "Bật thanh công cụ icon native (toolbar ***TOOLBARS trong TGIRR_CAD.mnu)" }
+      "menu": {
+        "tag": "BAR",
+        "label": "Bat thanh cong cu icon (&TGIRRBAR)",
+        "help": "Bat thanh cong cu icon native (toolbar TGIRR CAD) tu file TGIRR_CAD.mnu",
+        "separatorBefore": true
+      },
+      "docs": {
+        "section": "GIAO DIỆN",
+        "function": "Bật thanh công cụ icon native (toolbar ***TOOLBARS trong TGIRR_CAD.mnu)"
+      }
     }
   ]
 }

@@ -79,7 +79,10 @@ internal static class Program {
   Check("menu co phan HELPSTRINGS", menu.Contains("***HELPSTRINGS"));
   foreach (TgToolInfo t in all) {
    Check("menu co item " + t.MenuTag, menu.Contains("ID_TGIRR_" + t.MenuTag));
-   Check("menu go dung lenh " + t.Cmd, Norm(menu).Contains("^C^C" + t.Cmd + "\n"));
+   string macro = (t.KeepSelection ? "" : "^C^C") + t.Cmd + "\n";
+   Check("menu go dung lenh " + t.Cmd, Norm(menu).Contains(macro));
+   if (t.KeepSelection)
+    Check("menu giu pickset cho " + t.Cmd, !Norm(menu).Contains("^C^C" + t.Cmd));
    Check("menu co helpstring " + t.MenuTag, HelpDefined(menu, t.MenuTag));
   }
   Check("menu khong con item la", MenuItemsKnown(menu, all));
@@ -216,6 +219,33 @@ internal static class Program {
    && packageContents.Contains("ModuleName=\"./Contents/Lisp/TGIRRBAR.lsp\" LoadOnAutoCADStartup"));
   Check("AutoCAD nap file shim lenh .NET khi khoi dong",
    packageContents.Contains("ModuleName=\"./Contents/Lisp/TGIRRCOMMANDS.lsp\" LoadOnAutoCADStartup"));
+  // Manifest viet tay tung bo sot QLDIM.lsp: cai moi tren AutoCAD go QLD bao
+  // "Unknown command". Moi file LISP trong loadUnits phai co ComponentEntry nap
+  // khi khoi dong, va phai nap TRUOC file shim TGIRRCOMMANDS.lsp.
+  // Doc bang XmlDocument chu khong bang regex: AppName sinh tu catalog co the
+  // chua '<' (vi du "Text <-> MText") lam hong XML va AutoCAD bo qua ca the.
+  var manifest = new System.Xml.XmlDocument();
+  bool manifestWellFormed = true;
+  try { manifest.LoadXml(packageContents); } catch { manifestWellFormed = false; }
+  Check("PackageContents.xml la XML hop le", manifestWellFormed);
+  var lispEntries = new List<string>();
+  if (manifestWellFormed) {
+   foreach (System.Xml.XmlNode entry in manifest.SelectNodes("//ComponentEntry")) {
+    string module = entry.Attributes == null || entry.Attributes["ModuleName"] == null
+     ? "" : entry.Attributes["ModuleName"].Value;
+    string startup = entry.Attributes == null || entry.Attributes["LoadOnAutoCADStartup"] == null
+     ? "" : entry.Attributes["LoadOnAutoCADStartup"].Value;
+    if (module.StartsWith("./Contents/Lisp/", StringComparison.Ordinal) && startup == "True")
+     lispEntries.Add(module.Substring("./Contents/Lisp/".Length));
+   }
+  }
+  foreach (TgToolCatalog.TgLoadUnit unit in TgToolCatalog.LoadUnits) {
+   Check("manifest nap " + unit.File, lispEntries.Contains(unit.File));
+   Check("manifest nap " + unit.File + " truoc TGIRRCOMMANDS.lsp",
+    lispEntries.IndexOf(unit.File) >= 0
+    && lispEntries.IndexOf(unit.File) < lispEntries.IndexOf("TGIRRCOMMANDS.lsp"));
+  }
+  Check("manifest nap TGIRRLoader.lsp", lispEntries.Contains("TGIRRLoader.lsp"));
   // Manifest cu khai bao ca lenh AutoLISP (SBSE, DOITEXT, M2T) trong ComponentEntry
   // .NET va thieu TGIRRTL sau khi doi ten - gio phai khop dung DLL.
   var declared = Regex.Matches(packageContents, "<Command Local=\"([A-Za-z0-9_]+)\"")
@@ -263,8 +293,11 @@ internal static class Program {
   Check("catalog co lenh TGIRRSETTINGS", all.Any(t => t.Id == "TGIRRSETTINGS"));
   Check("catalog khai bao du file LISP co the tat", TgToolCatalog.LoadUnits.Length >= 4);
   string[] lispCommands = TgToolCatalog.LoadUnitCommands();
-  Check("hop thoai liet ke du 11 lenh LISP", lispCommands.Length == 11);
-  foreach (string cmd in new[] { "SBS", "SBSE", "SCH", "HBD", "JH", "SP2PL", "DOITEXT", "DOIMTEXT", "KHO", "TENBV", "TGIRRBAR" }) {
+  Check("hop thoai liet ke du " + lispCommands.Length + " lenh LISP", lispCommands.Length == 14);
+  foreach (string cmd in new[] {
+   "SBS", "SBSE", "SCH", "HBD", "JH", "SP2PL", "DOITEXT", "DOIMTEXT", "KHO", "TENBV",
+   "QLD", "QLDX", "QLDH", "TGIRRBAR"
+  }) {
    Check("hop thoai cai dat co lenh " + cmd, Array.IndexOf(lispCommands, cmd) >= 0);
    Check("lenh " + cmd + " thuoc mot file LISP", TgToolCatalog.LoadUnitFor(cmd) != null);
   }
@@ -287,6 +320,22 @@ internal static class Program {
   foreach (string f in new[] { "src/lisp/TGIRRLoader.lsp", "src/lisp/TGIRRLoaderZ.lsp", "src/lisp/TGIRRLoaderG.lsp" }) {
    Check(Path.GetFileName(f) + " nap file shim lenh .NET", Read(f).Contains("TGIRRCOMMANDS.lsp"));
   }
+  // Palette chi mo khi nguoi dung go TGIRRPALETTE (khong tu mo khi nap).
+  string zLoader = Read("src/lisp/TGIRRLoaderZ.lsp");
+  string gLoader = Read("src/lisp/TGIRRLoaderG.lsp");
+  Check("TGIRRLoaderZ khong tu mo palette",
+   !zLoader.Contains("TGIRR:ZW-QUEUE-PALETTE") && !zLoader.Contains("(vla-SendCommand doc \"TGIRRPALETTE"));
+  Check("TGIRRLoaderG khong tu mo palette", !gLoader.Contains("(command \"TGIRRPALETTE\")"));
+  Check("loader ZWCAD/GstarCAD van huong dan go TGIRRPALETTE",
+   zLoader.Contains("TGIRRPALETTE") && gLoader.Contains("TGIRRPALETTE"));
+  // Ribbon: tao tab nhung khong tu bat, va dung lai nut khi doi TGIRRSETTINGS.
+  string ribbonPlugin = Read("src/ribbon/Plugin.cs");
+  Check("Ribbon khong tu bat tab TGIRR khi khoi dong",
+   !ribbonPlugin.Contains("ribbon.Tabs.Add(tab);\n    tab.IsActive=true;"));
+  Check("Ribbon dung lai nut khi dong TGIRRSETTINGS",
+   ribbonPlugin.Contains("LoadSettingsWindow.Changed+=") && ribbonPlugin.Contains("static void Rebuild()"));
+  Check("hop thoai cai dat bao cho giao dien khi dong",
+   Read("src/shared/LoadSettingsWindow.cs").Contains("public static event Action Changed"));
   Check("hop thoai cai dat co ca lenh .NET", Read("src/shared/LoadSettingsWindow.cs").Contains("ManagedTools"));
   Check("hop thoai cai dat khong an theo theme native (tu ve checkbox + nen)",
    Read("src/shared/LoadSettingsWindow.cs").Contains("BuildCheckBoxStyle")
@@ -318,6 +367,34 @@ internal static class Program {
    try { Directory.Delete(tempDir, true); } catch { }
   }
 
+  Console.WriteLine("== Khung ten: ho so du an + ban do vi tri ==");
+  var profile = new TitleBlockProfile { Paper = "A2" };
+  profile.Set("DU_AN", "Nhà máy A\n(Giai đoạn 2)");
+  profile.Set("CHU_DAU_TU", "Công ty TNHH B");
+  profile.Set("TEN_BV", "Mặt bằng tưới");
+  string profilePath = Path.Combine(Path.GetTempPath(), "tgirr-tb-" + Guid.NewGuid().ToString("N") + ".txt");
+  profile.Save(profilePath);
+  var profileBack = TitleBlockProfile.Load(profilePath);
+  Check("ho so khung ten roundtrip", profileBack.Get("DU_AN") == "Nhà máy A\n(Giai đoạn 2)");
+  Check("ho so khung ten giu kho giay", profileBack.Paper == "A2");
+  Check("ho so khung ten thieu truong -> rong", profileBack.Get("TVGS") == "");
+  Check("ten file ho so an toan", TitleBlockStore.SafeName("Nhà máy A/B:*?") == "Nhà-máy-A-B");
+  Check("ten file ho so rong -> du-an", TitleBlockStore.SafeName("  ") == "du-an");
+  try { File.Delete(profilePath); } catch { }
+
+  var map = TitleBlockMap.Default();
+  Check("ban do mac dinh co vi tri", map.Count >= 10 && map.Get("TEN_BV") != null);
+  Check("vi tri mac dinh nam trong khung", map.Items.Values.All(p => p.U > 0 && p.U < 1 && p.V > 0 && p.V < 1));
+  string mapPath = Path.Combine(Path.GetTempPath(), "tgirr-map-" + Guid.NewGuid().ToString("N") + ".txt");
+  map.Set("TVGS", 0.9, 0.5, 3.1);
+  map.Save(mapPath);
+  var mapBack = TitleBlockMap.Load(mapPath);
+  Check("ban do vi tri roundtrip", mapBack.Get("TVGS") != null && Math.Abs(mapBack.Get("TVGS").U - 0.9) < 1e-6);
+  Check("ban do vi tri giu chieu cao", Math.Abs(mapBack.Get("TVGS").Height - 3.1) < 1e-6);
+  try { File.Delete(mapPath); } catch { }
+  Check("danh sach truong khung ten du 18", TitleBlockFields.All.Length == 18);
+  Check("truong kho giay khong dien vao o", TitleBlockFields.Find("KHO_GIAY").IsPaperSize);
+
   Console.WriteLine();
   Console.WriteLine("Palette regression: " + passed + " tests passed, " + failed + " failed.");
   return failed == 0 ? 0 : 1;
@@ -346,14 +423,18 @@ internal static class Program {
   }
 
   string lisp = Read("src/lisp/SBS.lsp") + Read("src/lisp/HBD.lsp")
-   + Read("src/lisp/DOITEXT.lsp") + Read("src/lisp/KHO.lsp") + Read("src/lisp/TGIRRBAR.lsp");
+   + Read("src/lisp/DOITEXT.lsp") + Read("src/lisp/KHO.lsp") + Read("src/lisp/TGIRRBAR.lsp")
+   + Read("src/lisp/QLDIM.lsp");
   var commands = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   foreach (Match m in Regex.Matches(lisp, @"(?i)\(defun\s+c:([A-Za-z0-9_]+)")) commands.Add(m.Groups[1].Value);
 
   string managed = ReadDir("src/ribbon", "*.cs") + ReadDir("src/shared", "*.cs");
   foreach (Match m in Regex.Matches(managed, @"(?i)CommandMethod\s*\(\s*""([A-Za-z0-9_]+)""")) commands.Add(m.Groups[1].Value);
 
-  var hostOnly = new HashSet<string>(new[] { "TGIRR_RIBBON", "TGIRRRIBBON" }, StringComparer.OrdinalIgnoreCase);
+  // Lenh phu tro chi go tay (khong co nut tren UI) hoac ten noi bo day du cua lenh da co nut.
+  var hostOnly = new HashSet<string>(
+   new[] { "TGIRR_RIBBON", "TGIRRRIBBON", "TENBVCAL", "TGIRRTBCAL", "TGIRRDIMROUTE" },
+   StringComparer.OrdinalIgnoreCase);
   foreach (string cmd in commands.Where(c => !hostOnly.Contains(c)).OrderBy(c => c, StringComparer.OrdinalIgnoreCase)) {
    // Lenh .NET dang ky ten noi bo TGIRR<CMD>; catalog van dung ten quen thuoc <CMD>.
    string publicName = cmd;
@@ -369,11 +450,20 @@ internal static class Program {
   Console.WriteLine("== 2c. Lenh .NET: ten noi bo + shim LISP bat/tat duoc ==");
   string shim = Read("src/lisp/TGIRRCOMMANDS.lsp");
   Check("shim co ham gui lenh TGIRR:RUN", shim.Contains("(defun TGIRR:RUN"));
+  Check("shim co ham giu pickset TGIRR:RUN-KEEP-SELECTION", shim.Contains("(defun TGIRR:RUN-KEEP-SELECTION"));
   foreach (TgToolInfo t in tools.Where(x => x.Managed)) {
    string guard = "(if (TGIRR:LOAD-ENABLED-P \"" + t.Id + "\") (defun c:" + t.Cmd;
    Check("shim cho " + t.Cmd + " co dieu kien bat/tat", shim.Contains(guard));
-   Check("shim " + t.Cmd + " goi lenh noi bo " + TgToolCatalog.ManagedCommand(t.Id),
-    shim.Contains("(TGIRR:RUN \"" + TgToolCatalog.ManagedCommand(t.Id) + "\")"));
+   if (t.Cmd == "TL") {
+    // TL tu cong chieu dai trong LISP khi co pickset (pickset khong truyen qua lenh long nhau).
+    Check("shim TL tu cong chieu dai khi co pickset", shim.Contains("TGIRR:TL-SUM-PRESELECT"));
+    Check("shim TL goi lenh noi bo TGIRRTL khi chua chon gi", shim.Contains("(TGIRR:RUN \"TGIRRTL\")"));
+   } else {
+    // Lenh "chon truoc roi bam nut" chay .NET dong bo khi co pickset.
+    string runner = t.KeepSelection ? "TGIRR:RUN-KEEP-SELECTION" : "TGIRR:RUN";
+    Check("shim " + t.Cmd + " goi lenh noi bo " + TgToolCatalog.ManagedCommand(t.Id),
+     shim.Contains("(" + runner + " \"" + TgToolCatalog.ManagedCommand(t.Id) + "\")"));
+   }
   }
   Check("khong con lenh .NET trung ten LISP ngoai",
    tools.Where(x => x.Managed).All(x => shim.Contains("c:" + x.Cmd)));

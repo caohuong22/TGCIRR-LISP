@@ -8,30 +8,34 @@ Toàn bộ lệnh **đang hoạt động** của TGIRR. Mỗi lệnh đều có 
 Nhập/nhan/tooltip của mọi lệnh khai báo **một lần** trong [`src/catalog/tools.json`](../src/catalog/tools.json); bảng dưới đây, menu và danh muc palette được sinh từ file đó bằng `scripts/gen-catalog.ps1` (chạy `scripts/test-palette.ps1` để bắt lệch).
 
 <!-- BEGIN GENERATED COMMAND TABLE (source: src/catalog/tools.json) -->
-| Nhóm (Panel) | Lệnh | Chức năng | Gõ trực tiếp? |
+| NhÃ³m (Panel) | Lá»‡nh | Chá»©c nÄƒng | GÃµ trá»±c tiáº¿p? |
 |---|---|---|---|
-| RANH GIỚI | HBD | Vẽ đường bao Polyline (Boundary) quanh Hatch cỏ, tự gán Layer `TG-BOUND` | Có (`HBD`, `BH`, `TGBOUND`) |
-| RANH GIỚI | JH | Gộp các Hatch phân mảnh giáp nhau thành 1 Hatch duy nhất + 1 Boundary chung | Có (`JH`, `MH`, `JOINHATCH`) |
-| RANH GIỚI | SP2PL | Chuyển đổi nhanh các đối tượng Spline và Region thành Polyline khép kín | Có (`SP2PL`, `REG2PL`, `C2PL`) |
-| RANH GIỚI | CVPL | Convert LINE, ARC, CIRCLE, ELLIPSE, SPLINE, POLYLINE kiểu cũ, REGION sang LWPOLYLINE (xóa nguồn); `CVPLG` giữ nguồn | Có (`CVPL`, `CVP`, `CVPLG`, `CV2PL`) |
-| CHỌN | SBS | Chọn đối tượng giống mẫu nằm phần lớn trong Polyline kín | Có (`SBS`) |
-| CHỌN | SBSE | Chọn chính xác theo mẫu trong Polyline kín (bắt buộc trùng nội dung chữ TEXT/MTEXT, tên Block) | Có (`SBSE`, `SBE`, `SE`) |
-| CHỌN | SCH | Chọn nhanh Hatch cùng layer, màu và pattern theo Hatch mẫu | Có (`SCH`, `SH`) |
-| TƯỚI | VDNG | Vẽ dây nhỏ giọt bên trong Boundary kín (tự tạo layer `TG-DRIP`) — chọn hướng dây thủ công, nối zigzag liên tục, ghi chú + thống kê chiều dài | Có (`VDNG`) |
-| NÉT VẼ | TNET | Mở hộp thoại tạo/chỉnh sửa nét vẽ có chữ (file LIN); tự đo chiều dài vùng chữ trong CAD để căn chữ cân giữa hai đoạn gạch | Có (`TNET`) |
-| LAYER | TGL | Tạo bộ Layer tiêu chuẩn và đặt `TG-DRIP` làm layer hiện hành | Có (`TGL`) |
-| LAYER | TGLADD | Thêm hoặc cập nhật Layer tùy chỉnh trong kho Layer TGIRR | Có (`TGLADD`) |
-| ĐO | TL | Cộng tổng chiều dài các đường đã chọn trước (hoặc chọn khi được hỏi) | Có (`TL`) |
-| ĐÁNH SỐ | TGN | Đánh số đối tượng / vùng tưới bằng nhãn tròn/ellipse | Có (`TGN`) |
-| VĂN BẢN | CPLUS | Copy TEXT/MTEXT/Multileader/Attribute/Dimension Override theo số, chữ A–Z hoặc danh sách | Có (`CPLUS`) |
-| VĂN BẢN | DOITEXT | Chuyển MText sang Text tại chỗ hoặc gom nhiều MText thành 1 danh sách cột thẳng hàng | Có (`DOITEXT`, `M2T`, `MTEXT2TEXT`) |
-| VĂN BẢN | DOIMTEXT | Gộp nhiều TEXT thành 1 MTEXT nhiều đoạn, giữ layer/style/màu/chiều cao/góc xoay/điểm bám dính | Có (`DOIMTEXT`, `T2M`, `TEXT2MTEXT`) |
-| IN ẤN | KHO | Chèn khung bản vẽ trống `TGIRR_TB_A2.dwg` (chỉ nét khung + ô) vào Layout theo khổ A1/A2/A3/A4; thiếu file mẫu thì dùng khung đơn giản `TGIRR_TB_<khổ>` | Có (`KHO`) |
-| IN ẤN | TENBV | Điền/đồng bộ attribute của khung đơn giản dự phòng (dictionary `TGIRR_PROJECT`); khung mẫu công ty sửa trực tiếp | Có (`TENBV`) |
-| GIAO DIỆN | TGIRRPALETTE | Bật/tắt bảng công cụ Palette (AutoCAD, ZWCAD & GstarCAD) | Có (`TGIRRPALETTE`) |
-| GIAO DIỆN | TGIRRQUICK | Bật/tắt palette Quick Tools riêng — chứa các nút đã ghim ★ (AutoCAD, ZWCAD & GstarCAD) | Có (`TGIRRQUICK`) |
-| GIAO DIỆN | TGIRRSETTINGS | Bật/tắt nạp từng file AutoLISP (SBS, HBD, DOITEXT, TGIRRBAR) để tránh xung đột | Có (`TGIRRSETTINGS`) |
-| GIAO DIỆN | TGIRRBAR | Bật thanh công cụ icon native (toolbar ***TOOLBARS trong TGIRR_CAD.mnu) | Có (`TGIRRBAR`, `TGIRRTB`) |
+| RANH GIỚI | HBD | Vẽ đường bao Polyline (Boundary) quanh Hatch cỏ, tự gán Layer `TG-BOUND` | CÃ³ (`HBD`, `BH`, `TGBOUND`) |
+| RANH GIỚI | JH | Gộp các Hatch phân mảnh giáp nhau thành 1 Hatch duy nhất + 1 Boundary chung | CÃ³ (`JH`, `MH`, `JOINHATCH`) |
+| RANH GIỚI | SP2PL | Chuyển đổi nhanh các đối tượng Spline và Region thành Polyline khép kín | CÃ³ (`SP2PL`, `REG2PL`, `C2PL`) |
+| RANH GIỚI | CVPL | Convert LINE, ARC, CIRCLE, ELLIPSE, SPLINE, POLYLINE kiểu cũ, REGION sang LWPOLYLINE (xóa nguồn); `CVPLG` giữ nguồn | CÃ³ (`CVPL`, `CVP`, `CVPLG`, `CV2PL`) |
+| CHỌN | SBS | Chọn đối tượng giống mẫu nằm phần lớn trong Polyline kín | CÃ³ (`SBS`) |
+| CHỌN | SBSE | Chọn chính xác theo mẫu trong Polyline kín (bắt buộc trùng nội dung chữ TEXT/MTEXT, tên Block) | CÃ³ (`SBSE`, `SBE`, `SE`) |
+| CHỌN | SCH | Chọn nhanh Hatch cùng layer, màu và pattern theo Hatch mẫu | CÃ³ (`SCH`, `SH`) |
+| TƯỚI | VDNG | Vẽ dây nhỏ giọt bên trong Boundary kín (tự tạo layer `TG-DRIP`) — chọn hướng dây thủ công, nối zigzag liên tục, ghi chú + thống kê chiều dài | CÃ³ (`VDNG`) |
+| NÉT VẼ | TNET | Mở hộp thoại tạo/chỉnh sửa nét vẽ có chữ (file LIN); tự đo chiều dài vùng chữ trong CAD để căn chữ cân giữa hai đoạn gạch | CÃ³ (`TNET`) |
+| LAYER | TGL | Tạo bộ Layer tiêu chuẩn và đặt `TG-DRIP` làm layer hiện hành | CÃ³ (`TGL`) |
+| LAYER | TGLADD | Thêm hoặc cập nhật Layer tùy chỉnh trong kho Layer TGIRR | CÃ³ (`TGLADD`) |
+| ĐO | TL | Cộng tổng chiều dài các đường đã chọn trước (hoặc chọn khi được hỏi) | CÃ³ (`TL`) |
+| ĐO | TDL | Đặt dim thẳng hàng cho từng đoạn của tuyến ống (hỗ trợ cung tròn), layer `TG-DIM`, chạy lại tự thay dim cũ | CÃ³ (`TDL`) |
+| ĐO | QLD | Quản lý dim riêng của TGIRR: đếm theo tuyến, chọn hết, bật/tắt layer, chạy lại, xoá theo tuyến / mồ côi / tất cả | CÃ³ (`QLD`, `QLDX`, `QLDH`) |
+| ĐÁNH SỐ | TGN | Đánh số đối tượng / vùng tưới bằng nhãn tròn/ellipse | CÃ³ (`TGN`) |
+| VĂN BẢN | CPLUS | Copy TEXT/MTEXT/Multileader/Attribute/Dimension Override theo số, chữ A–Z hoặc danh sách | CÃ³ (`CPLUS`) |
+| VĂN BẢN | DOITEXT | Chuyển MText sang Text tại chỗ hoặc gom nhiều MText thành 1 danh sách cột thẳng hàng | CÃ³ (`DOITEXT`, `M2T`, `MTEXT2TEXT`) |
+| VĂN BẢN | DOIMTEXT | Gộp nhiều TEXT thành 1 MTEXT nhiều đoạn, giữ layer/style/màu/chiều cao/góc xoay/điểm bám dính | CÃ³ (`DOIMTEXT`, `T2M`, `TEXT2MTEXT`) |
+| IN ẤN | KHO | Chèn khung bản vẽ trống `TGIRR_TB_A2.dwg` (chỉ nét khung + ô) vào Layout theo khổ A1/A2/A3/A4; thiếu file mẫu thì dùng khung đơn giản `TGIRR_TB_<khổ>` | CÃ³ (`KHO`) |
+| IN ẤN | TENBV | Nhập thông tin dự án/bản vẽ bằng hộp thoại và điền vào khung tên theo vị trí (hiệu chỉnh bằng `TENBVCAL`) | CÃ³ (`TENBV`) |
+| IN ẤN | DANHMUC | Lập danh mục bản vẽ theo Layout từ thông tin khung tên (`TENBV`): chèn bảng `AcDbTable` vào layout chọn + xuất CSV (UTF-8 BOM) mở bằng Excel | CÃ³ (`DANHMUC`) |
+| IN ẤN | IN | Bảng quản lý profile in theo Layout: đọc page setup hiện hành của mọi layout, áp profile in đã lưu (máy in, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in màu) cho một hoặc tất cả layout bằng `PlotSettingsValidator` — không in thật | CÃ³ (`IN`, `TGIRRIN`) |
+| GIAO DIỆN | TGIRRPALETTE | Bật/tắt bảng công cụ Palette (AutoCAD, ZWCAD & GstarCAD) | CÃ³ (`TGIRRPALETTE`) |
+| GIAO DIỆN | TGIRRQUICK | Bật/tắt palette Quick Tools riêng — chứa các nút đã ghim ★ (AutoCAD, ZWCAD & GstarCAD) | CÃ³ (`TGIRRQUICK`) |
+| GIAO DIỆN | TGIRRSETTINGS | Bật/tắt nạp từng file AutoLISP (SBS, HBD, DOITEXT, TGIRRBAR) để tránh xung đột | CÃ³ (`TGIRRSETTINGS`) |
+| GIAO DIỆN | TGIRRBAR | Bật thanh công cụ icon native (toolbar ***TOOLBARS trong TGIRR_CAD.mnu) | CÃ³ (`TGIRRBAR`, `TGIRRTB`) |
 <!-- END GENERATED COMMAND TABLE -->
 
 ## Nguồn giao diện duy nhất (dành cho lập trình viên)
@@ -180,8 +184,8 @@ bản port hoặc menu/tài liệu bị lệch khỏi nguồn.
 
 ## Ghi chú về nền tảng
  
-- **AutoCAD:** Toàn bộ công cụ hiển thị trên thanh Ribbon (tab **TGIRR CAD LISP**). Panel **GIAO DIỆN** có hai nút `TGIRRPALETTE` (mở bảng công cụ) và `TGIRRQUICK` (mở Quick Tools); bấm ★ trên nút trong bảng công cụ để ghim lệnh vào Quick Tools.
-- **ZWCAD & GstarCAD:** **KHÔNG DÙNG RIBBON** (do không hỗ trợ API Ribbon như AutoCAD). Thay vào đó, toàn bộ công cụ được hiển thị trên bảng công cụ neo **`TGIRRPALETTE`** (dockable WPF Palette — tự nhớ vị trí/kích thước/trạng thái neo giữa các phiên CAD, lưu ở `%APPDATA%\TGIRR\palette-state.txt`) và menu kéo xuống `TGIRR_CAD.mnu`. Mỗi nút có sao ☆/★ để **ghim vào palette "TGIRR QUICK TOOLS" RIÊNG** (dockable độc lập, bật/tắt bằng `TGIRRQUICK`; danh sách ghim lưu ở `%APPDATA%\TGIRR\quick-tools.txt`, vị trí/kích thước/dock lưu ở `quick-palette-state.txt`).
+- **AutoCAD:** Toàn bộ công cụ hiển thị trên thanh Ribbon (tab **TGIRR CAD LISP**). Panel **GIAO DIỆN** có hai nút `TGIRRPALETTE` (mở bảng công cụ) và `TGIRRQUICK` (mở Quick Tools); bấm ★ trên nút trong bảng công cụ để ghim lệnh vào Quick Tools. Tab TGIRR **không tự bật** khi mở CAD (giữ tab đang dùng) — gõ `TGIRRRIBBON` để nhảy về tab.
+- **ZWCAD & GstarCAD:** **KHÔNG DÙNG RIBBON** (do không hỗ trợ API Ribbon như AutoCAD). Thay vào đó, toàn bộ công cụ được hiển thị trên bảng công cụ neo **`TGIRRPALETTE`** (dockable WPF Palette — tự nhớ vị trí/kích thước/trạng thái neo giữa các phiên CAD, lưu ở `%APPDATA%\TGIRR\palette-state.txt`) và menu kéo xuống `TGIRR_CAD.mnu`. Palette **không tự mở** khi nạp LISP — gõ `TGIRRPALETTE` (hoặc bấm nút trên menu/thanh công cụ) khi cần. Mỗi nút có sao ☆/★ để **ghim vào palette "TGIRR QUICK TOOLS" RIÊNG** (dockable độc lập, bật/tắt bằng `TGIRRQUICK`; danh sách ghim lưu ở `%APPDATA%\TGIRR\quick-tools.txt`, vị trí/kích thước/dock lưu ở `quick-palette-state.txt`).
 - **SBS, HBD, JH, DOITEXT, DOIMTEXT, TGIRRBAR** được viết bằng AutoLISP; **CPLUS, VDNG, TNET, TL, TGL, CVPL, TGN** được viết bằng .NET.
 - Các lệnh Lisp có thể nạp tự động qua loader tương ứng:
   - AutoCAD: `TGIRRLoader.lsp`
@@ -190,15 +194,61 @@ bản port hoặc menu/tài liệu bị lệch khỏi nguồn.
 
 Mỗi nút trên Ribbon / Palette đều có tooltip tiếng Việt chi tiết hướng dẫn cách sử dụng và cú pháp lệnh.
 
+### Dim theo tuyến ống (`TDL`) và quản lý dim (`QLD`)
+
+Gõ `TDL` (hoặc `TGIRRDIMROUTE`) rồi làm theo 4 bước:
+
+1. **Chọn tuyến**: quét chọn các `LINE`, `ARC`, `LWPOLYLINE` của tuyến ống (nhiều đối tượng
+   cũng được — tool tự nối theo điểm đầu/cuối gần nhau).
+2. **Khoảng lệch dim**: nhập khoảng cách từ tuyến tới đường dim (mặc định 20, nhớ cho lần sau).
+3. **Cung tròn**: `D` = dim dây cung, `B` = dim bán kính, `K` = bỏ qua cung.
+4. **Phía đặt dim**: `T` trái / `P` phải theo hướng tuyến, hoặc `C` rồi click một điểm về phía
+   muốn đặt — tool tự xác định phía từ điểm đó.
+
+Kết quả: mỗi đoạn một dim thẳng hàng (cung tròn: dây cung hoặc bán kính), đặt trên layer
+**`TG-DIM`** (màu 3). Dim do tool tạo có **XData `TGIRR_DIM`** ghi handle tuyến, nên chạy `TDL`
+lần nữa cho cùng tuyến sẽ **thay dim cũ** thay vì nhân bản. Cài đặt lưu ở
+`%APPDATA%\TGIRR\dim-route.txt`. `TDL` cũng nhận **tập chọn trước** (chọn tuyến rồi gõ `TDL`).
+
+**`QLD` — quản lý dim của TGIRR** (chỉ đụng dim do TDL tạo, nhận diện bằng XData `TGIRR_DIM`):
+
+- Mở bảng: tổng số dim, số tuyến, tổng số đo; liệt kê từng tuyến (handle) kèm số dim và đánh
+  dấu `[tuyến đã bị xoá]` nếu tuyến nguồn không còn.
+- `[L]iệt kê` · `[C]họn hết` · `[A]n-hiện layer TG-DIM` · `[R]e-dim tuyến` (chạy lại TDL cho
+  tuyến của dim được chọn) · `[X]oá dim của tuyến` · `[O] xoá dim mồ côi` · `[D] xoá tất cả`.
+- `QLDX`: xoá toàn bộ dim của TGIRR (có xác nhận). `QLDH`: bật/tắt nhanh layer `TG-DIM`.
+
 ### Khung tên & in ấn (`KHO`, `TENBV`)
 
 - **`KHO`** chèn khung bản vẽ **trống** `TGIRR_TB_A2.dwg` vào Layout hiện hành:
   chỉ gồm nét khung + hệ ô, không logo/chữ/attribute;
   đồng thời tự đặt **Page Setup**: đúng khổ giấy (A1/A2/A3/A4), vùng in = Layout, tỷ lệ 1:1 —
   Ctrl+P là ra đúng tờ giấy có khung.
-- Khung trống không có attribute: tự thêm TEXT/MTEXT vào các ô sau khi chèn.
-  `TENBV` chỉ áp dụng cho khung đơn giản dự phòng (12 trường, lưu trong dictionary
-  `TGIRR_PROJECT`) khi thiếu file `TGIRR_TB_A2.dwg`.
+- Khung trống không có attribute: **`TENBV`** mở hộp thoại nhập thông tin dự án/bản vẽ
+  (dự án, địa điểm, chủ đầu tư, đơn vị tư vấn, TVGS, nhà thầu, hạng mục, tên bản vẽ, ký hiệu,
+  loại bản vẽ, khổ giấy, tỷ lệ, ngày, người vẽ, kiểm tra, chủ trì, phiên bản, số tờ) rồi tự
+  điền MText vào các ô theo **vị trí đã hiệu chỉnh**.
+  - **Bản đồ ô chữ theo từng Layout** (`%APPDATA%\TGIRR\title-map.txt`, format `v2`): mỗi
+    Layout có bản đồ riêng nên hiệu chỉnh Layout B **không** ghi đè Layout A. Mỗi bản đồ neo
+    vào **vùng khung tên** của chính khung INSERT trong Layout đó (không phải cả tờ giấy),
+    kèm scale thực của khung — nên dời/di chuyển khung rồi điền lại vẫn đúng ô.
+  - **Hiệu chỉnh (`TENBVCAL` hoặc nút "Hiệu chỉnh vị trí")** — chạy **một lần cho mỗi Layout**:
+    1. Chọn khung tên `TGIRR_TB*` trong Layout (chỉ 1 khung thì tự chọn; nhiều khung thì gõ số).
+    2. Click **2 góc đối diện của VÙNG KHUNG TÊN** (ô khung tên ở góc phải dưới, **không phải**
+       mép cả tờ giấy) — vùng chọn được vẽ khung đỏ để kiểm tra.
+    3. Click lần lượt vị trí đặt chữ của từng ô — `Enter` bỏ qua ô, `Esc` dừng sớm (giữ các ô đã click).
+       Chiều cao chữ lấy theo scale thực của khung, nên chữ đúng cỡ ở mọi khổ giấy.
+  - **Khi điền**, vị trí từng ô được tìm theo thứ tự: bản đồ đúng Layout → bản đồ của **cùng
+    tên khung** ở Layout khác (template giống nhau dùng lại được) → dữ liệu `v1` cũ (dùng chung
+    mọi Layout) → vị trí mặc định theo khung mẫu A2. Vì vậy Layout chưa hiệu chỉnh vẫn điền
+    được, nhưng **nên `TENBVCAL` một lần cho từng Layout quan trọng** để chữ vào đúng ô.
+  - File `title-map.txt` cũ (format `v1`) **vẫn đọc được**: tự nhận thành dữ liệu dự phòng
+    dùng chung; lần lưu kế tiếp ghi sang `v2` và không mất dữ liệu đã hiệu chỉnh trước đây.
+  - Chỉ chạy trong **Layout (paper space)**; đang ở Model sẽ báo chuyển sang tab Layout.
+    Khung tên bị **xoay** thì `TGIRRTB` báo và không điền để tránh chữ lệch ô.
+  - Hồ sơ dự án lưu ở `%APPDATA%\TGIRR\title-block.txt` và `%APPDATA%\TGIRR\projects\<tên dự án>.txt`;
+    hộp thoại có **Nhập hồ sơ…/Xuất hồ sơ…** để dùng lại hoặc gửi đồng nghiệp.
+  - Khổ giấy chọn trong hộp thoại được `KHO` dùng làm mặc định khi chèn khung.
 - Đặt Page Setup của Layout đúng khổ giấy (1:1, đơn vị mm) trước khi in.
 
 ### Giao diện chỉ có icon
@@ -214,7 +264,8 @@ Khi bộ LISP khác trùng tên lệnh, dùng **`TGIRRSETTINGS`** (hoặc nút �
 **từng lệnh** AutoLISP của TGIRR:
 
 - Nhóm theo file: `SBS.lsp` (SBS, SBSE, SCH), `HBD.lsp` (HBD, JH, SP2PL),
-  `DOITEXT.lsp` (DOITEXT, DOIMTEXT), `KHO.lsp` (KHO, TENBV), `TGIRRBAR.lsp` (TGIRRBAR) — tổng 11 lệnh.
+  `DOITEXT.lsp` (DOITEXT, DOIMTEXT), `KHO.lsp` (KHO, TENBV), `QLDIM.lsp` (QLD, QLDX, QLDH),
+  `TGIRRBAR.lsp` (TGIRRBAR) — tổng 14 lệnh.
 - Nhóm lệnh .NET: `TL`, `TGN`, `TNET`, `TGL`, `TGLADD`, `CPLUS`, `VDNG`, `CVPL`
   (kèm biệt danh `CVP`, `CVPLG`, `CV2PL`). Các lệnh này được đăng ký dưới **tên nội bộ**
   `TGIRR<CMD>` (ví dụ `TGIRRTL`), còn tên quen thuộc `TL` do shim LISP

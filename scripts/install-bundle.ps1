@@ -226,3 +226,7 @@ if ($Platform -eq 'All') {
 
 Write-Host ''
 Write-Host 'Kiem tra trang thai: powershell -File scripts\doctor.ps1' -ForegroundColor DarkGray
+
+# Thoat voi ma 0 de CAI_DAT_TGIRR.bat / build.bat khong bao "That bai" sau khi cai xong.
+# Cac ma loi co chu dich: 2 = CAD dang mo, 3 = khong tim thay thu muc Support.
+exit 0

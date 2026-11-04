@@ -3,6 +3,91 @@
 Phiên bản bundle AutoCAD đọc ở `bundle/TGIRR_CAD_LISP.bundle/PackageContents.xml`
 (`AppVersion`). Mỗi mục dưới đây là một commit trên `main`.
 
+## Chưa phát hành
+
+### Thay đổi
+
+- **`scripts\CAI_DAT_TGIRR.bat` thành trung tâm cài đặt có vòng lặp**: hiện trạng thái cài đặt
+  (AutoCAD người dùng/mọi người, ZWCAD, GstarCAD), chạy xong mỗi thao tác thì **quay lại menu**
+  thay vì thoát — không phải mở lại file. Có thêm: cài theo từng CAD hoặc cả 3, chỉ đóng gói lại,
+  đồng bộ bundle sang bản đã cài (không build), gỡ cài đặt theo từng CAD, kiểm tra môi trường.
+  Gõ tắt được: `CAI_DAT_TGIRR.bat acad|zwcad|gscad|all|doctor`.
+
+### Thêm mới
+
+- **`TDL` — dim theo tuyến ống**: chọn tuyến (`LINE`/`ARC`/`LWPOLYLINE`, nhiều đối tượng được,
+  tool tự nối theo điểm đầu/cuối), nhập khoảng lệch dim, chọn cách dim cung tròn (dây cung /
+  bán kính / bỏ qua) và chọn phía đặt dim (trái / phải / click điểm). Dim thẳng hàng đặt trên
+  layer `TG-DIM`, có XData `TGIRR_DIM` nên chạy lại cùng tuyến sẽ thay dim cũ, không nhân bản.
+  Cài đặt nhớ ở `%APPDATA%\TGIRR\dim-route.txt`. Tên đầy đủ: `TGIRRDIMROUTE`.
+- **`QLD` — quản lý dim của TGIRR** (AutoLISP, `QLDIM.lsp`): bảng riêng cho dim do `TDL` tạo —
+  đếm theo tuyến, chọn hết, bật/tắt layer `TG-DIM`, chạy lại dim cho tuyến (`[R]e-dim`), xoá dim
+  của một tuyến, dọn dim mồ côi, xoá tất cả. Kèm `QLDX` (xoá hết) và `QLDH` (ẩn/hiện layer).
+  Nhận diện bằng XData `TGIRR_DIM` nên không đụng dim khác trong bản vẽ.
+- **`TDL` nhận tập chọn trước**: chọn tuyến rồi gõ `TDL` là chạy luôn, không hỏi chọn lại.
+- **`TENBV` — hộp thoại thông tin dự án/bản vẽ**: 18 trường (dự án, địa điểm, chủ đầu tư,
+  đơn vị tư vấn, TVGS, nhà thầu, hạng mục, tên bản vẽ, ký hiệu, loại bản vẽ, khổ giấy, tỷ lệ,
+  ngày, người vẽ, kiểm tra, chủ trì, phiên bản, số tờ); hồ sơ dùng chung ở `%APPDATA%\TGIRR`
+  (mỗi dự án một file), có **Nhập/Xuất hồ sơ .txt**.
+- **`TENBVCAL`**: hiệu chỉnh vị trí từng ô chữ một lần bằng click; lưu `title-map.txt` theo
+  toạ độ chuẩn hoá của khung nên dùng được cho mọi khổ giấy. `TENBV` điền MText vào khung
+  theo bản đồ này (MText có XData `TGIRR_TB`, lần sau tự xoá và ghi lại).
+- **`KHO`**: khổ giấy mặc định lấy từ hồ sơ `TENBV` (vẫn hỏi lại để đổi nếu cần).
+
+### Sửa lỗi
+
+- **Khắc phục triệt để lỗi Mojibake (vỡ font tiếng Việt) trên AutoCAD 2020 và các bản CAD cũ**: tập hợp
+  toàn bộ 229 chuỗi tiếng Việt có dấu vào file tài nguyên trung tâm `TGIRRSTRINGS.lsp` sử dụng chuẩn mã hoá
+  Unicode escape (`\U+xxxx`). Toàn bộ 38 file AutoLISP trong dự án và các bundle đạt 100% 7-bit ASCII,
+  loại bỏ hoàn toàn xung đột bảng mã ANSI/MBCS; lệnh `TL` và các hộp thoại hiển thị tiếng Việt có dấu
+  chuẩn xác trên mọi phiên bản AutoCAD, ZWCAD, GstarCAD. Cập nhật `PackageContents.xml` hạ
+  `SeriesMin="R23.0"` cho khối AutoLISP để AutoCAD 2020 tự nạp bundle.
+- **`TL` bỏ mất pickset**: chọn đối tượng trước rồi gõ `TL`/bấm nút thì lệnh coi như chưa
+  chọn gì và hỏi chọn lại. Pickset không truyền được sang lệnh .NET gọi từ LISP (`SelectImplied`
+  bên .NET không thấy), nên nay `c:TL` tự cộng chiều dài ngay trong LISP khi đang có pickset
+  (`TGIRR:TL-SUM-PRESELECT`), chỉ gọi `TGIRRTL` khi chưa chọn gì. `CVPL` vẫn chạy lệnh .NET
+  ngay khi có pickset (`TGIRR:RUN-KEEP-SELECTION`) nhưng còn tuỳ CAD có cho lệnh lồng nhau
+  thấy pickset hay không.
+- **Menu/thanh công cụ native (ZWCAD/GstarCAD) xoá pickset trước khi chạy lệnh**: macro của các
+  lệnh "chọn trước rồi bấm nút" (`HBD`, `JH`, `CVPL`, `TL`) không còn gửi `^C^C`; các lệnh
+  khác vẫn giữ `^C^C` để huỷ lệnh đang chạy.
+- **Ribbon không cập nhật sau khi đổi `TGIRRSETTINGS`**: đóng hộp thoại là Ribbon dựng lại ngay,
+  nút của lệnh vừa tắt/bật hiện/ẩn đúng (không cần khởi động lại CAD).
+- **Tab TGIRR bị bật lại sau khi người dùng ẩn**: chỉ tạo tab khi chưa có, không đụng tới tab
+  đang có (trước đây mỗi lần Ribbon khởi tạo lại item là tab bị bật hiện).
+- **`TL` bật hộp thoại cả khi người dùng Esc**: nay chỉ in `TL: Đã huỷ.` ra dòng lệnh.
+- **`KHO` đặt vùng in sai (`acWindow` thay vì `acLayout`)**: `vla-put-PlotType` truyền `5` là
+  `acWindow` nên tờ giấy bị thu về một góc thay vì in cả layout. Nay truyền `6` = `acLayout`
+  (thứ tự `ePlotType`: `acDisplay`=1, `acExtents`=2, `acLimits`=3, `acView`=4, `acWindow`=5,
+  `acLayout`=6) — đúng như README mô tả "vùng in = Layout".
+- **`KHO` không khớp được khổ giấy khi `LUNITS` khác 2**: tên media dựng bằng `(rtos w 2 2)` nên
+  khi `LUNITS` không phải thập phân thì ra `"420_X_297"` sai chỗ; nay thêm `TGIRR:TB-NUM-TEXT`
+  chuẩn hoá số (bỏ `0` thừa và dấu `.` cuối) và `TGIRR:TB-MEDIA-MATCH` thử cả hai dạng
+  `420.00_X_297.00` rồi `420_X_297`, nên độc lập `LUNITS`.
+- **Lệnh `IN` không nạp khi `%APPDATA%\TGIRR\load-settings.txt` có dạng lạ**: loader cũ bỏ 2 ký tự
+  đầu rồi tìm `disabled=` ở bất kỳ đâu trong dòng (kể cả tên thư mục, chú thích) nên sinh token
+  rác và gỡ mất lệnh (`IN`/`DANHMUC` không nạp). Nay chỉ đọc đúng tiền tố `v1 ` rồi `disabled=`
+  ở đầu dòng còn lại; dòng khác hoặc file rỗng thì coi như bật tất cả.
+- **Chữ khung tên bị nền che (in ra không đọc được)**: không chỗ nào trong bộ đặt draw order, nên
+  bất kỳ đối tượng có nền đặc (hatch/solid/wipeout) nằm sau đều vẽ đè lên chữ. Nay `TENBV` (C#)
+  tạo `Wipeout` phủ đúng vùng khung, đẩy wipeout xuống đáy `DrawOrderTable`
+  (`MoveToBottom`) rồi nâng chữ lên trên (`MoveAbove`), xoá nền cũ bằng XData `TGIRR_TB`;
+  `KHO` gọi `TEXTTOFRONT` trên paper space và cảnh báo khi chữ/khung nằm trên layer bị tắt.
+  Mọi bước bọc `vl-catch-all-apply`/`try` nên CAD không có wipeout chỉ giữ hành vi cũ, không lỗi.
+
+### Thay đổi
+
+- **Ribbon không còn tự bật tab `TGIRR CAD LISP` mỗi lần mở CAD**: tab vẫn được tạo và hiển thị,
+  nhưng CAD giữ nguyên tab người dùng đang dùng. Cần nhảy về tab TGIRR thì gõ
+  `TGIRRRIBBON` (hoặc `TGIRR_RIBBON`).
+- **ZWCAD/GstarCAD không tự mở palette khi `TGIRRLOAD`**: palette chỉ mở khi gõ
+  `TGIRRPALETTE` (hoặc bấm nút trên menu/thanh công cụ) cho gọn màn hình.
+- **Vẽ lại bộ icon cho rõ và đúng chức năng**: nét đậm hơn (đọc được ở cỡ 16 px của thanh
+  công cụ native), tách các cặp dễ nhầm — `DOITEXT`/`DOIMTEXT` (đoạn văn ⇄ các dòng rời),
+  `HBD` (vùng hatch + đường bao nét đứt) / `SCH` (ô hatch + bảng màu), `CVPL` (circle + line →
+  polyline) / `SP2PL` (spline → polyline), `KHO` (tờ giấy trống + ô tên) / `TENBV` (ô tên đã
+  điền + mũi tên), `TGIRRBAR` (thanh công cụ, bỏ ngôi sao trùng Quick Tools).
+
 ## 1.6.0 — 28/10/2026
 
 ### Thêm mới

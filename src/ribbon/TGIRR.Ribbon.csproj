@@ -10,6 +10,9 @@
 
   <!-- Configuration for AutoCAD 2021-2024 (.NET Framework 4.8) -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <!-- API DrawOrderTable cua AutoCAD 2024 va 2025+ KHAC nhau (xem DrawOrderCompat.cs);
+         hang so nay chon nhanh dung o thoi gian bien dich. -->
+    <DefineConstants>$(DefineConstants);AUTOCAD_NET48</DefineConstants>
     <AutoCADDir Condition="'$(AutoCADDir)' == '' and Exists('C:\Program Files\Autodesk\AutoCAD 2024\')">C:\Program Files\Autodesk\AutoCAD 2024\</AutoCADDir>
     <AutoCADDir Condition="'$(AutoCADDir)' == '' and Exists('C:\Program Files\Autodesk\AutoCAD 2023\')">C:\Program Files\Autodesk\AutoCAD 2023\</AutoCADDir>
     <AutoCADDir Condition="'$(AutoCADDir)' == ''">$(MSBuildThisFileDirectory)..\..\Reference\Cad2023\net48\</AutoCADDir>
@@ -43,6 +46,16 @@
     <Compile Include="..\shared\PaletteContent.cs" Link="PaletteContent.cs" />
     <Compile Include="..\shared\QuickToolsContent.cs" Link="QuickToolsContent.cs" />
     <Compile Include="..\shared\PaletteState.cs" Link="PaletteState.cs" />
+    <!-- Khung ten: du lieu ho so du an + hop thoai nhap (TENBV). -->
+    <Compile Include="..\shared\TitleBlockData.cs" Link="TitleBlockData.cs" />
+    <Compile Include="..\shared\TitleBlockWindow.cs" Link="TitleBlockWindow.cs" />
+    <!-- Danh muc ban ve theo layout (DANHMUC): service thuan + hop thoai xem truoc. -->
+    <Compile Include="..\shared\TitleBlockIndexService.cs" Link="TitleBlockIndexService.cs" />
+    <Compile Include="..\shared\TitleBlockIndexWindow.cs" Link="TitleBlockIndexWindow.cs" />
+    <!-- In theo layout (TGIRRIN): service thuan (profile in) + dong layout + hop thoai.
+         PrintProfileRows.cs nam trong src\ribbon vi la namespace Tgirrr.CadLisp (dung chung 3 host). -->
+    <Compile Include="..\shared\PrintProfileService.cs" Link="PrintProfileService.cs" />
+    <Compile Include="..\shared\PrintProfileWindow.cs" Link="PrintProfileWindow.cs" />
   </ItemGroup>
 
   <ItemGroup>

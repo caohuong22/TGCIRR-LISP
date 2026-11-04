@@ -11,6 +11,14 @@
 ;;; va chi dung cac thu muc CO THAT, nen khong the hien loi roi kieu
 ;;; "undefined function - <duong dan>" khi duong dan khong hop le.
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Bo ky tu "\" o cuoi duong dan (vi du "C:\...\en-US\").
 (defun TGIRR:TRIM-SLASH (dir / n)
@@ -85,9 +93,9 @@
     (progn
       (setq result (vl-catch-all-apply 'load (list path)))
       (if (vl-catch-all-error-p result)
-        (prompt (strcat "\nTGIRR GstarCAD: LOAD lỗi " name " - " (vl-catch-all-error-message result)))
-        (prompt (strcat "\nTGIRR GstarCAD: Đã nạp " path))))
-    (prompt (strcat "\nTGIRR GstarCAD: Không tìm thấy " name))))
+        (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_LOAD_LOI") name " - " (vl-catch-all-error-message result)))
+        (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_DA_NAP") path))))
+    (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_KHONG_TIM_TH") name))))
 
 (defun TGIRR:G-NETLOAD (name / path result)
   (setq path (TGIRR:G-FIND name))
@@ -95,9 +103,9 @@
     (progn
       (setq result (vl-catch-all-apply '(lambda () (command "_NETLOAD" path))))
       (if (vl-catch-all-error-p result)
-        (prompt (strcat "\nTGIRR GstarCAD: NETLOAD lỗi " name " - " (vl-catch-all-error-message result)))
+        (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_NETLOAD_LOI") name " - " (vl-catch-all-error-message result)))
         (prompt (strcat "\nTGIRR GstarCAD: NETLOAD ok " path))))
-    (prompt (strcat "\nTGIRR GstarCAD: Không tìm thấy DLL " name))))
+    (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_KHONG_TIM_TH_2") name))))
 
 ;; Bat/tat nap tung goi LISP - doc %APPDATA%\TGIRR\load-settings.txt (lenh TGIRRSETTINGS).
 (defun TGIRR:SETTINGS-FILE (/ appdata)
@@ -165,7 +173,7 @@
   (setq *TGIRR:G-ROOT* root)
   (if (not root)
     (progn
-      (prompt "\nTGIRR GstarCAD: Chưa biết thư mục. Gõ TGIRRSETDIR để chọn file TGIRR.Gscad.dll trước.")
+      (prompt (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_CHUA_BIET_TH"))
       (princ))
     (progn
       ;; Luu lai vao registry de lan sau mo CAD tu dong nhan
@@ -190,26 +198,26 @@
       (TGIRR:G-NETLOAD "TGIRR.Gscad.dll")
       ;; Mo palette cong cu (neu lenh da duoc nap tu DLL)
       (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "TGIRRPALETTE"))))
-        (prompt "\nTGIRR GstarCAD: Gõ TGIRRPALETTE để mở bảng công cụ.")
-        (prompt "\nTGIRR GstarCAD: Đã mở bảng công cụ TGIRR (gõ TGIRRPALETTE để bật/tắt)."))
-      (prompt (strcat "\nTGIRR CAD cho GstarCAD: Thư mục gốc " root))
+        (prompt (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_GO_TGIRRPALE"))
+        (prompt (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_DA_MO_BANG_C")))
+      (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_CAD_CHO_GSTARCAD_THU_") root))
       (princ))))
 
 (defun c:TGIRRSETDIR (/ f d)
-  (setq f (getfiled "Chọn file TGIRR.Gscad.dll để xác định thư mục" "" "dll" 0))
+  (setq f (getfiled (TGIRR:STR "LOAD_G_CHON_FILE_TGIRR_GSCAD_DLL_DE") "" "dll" 0))
   (if f
     (progn
       (setq d (vl-filename-directory f))
       (setenv "TGIRR_CAD_DIR_G" d)
       (vl-registry-write "HKEY_CURRENT_USER\\Software\\TGIRR" "GscadDir" d)
       (setq *TGIRR:G-ROOT* d)
-      (prompt (strcat "\nTGIRR GstarCAD: Đã đặt thư mục = " d "\n  Đang nạp đầy đủ..."))
+      (prompt (strcat (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_DA_DAT_THU_M") d (TGIRR:STR "LOAD_G_N_DANG_NAP_DAY_DU")))
       (c:TGIRRLOAD))
-    (prompt "\nTGIRR GstarCAD: Hủy chọn thư mục."))
+    (prompt (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_HUY_CHON_THU")))
   (princ))
 
 ;; Tu dong khoi tao khi mo GstarCAD
 (if (TGIRR:G-DIR)
   (c:TGIRRLOAD)
-  (prompt "\nTGIRR GstarCAD: Gõ TGIRRSETDIR để chỉ thư mục (1 lần duy nhất)."))
+  (prompt (TGIRR:STR "LOAD_G_NTGIRR_GSTARCAD_GO_TGIRRSETD")))
 (princ)

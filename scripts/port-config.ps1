@@ -27,6 +27,7 @@ $TgirrrRawFromRibbon = @(
     'LayerLibraryStore.cs',
     'TotalLengthService.cs',
     'PolylineGeometry.cs',
+    'DimRouteService.cs',
     'NumberingService.cs',
     'NumberingWindow.cs'
 )
@@ -43,7 +44,18 @@ $TgirrrMappedFromRibbon = @(
     'LayerSetCommands.cs',
     'TotalLengthCommands.cs',
     'ConvertToPolylineCommands.cs',
-    'NumberingCommands.cs'
+    'NumberingCommands.cs',
+    'DimRouteCommands.cs',
+    'TitleBlockCommands.cs',
+    'TitleBlockIndexCommands.cs',
+    'TitleBlockIndexSettings.cs',
+    'PrintProfileRows.cs',
+    'PrintProfileCommands.cs',
+    # DrawOrderCompat.cs: lop du phong goi DrawOrderTable + Wipeout cho ca 3 host, chi dung
+    # DatabaseServices + Geometry (khong API Windows/ribbon) nen chi can doi namespace — API
+    # MoveToBottom/MoveToTop/MoveAbove va Wipeout.SetFrom(Point2dCollection, Vector3d) da kiem tra
+    # co tren ZWCAD (ZwSoft) va GstarCAD (Gssoft), khong can #if theo host.
+    'DrawOrderCompat.cs'
 )
 
 # ToolCatalog.generated.cs duoc sinh tu src\catalog\tools.json (gen-catalog.ps1)
@@ -55,7 +67,13 @@ $TgirrrRawFromShared = @(
     'PaletteTheme.cs',
     'ToolChip.cs',
     'PaletteContent.cs',
-    'QuickToolsContent.cs'
+    'QuickToolsContent.cs',
+    'TitleBlockData.cs',
+    'TitleBlockWindow.cs',
+    'TitleBlockIndexService.cs',
+    'TitleBlockIndexWindow.cs',
+    'PrintProfileService.cs',
+    'PrintProfileWindow.cs'
 )
 
 $TgirrrMappedFromShared = @(

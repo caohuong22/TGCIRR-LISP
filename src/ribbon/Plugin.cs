@@ -11,11 +11,13 @@ namespace Tgirrr.CadLisp {
   public void Initialize(){
     ComponentManager.ItemInitialized+=OnItem;
     Autodesk.AutoCAD.ApplicationServices.Application.Idle+=OnIdle;
+    LoadSettingsWindow.Changed+=OnSettingsChanged;
     Build();
   }
   public void Terminate(){
     ComponentManager.ItemInitialized-=OnItem;
     Autodesk.AutoCAD.ApplicationServices.Application.Idle-=OnIdle;
+    LoadSettingsWindow.Changed-=OnSettingsChanged;
   }
   void OnItem(object sender,RibbonItemEventArgs e)=>Build();
   void OnIdle(object sender,EventArgs e){
@@ -23,6 +25,26 @@ namespace Tgirrr.CadLisp {
       Autodesk.AutoCAD.ApplicationServices.Application.Idle-=OnIdle;
       Build();
     }
+  }
+
+  /// <summary>TGIRRSETTINGS vua dong: dung lai tab de nut hien/an theo cai dat moi.</summary>
+  static void OnSettingsChanged(){
+    try { Rebuild(); } catch { }
+  }
+
+  /// <summary>Dung lai tab TGIRR (giu nguyen trang thai an/hien nguoi dung da chon).</summary>
+  static void Rebuild(){
+    var ribbon=ComponentManager.Ribbon;
+    if(ribbon==null)return;
+    bool visible=true;
+    var existing=ribbon.FindTab("TGIRR_TAB");
+    if(existing!=null){
+      visible=existing.IsVisible;
+      ribbon.Tabs.Remove(existing);
+    }
+    Build();
+    var tab=ribbon.FindTab("TGIRR_TAB");
+    if(tab!=null)tab.IsVisible=visible;
   }
 
   [CommandMethod("TGIRR_RIBBON")]
@@ -42,18 +64,16 @@ namespace Tgirrr.CadLisp {
       }
     }
     var ed=doc?.Editor;
-    ed?.WriteMessage("\n[TGIRR] ÄÃ£ hiá»ƒn thá»‹ Ribbon Tab 'TGIRR CAD LISP'.\n");
+    ed?.WriteMessage("\n[TGIRR] Đã hiển thị Ribbon Tab 'TGIRR CAD LISP'.\n");
   }
   static void Build(){
     var ribbon=ComponentManager.Ribbon;
     if(ribbon==null)return;
     var existing=ribbon.FindTab("TGIRR_TAB");
-    if(existing!=null){
-      existing.IsVisible=true;
-      return;
-    }
+    // Tab da co: khong dung vao. Nguoi dung co the da an tab hoac dang lam viec o tab khac.
+    if(existing!=null)return;
     var tab=new RibbonTab{Id="TGIRR_TAB",Title="TGIRR CAD LISP",IsVisible=true};
-    // Moi panel + nut sinh tu TgToolCatalog (nguá»“n src/catalog/tools.json),
+    // Moi panel + nut sinh tu TgToolCatalog (nguồn src/catalog/tools.json),
     // nen tooltip cua Ribbon khong the lech voi palette / menu / docs.
     foreach (TgToolCatalog.TgRibbonPanel def in TgToolCatalog.RibbonPanels){
       var items=new List<RibbonItem>();
@@ -62,7 +82,7 @@ namespace Tgirrr.CadLisp {
         // Lenh da tat trong TGIRRSETTINGS thi khong hien nut (nhuong ten cho LISP khac).
         if(!LoadSettingsStore.IsEnabled(tool.Id))continue;
         var tip=new RibbonToolTip{Title=tool.TipTitle,Content=tool.TipDesc,Command=tool.TipCommand};
-        if(!string.IsNullOrEmpty(tool.TipUsage)) tip.ExpandedContent="CÃ¡ch dÃ¹ng:\n"+tool.TipUsage;
+        if(!string.IsNullOrEmpty(tool.TipUsage)) tip.ExpandedContent="Cách dùng:\n"+tool.TipUsage;
         var image=IconFor(tool);
         items.Add(new RibbonButton{
           Text=tool.Id,
@@ -81,7 +101,8 @@ namespace Tgirrr.CadLisp {
       tab.Panels.Add(new RibbonPanel{Source=source});
     }
     ribbon.Tabs.Add(tab);
-    tab.IsActive=true;
+    // Khong tu bat tab: CAD mo len giu nguyen tab dang dung cua nguoi dung.
+    // Muon nhay ve tab TGIRR thi go TGIRRRIBBON (hoac TGIRR_RIBBON).
   }
 
   /// <summary>"window" = mo hop thoai dung rieng (TNET); con lai go lenh qua command line.</summary>

@@ -42,12 +42,25 @@ if ($hasReference) {
 }
 
 Write-Host '[4/4] Chay tat ca regression test' -ForegroundColor Cyan
+# Mot project co the chay NHIEU bo test qua tham so (TitleBlock.Regression: khong tham so = ban do
+# vi tri khung ten, "index" = danh muc ban ve). Khong co phan tu Args = chay mac dinh.
+$extraRuns = @(
+    @{ Project = 'TitleBlock.Regression'; Args = 'index' }
+)
 $failed = New-Object System.Collections.Generic.List[string]
 foreach ($p in $projects) {
     $name = [System.IO.Path]::GetFileNameWithoutExtension($p)
     Write-Host ("  -> {0}" -f $name) -ForegroundColor DarkGray
     dotnet run --project $p -c Release
     if ($LASTEXITCODE -ne 0) { $failed.Add($name) }
+}
+foreach ($run in $extraRuns) {
+    $p = $projects | Where-Object { [System.IO.Path]::GetFileNameWithoutExtension($_) -eq $run.Project } | Select-Object -First 1
+    if (-not $p) { continue }
+    $label = '{0} ({1})' -f $run.Project, $run.Args
+    Write-Host ("  -> {0}" -f $label) -ForegroundColor DarkGray
+    dotnet run --project $p -c Release -- $run.Args
+    if ($LASTEXITCODE -ne 0) { $failed.Add($label) }
 }
 if ($failed.Count -gt 0) { throw ('Regression that bai: ' + ($failed -join ', ')) }
 

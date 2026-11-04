@@ -15,6 +15,8 @@ namespace Tgirrr.CadLisp {
  /// khoi dong CAD ke tiep (hoac sau khi chay lai TGIRRLOAD).
  /// </summary>
  public sealed class LoadSettingsWindow : Window {
+  /// <summary>Giao dien (Ribbon) dang ky de dung lai nut sau khi cai dat doi.</summary>
+  public static event Action Changed;
   readonly List<string> commands = new List<string>();
   readonly List<CheckBox> boxes = new List<CheckBox>();
   readonly TextBlock error = new TextBlock {
@@ -132,6 +134,8 @@ namespace Tgirrr.CadLisp {
    UpdateCounter();
    SavedVisible(false);
    Loaded += (s, e) => close.Focus();
+   // Dong bang nut, X hay Esc deu bao cho Ribbon dung lai nut theo cai dat moi.
+   Closed += (s, e) => { Action handler = Changed; if (handler != null) handler(); };
   }
 
   /// <summary>

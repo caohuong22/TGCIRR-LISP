@@ -10,6 +10,14 @@
 ;;; ==========================================================================
 
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Thu muc chua TGIRR_CAD.mnu + icon BMP
 (defun tgirr:bar-dir (/ dirs f d out)
@@ -63,14 +71,14 @@
 (defun c:TGIRRBAR (/ dir mnu grp res active)
 
   (prompt "\n===========================================================")
-  (prompt "\n[TGIRR] TGIRRBAR - BẬT THANH CÔNG CỤ ICON NATIVE")
+  (prompt (TGIRR:STR "BAR_N_TGIRR_TGIRRBAR_BAT_THANH_C"))
   (prompt "\n===========================================================")
 
   (setq dir (tgirr:bar-dir))
   (cond
     ((null dir)
-      (prompt "\n[TGIRRBAR] Không tìm thấy thư mục chứa TGIRR_CAD.mnu.")
-      (prompt "\n[TGIRRBAR] Hãy copy TGIRR_CAD.mnu + các file .bmp vào một thư mục trong Support File Search Path."))
+      (prompt (TGIRR:STR "BAR_N_TGIRRBAR_KHONG_TIM_THAY_TH"))
+      (prompt (TGIRR:STR "BAR_N_TGIRRBAR_HAY_COPY_TGIRR_CA")))
 
     (t
       (setq mnu (strcat dir "\\TGIRR_CAD.mnu"))
@@ -81,13 +89,13 @@
         (progn
           (setq res (vl-catch-all-apply '(lambda () (command "_.MENULOAD" mnu))))
           (if (vl-catch-all-error-p res)
-            (prompt (strcat "\n[TGIRRBAR] Nạp menu lỗi: " (vl-catch-all-error-message res)))
+            (prompt (strcat (TGIRR:STR "BAR_N_TGIRRBAR_NAP_MENU_LOI") (vl-catch-all-error-message res)))
             (setq grp (tgirr:bar-menu-loaded-p)))))
 
       (cond
         ((not grp)
-          (prompt "\n[TGIRRBAR] Chưa nạp được menu TGIRR_CAD.mnu.")
-          (prompt (strcat "\n[TGIRRBAR] Gõ MENULOAD và chọn: " mnu)))
+          (prompt (TGIRR:STR "BAR_N_TGIRRBAR_CHUA_NAP_DUOC_MEN"))
+          (prompt (strcat (TGIRR:STR "BAR_N_TGIRRBAR_GO_MENULOAD_VA_CH") mnu)))
 
         (t
           ;; -TOOLBAR collects one or more toolbar names first. Empty input
@@ -100,9 +108,9 @@
           (setq active (logand 1 (getvar "CMDACTIVE")))
           (if (or (vl-catch-all-error-p res) (/= active 0))
             (progn
-              (prompt "\n[TGIRRBAR] Đã nạp menu nhưng chưa bật được toolbar.")
-              (prompt "\n[TGIRRBAR] Nhấn Esc nếu CAD còn ở prompt -TOOLBAR, rồi gõ TOOLBAR, chọn 'TGIRR CAD' và bấm Show."))
-            (prompt "\n[TGIRRBAR] Đã bật thanh công cụ TGIRR CAD (icon native)."))))
+              (prompt (TGIRR:STR "BAR_N_TGIRRBAR_DA_NAP_MENU_NHUNG"))
+              (prompt (TGIRR:STR "BAR_N_TGIRRBAR_NHAN_ESC_NEU_CAD_")))
+            (prompt (TGIRR:STR "BAR_N_TGIRRBAR_DA_BAT_THANH_CONG")))))
     )
   )
   (princ)
@@ -111,5 +119,5 @@
 ;; Alias ngan gon
 (defun c:TGIRRTB () (c:TGIRRBAR))
 
-(prompt "\nTGIRR CAD LISP: Đã nạp lệnh TGIRRBAR (thanh công cụ icon native).")
+(prompt (TGIRR:STR "BAR_NTGIRR_CAD_LISP_DA_NAP_LENH_"))
 (princ)

@@ -3,10 +3,10 @@
 
 ***POP1
 **TGIRR_CAD
-ID_TGIRR_HBD     [Ve duong bao Hatch co (&HBD)]^C^CHBD
-ID_TGIRR_JH      [Gop cac Hatch thanh 1 (&JH)]^C^CJH
+ID_TGIRR_HBD     [Ve duong bao Hatch co (&HBD)]HBD
+ID_TGIRR_JH      [Gop cac Hatch thanh 1 (&JH)]JH
 ID_TGIRR_SP2PL   [Chuyen SPLINE/REGION sang Polyline (&SP2PL)]^C^CSP2PL
-ID_TGIRR_CVPL    [Chuyen LINE/ARC/CIRCLE/SPLINE sang Polyline (&CVPL)]^C^CCVPL
+ID_TGIRR_CVPL    [Chuyen LINE/ARC/CIRCLE/SPLINE sang Polyline (&CVPL)]CVPL
 ID_TGIRR_SBS     [Chon doi tuong giong mau (&SBS)]^C^CSBS
 ID_TGIRR_SBSE    [Chon chinh xac theo mau (trung chu) (&SBSE)]^C^CSBSE
 ID_TGIRR_SCH     [Chon Hatch cung mau (&SCH)]^C^CSCH
@@ -16,13 +16,17 @@ ID_TGIRR_TNET    [Tao net ve co chu (&TNET)]^C^CTNET
 ID_TGIRR_TGL     [Tao bo layer chuan (&TGL)]^C^CTGL
 ID_TGIRR_TGLADD  [Them Layer vao kho (&TGLADD)]^C^CTGLADD
                  [--]
-ID_TGIRR_TL      [Tong chieu dai (&TL)]^C^CTL
+ID_TGIRR_TL      [Tong chieu dai (&TL)]TL
+ID_TGIRR_TDL     [Dim theo tuyen ong (&TDL)]TDL
+ID_TGIRR_QLD     [Quan ly dim TGIRR (&QLD)]^C^CQLD
 ID_TGIRR_TGN     [Danh so doi tuong / vung tuoi (&TGN)]^C^CTGN
 ID_TGIRR_CPLUS   [Copy theo quy luat (&CPLUS)]^C^CCPLUS
 ID_TGIRR_DOITEXT [Chuyen MText sang Text / Gom list (&DOITEXT)]^C^CDOITEXT
 ID_TGIRR_DOIMTEXT [Gop nhieu Text thanh 1 MText (&T2M)]^C^CDOIMTEXT
 ID_TGIRR_KHO     [Chen khung ban ve trong (&KHO)]^C^CKHO
 ID_TGIRR_TENBV   [Dien thong tin khung ten (&TENBV)]^C^CTENBV
+ID_TGIRR_DANHMUC [Danh muc ban ve theo Layout (&DANHMUC)]^C^CDANHMUC
+ID_TGIRR_TGIRRIN [Bang quan ly profile in theo Layout (TGIRRIN)]^C^CIN
                  [--]
 ID_TGIRR_PALETTE [Bang cong cu Palette (&PALETTE)]^C^CTGIRRPALETTE
 ID_TGIRR_QUICK   [Palette Quick Tools da ghim (&QUICK)]^C^CTGIRRQUICK
@@ -34,10 +38,10 @@ ID_TGIRR_BAR     [Bat thanh cong cu icon (&TGIRRBAR)]^C^CTGIRRBAR
 ***TOOLBARS
 **TB_TGIRR
 ID_TB_TGIRR      [_Toolbar("TGIRR CAD", _Floating, _Show, 200, 200)]
-ID_TGIRR_HBD     [_Button("HBD - Chon truoc cac Hatch roi bam nut, hoac bam nut roi quet chon", "HBD.bmp", "HBD_L.bmp")]^C^CHBD
-ID_TGIRR_JH      [_Button("JH - Chon 2 hoac nhieu Hatch phan manh giap nhau roi bam nut JH", "JH.bmp", "JH_L.bmp")]^C^CJH
+ID_TGIRR_HBD     [_Button("HBD - Chon truoc cac Hatch roi bam nut, hoac bam nut roi quet chon", "HBD.bmp", "HBD_L.bmp")]HBD
+ID_TGIRR_JH      [_Button("JH - Chon 2 hoac nhieu Hatch phan manh giap nhau roi bam nut JH", "JH.bmp", "JH_L.bmp")]JH
 ID_TGIRR_SP2PL   [_Button("SP2PL - Bam nut roi quet chon cac SPLINE/REGION can chuyen", "SP2PL.bmp", "SP2PL_L.bmp")]^C^CSP2PL
-ID_TGIRR_CVPL    [_Button("CVPL - Bam nut roi quet chon doi tuong can chuyen", "CVPL.bmp", "CVPL_L.bmp")]^C^CCVPL
+ID_TGIRR_CVPL    [_Button("CVPL - Bam nut roi quet chon doi tuong can chuyen", "CVPL.bmp", "CVPL_L.bmp")]CVPL
 ID_TGIRR_SBS     [_Button("SBS - Chon Polyline kin lam vung bao, chon mot doi tuong mau; cac...", "SBS.bmp", "SBS_L.bmp")]^C^CSBS
 ID_TGIRR_SBSE    [_Button("SBSE - Chon Polyline kin lam vung bao roi chon mot doi tuong mau", "SBSE.bmp", "SBSE_L.bmp")]^C^CSBSE
 ID_TGIRR_SCH     [_Button("SCH - Chon mot Hatch lam mau, roi quet vung can loc; nhan Enter de...", "SCH.bmp", "SCH_L.bmp")]^C^CSCH
@@ -45,13 +49,17 @@ ID_TGIRR_VDNG    [_Button("VDNG - Chon Boundary kin (LWPOLYLINE/CIRCLE), dat kho
 ID_TGIRR_TNET    [_Button("TNET - Nhap ten, doan gach, khoang trong, noi dung chu va ty le...", "TNET.bmp", "TNET_L.bmp")]^C^CTNET
 ID_TGIRR_TGL     [_Button("TGL - Bam nut: lenh tu tao cac layer con thieu va giu nguyen layer...", "TGL.bmp", "TGL_L.bmp")]^C^CTGL
 ID_TGIRR_TGLADD  [_Button("TGLADD - Nhap ten Layer, mau ACI va kieu net", "TGLADD.bmp", "TGLADD_L.bmp")]^C^CTGLADD
-ID_TGIRR_TL      [_Button("TL - Chon truoc toan bo doi tuong roi bam nut, hoac bam nut roi...", "TL.bmp", "TL_L.bmp")]^C^CTL
+ID_TGIRR_TL      [_Button("TL - Chon truoc toan bo doi tuong roi bam nut, hoac bam nut roi...", "TL.bmp", "TL_L.bmp")]TL
+ID_TGIRR_TDL     [_Button("TDL - Chon tuyen -> nhap khoang lech dim -> chon cach dim cung tron...", "TDL.bmp", "TDL_L.bmp")]TDL
+ID_TGIRR_QLD     [_Button("QLD - Go QLD de mo bang", "QLD.bmp", "QLD_L.bmp")]^C^CQLD
 ID_TGIRR_TGN     [_Button("TGN - Chon pham vi, so bat dau, buoc nhay, kich thuoc khung va...", "TGN.bmp", "TGN_L.bmp")]^C^CTGN
 ID_TGIRR_CPLUS   [_Button("CPLUS - Chon noi dung can tang trong UI roi bam lien tiep cac diem dat", "CPLUS.bmp", "CPLUS_L.bmp")]^C^CCPLUS
 ID_TGIRR_DOITEXT [_Button("DOITEXT - Chon cac MText can chuyen, chon che do List (gom danh sach)...", "DOITEXT.bmp", "DOITEXT_L.bmp")]^C^CDOITEXT
 ID_TGIRR_DOIMTEXT [_Button("DOIMTEXT - Chon cac TEXT can gop, pick diem chen MTEXT (Enter de lay...", "DOIMTEXT.bmp", "DOIMTEXT_L.bmp")]^C^CDOIMTEXT
-ID_TGIRR_KHO     [_Button("KHO - Chay trong Layout, chon kho giay (mac dinh A3)", "KHO.bmp", "KHO_L.bmp")]^C^CKHO
-ID_TGIRR_TENBV   [_Button("TENBV - Chon T de ap dung moi layout hoac L cho layout hien tai, roi...", "TENBV.bmp", "TENBV_L.bmp")]^C^CTENBV
+ID_TGIRR_KHO     [_Button("KHO - Chay trong Layout, chon kho giay (mac dinh lay kho da chon...", "KHO.bmp", "KHO_L.bmp")]^C^CKHO
+ID_TGIRR_TENBV   [_Button("TENBV - Dien thong tin, chon kho giay, bam Ap dung", "TENBV.bmp", "TENBV_L.bmp")]^C^CTENBV
+ID_TGIRR_DANHMUC [_Button("DANHMUC - Bam nut hoac go DANHMUC", "DANHMUC.bmp", "DANHMUC_L.bmp")]^C^CDANHMUC
+ID_TGIRR_TGIRRIN [_Button("IN - Bam nut hoac go TGIRRIN", "TGIRRIN.bmp", "TGIRRIN_L.bmp")]^C^CIN
 
 ***HELPSTRINGS
 ID_TGIRR_HBD     [HBD - Chon truoc cac Hatch roi bam nut, hoac bam nut roi quet chon]
@@ -66,12 +74,16 @@ ID_TGIRR_TNET    [TNET - Nhap ten, doan gach, khoang trong, noi dung chu va ty l
 ID_TGIRR_TGL     [TGL - Bam nut: lenh tu tao cac layer con thieu va giu nguyen layer...]
 ID_TGIRR_TGLADD  [TGLADD - Nhap ten Layer, mau ACI va kieu net]
 ID_TGIRR_TL      [TL - Chon truoc toan bo doi tuong roi bam nut, hoac bam nut roi...]
+ID_TGIRR_TDL     [TDL - Chon tuyen -> nhap khoang lech dim -> chon cach dim cung tron...]
+ID_TGIRR_QLD     [QLD - Go QLD de mo bang]
 ID_TGIRR_TGN     [TGN - Chon pham vi, so bat dau, buoc nhay, kich thuoc khung va...]
 ID_TGIRR_CPLUS   [CPLUS - Chon noi dung can tang trong UI roi bam lien tiep cac diem dat]
 ID_TGIRR_DOITEXT [DOITEXT - Chon cac MText can chuyen, chon che do List (gom danh sach)...]
 ID_TGIRR_DOIMTEXT [DOIMTEXT - Chon cac TEXT can gop, pick diem chen MTEXT (Enter de lay...]
-ID_TGIRR_KHO     [KHO - Chay trong Layout, chon kho giay (mac dinh A3)]
-ID_TGIRR_TENBV   [TENBV - Chon T de ap dung moi layout hoac L cho layout hien tai, roi...]
+ID_TGIRR_KHO     [KHO - Chay trong Layout, chon kho giay (mac dinh lay kho da chon...]
+ID_TGIRR_TENBV   [TENBV - Dien thong tin, chon kho giay, bam Ap dung]
+ID_TGIRR_DANHMUC [DANHMUC - Bam nut hoac go DANHMUC]
+ID_TGIRR_TGIRRIN [IN - Bam nut hoac go TGIRRIN]
 ID_TGIRR_PALETTE [TGIRRPALETTE - Palette tu nho vi tri, kich thuoc va trang thai neo giua cac...]
 ID_TGIRR_QUICK   [TGIRRQUICK - Bam * o mot nut tren palette TGIRR CAD de ghim vao Quick Tools]
 ID_TGIRR_SETTINGS [TGIRRSETTINGS - Mo hop thoai, bo dau cac LISP khong muon nap roi bam Luu]

@@ -6,6 +6,14 @@
 ;;; Ho tro 100% tuong thich: AutoCAD, ZWCAD, GstarCAD
 ;;; =============================================================
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Ham lay thong tin mau thuc te (ho tro ACI, TrueColor 420, ByLayer)
 (defun tgirr:get-color (ent / ed col62 col420 lay layEnt layCol layCol420)
@@ -447,9 +455,17 @@
 (defun c:SBS (/ entBound pts pBox entMau edMau mauType mauLayer mauColorInfo mauLtype
                 mauBlockName mauHatchPat ssCandidates ssNew i e ed eType matchOk)
   (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
   ;; 1. Chon boundary (hoac Enter de chon khong can bound)
-  (prompt "\n[SBS] Chọn vùng bound (Polyline kín/Circle/Rectangle) hoặc Enter để lọc không bound: ")
+  (prompt (TGIRR:STR "SBS_N_SBS_CHON_VUNG_BOUND_POLYLI"))
   (setq entBound (car (entsel)))
   (setq pts nil pBox nil)
   (if entBound
@@ -458,14 +474,14 @@
       (if (and pts (> (length pts) 2))
         (setq pBox (tgirr:pts-bounding-box pts))
         (progn
-          (prompt "\n[SBS] Đối tượng chọn không tạo được đường bao kín. Chuyển sang lọc không bound.")
+          (prompt (TGIRR:STR "SBS_N_SBS_DOI_TUONG_CHON_KHONG_T"))
           (setq pts nil pBox nil entBound nil)))))
 
   ;; 2. Chon doi tuong mau
-  (prompt "\n[SBS] Chọn 1 đối tượng mẫu để lọc cùng thuộc tính: ")
+  (prompt (TGIRR:STR "SBS_N_SBS_CHON_1_DOI_TUONG_MAU_D"))
   (setq entMau (car (entsel)))
   (if (not entMau)
-    (prompt "\n[SBS] Chưa chọn đối tượng mẫu. Lệnh kết thúc.")
+    (prompt (TGIRR:STR "SBS_N_SBS_CHUA_CHON_DOI_TUONG_MA"))
     (progn
       ;; Lay thuoc tinh doi tuong mau
       (setq edMau        (entget entMau))
@@ -488,7 +504,7 @@
             (setq ssCandidates (ssget "_X" (list (cons 0 mauType) (cons 8 mauLayer))))))
         (progn
           ;; Khi khong co bound: cho phep quet vung hoac Enter de loc toan ban ve
-          (prompt "\n[SBS] Quét chọn vùng lọc theo mẫu (Enter để lọc toàn bộ bản vẽ): ")
+          (prompt (TGIRR:STR "SBS_N_SBS_QUET_CHON_VUNG_LOC_THE"))
           (setq ssCandidates (ssget (list (cons 0 mauType) (cons 8 mauLayer))))
           (if (not ssCandidates)
             (setq ssCandidates
@@ -534,12 +550,12 @@
               (sssetfirst nil ssNew)
               (prompt
                 (strcat
-                  "\n[SBS] Đã chọn "
+                  (TGIRR:STR "SBS_N_SBS_DA_CHON")
                   (itoa (sslength ssNew))
-                  " đối tượng cùng thuộc tính"
-                  (if pts " nằm trong bound." " trên bản vẽ."))))
-            (prompt "\n[SBS] Không tìm thấy đối tượng nào cùng thuộc tính.")))
-        (prompt "\n[SBS] Không tìm thấy đối tượng nào phù hợp loại và layer mẫu."))))
+                  (TGIRR:STR "SBS_DOI_TUONG_CUNG_THUOC_TINH")
+                  (if pts (TGIRR:STR "SBS_NAM_TRONG_BOUND") (TGIRR:STR "SBS_TREN_BAN_VE")))))
+            (prompt (TGIRR:STR "SBS_N_SBS_KHONG_TIM_THAY_DOI_TUO"))))
+        (prompt (TGIRR:STR "SBS_N_SBS_KHONG_TIM_THAY_DOI_TUO_2")))))
   (princ)
 )
 
@@ -553,9 +569,17 @@
                  mauRadius mauDimStyle filterType ssCandidates ssNew i e ed eType
                  matchExact eTxt)
   (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
   ;; 1. Chon boundary (hoac Enter de chon khong can bound)
-  (prompt "\n[SBSE] Chọn vùng bound (Polyline kín/Circle/Rectangle) hoặc Enter để lọc không bound: ")
+  (prompt (TGIRR:STR "SBS_N_SBSE_CHON_VUNG_BOUND_POLYL"))
   (setq entBound (car (entsel)))
   (setq pts nil pBox nil)
   (if entBound
@@ -564,14 +588,14 @@
       (if (and pts (> (length pts) 2))
         (setq pBox (tgirr:pts-bounding-box pts))
         (progn
-          (prompt "\n[SBSE] Đối tượng chọn không tạo được đường bao kín. Chuyển sang lọc không bound.")
+          (prompt (TGIRR:STR "SBS_N_SBSE_DOI_TUONG_CHON_KHONG_"))
           (setq pts nil pBox nil entBound nil)))))
 
   ;; 2. Chon doi tuong mau
-  (prompt "\n[SBSE] Chọn 1 đối tượng mẫu để lọc CHÍNH XÁC (trùng nội dung text / block / hatch): ")
+  (prompt (TGIRR:STR "SBS_N_SBSE_CHON_1_DOI_TUONG_MAU_"))
   (setq entMau (car (entsel)))
   (if (not entMau)
-    (prompt "\n[SBSE] Chưa chọn đối tượng mẫu. Lệnh kết thúc.")
+    (prompt (TGIRR:STR "SBS_N_SBSE_CHUA_CHON_DOI_TUONG_M"))
     (progn
       ;; 3. Lay thuoc tinh doi tuong mau
       (setq edMau        (entget entMau))
@@ -617,7 +641,7 @@
           (if (not ssCandidates)
             (setq ssCandidates (ssget "_X" (list (cons 0 filterType) (cons 8 mauLayer))))))
         (progn
-          (prompt "\n[SBSE] Quét chọn vùng lọc theo mẫu (Enter để lọc toàn bộ bản vẽ): ")
+          (prompt (TGIRR:STR "SBS_N_SBSE_QUET_CHON_VUNG_LOC_TH"))
           (setq ssCandidates (ssget (list (cons 0 filterType) (cons 8 mauLayer))))
           (if (not ssCandidates)
             (setq ssCandidates
@@ -699,12 +723,12 @@
               (sssetfirst nil ssNew)
               (prompt
                 (strcat
-                  "\n[SBSE] Đã chọn "
+                  (TGIRR:STR "SBS_N_SBSE_DA_CHON")
                   (itoa (sslength ssNew))
-                  " đối tượng trùng khớp chính xác"
-                  (if pts " trong bound." " trên bản vẽ."))))
-            (prompt "\n[SBSE] Không tìm thấy đối tượng nào trùng khớp chính xác.")))
-        (prompt "\n[SBSE] Không tìm thấy đối tượng nào phù hợp loại và layer mẫu."))))
+                  (TGIRR:STR "SBS_DOI_TUONG_TRUNG_KHOP_CHINH_X")
+                  (if pts " trong bound." (TGIRR:STR "SBS_TREN_BAN_VE")))))
+            (prompt (TGIRR:STR "SBS_N_SBSE_KHONG_TIM_THAY_DOI_TU"))))
+        (prompt (TGIRR:STR "SBS_N_SBSE_KHONG_TIM_THAY_DOI_TU_2")))))
   (princ)
 )
 
@@ -719,7 +743,7 @@
 ;;; -------------------------------------------------------------
 (defun c:SCH (/ entMau edMau patMau layMau colInfo ssCandidates ssSel idx cand edC layC patC colC
                 sameLay samePat sameCol isGenericLay)
-  (prompt "\n[SCH] Chọn 1 đối tượng HATCH làm mẫu: ")
+  (prompt (TGIRR:STR "SBS_N_SCH_CHON_1_DOI_TUONG_HATCH"))
   (setq entMau (car (entsel)))
   (if (and entMau (= (cdr (assoc 0 (entget entMau))) "HATCH"))
     (progn
@@ -728,14 +752,14 @@
             layMau  (cdr (assoc 8 edMau))
             colInfo (tgirr:get-color entMau))
       (prompt
-        (strcat "\n[SCH] Mẫu: Layer = \"" layMau
+        (strcat (TGIRR:STR "SBS_N_SCH_MAU_LAYER")" layMau
                 "\", Pattern = \"" (if (and patMau (/= patMau "")) patMau "SOLID")
-                "\", Màu = " (tgirr:format-color-str colInfo)))
-      (prompt "\n[SCH] Quét chọn vùng lọc Hatch (Enter để chọn toàn bộ bản vẽ): ")
+                "\", Mau = " (tgirr:format-color-str colInfo)))
+      (prompt (TGIRR:STR "SBS_N_SCH_QUET_CHON_VUNG_LOC_HAT"))
       (setq ssCandidates (ssget '((0 . "HATCH"))))
       (if (not ssCandidates)
         (progn
-          (prompt "\n[SCH] Đang tìm tất cả Hatch trong không gian hiện hành...")
+          (prompt (TGIRR:STR "SBS_N_SCH_DANG_TIM_TAT_CA_HATCH_"))
           (setq ssCandidates
             (ssget "_X"
               (list
@@ -775,14 +799,14 @@
             (progn
               (sssetfirst nil ssSel)
               (prompt
-                (strcat "\n[SCH] Đã chọn " (itoa (sslength ssSel)) " Hatch phù hợp theo mẫu (Layer: \"" layMau "\", Màu: " (tgirr:format-color-str colInfo) ").")))
-            (prompt "\n[SCH] Không tìm thấy Hatch nào phù hợp với mẫu.")))
-        (prompt "\n[SCH] Không tìm thấy đối tượng Hatch nào.")))
-    (prompt "\n[SCH] Đối tượng được chọn không phải là HATCH."))
+                (strcat (TGIRR:STR "SBS_N_SCH_DA_CHON") (itoa (sslength ssSel)) (TGIRR:STR "SBS_HATCH_PHU_HOP_THEO_MAU_LAYER")" layMau "\(TGIRR:STR "SBS_MAU") (tgirr:format-color-str colInfo) ").")))
+            (prompt (TGIRR:STR "SBS_N_SCH_KHONG_TIM_THAY_HATCH_N"))))
+        (prompt (TGIRR:STR "SBS_N_SCH_KHONG_TIM_THAY_DOI_TUO"))))
+    (prompt (TGIRR:STR "SBS_N_SCH_DOI_TUONG_DUOC_CHON_KH")))
   (princ)
 )
 
 (defun c:SH () (c:SCH))
 
-(prompt "\nTGIRR: Đã nạp lệnh SBS, SBSE / SBE / SE và SCH / SH.")
+(prompt (TGIRR:STR "SBS_NTGIRR_DA_NAP_LENH_SBS_SBSE_"))
 (princ)

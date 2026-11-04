@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$Check
 )
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,8 @@ $root = Split-Path -Parent $PSScriptRoot
 #   src\menu\TGIRR_CAD.mnu                 (menu keo xuong ZWCAD / GstarCAD)
 #   src\shared\ToolCatalog.generated.cs     (palette + Quick Tools + Ribbon tooltip)
 #   docs\COMMANDS.md                        (bang lenh giua 2 marker GENERATED)
-#   bundle\TGIRR_CAD_{ZWCAD,GSTARCAD}.bundle\Contents\Lisp\TGIRR_CAD.mnu
+#   src\lisp\TGIRRCOMMANDS.lsp              (shim lenh .NET, LF)
+#   bundle\TGIRR_CAD_{ZWCAD,GSTARCAD}.bundle\Contents\Lisp\{TGIRR_CAD.mnu,TGIRRCOMMANDS.lsp}
 # Che do -Check: khong ghi file, bao loi neu bat ky dau ra nao lech (dung cho CI).
 # ===========================================================================
 
@@ -146,10 +147,16 @@ $menu.Add('')
 $menu.Add('***POP1')
 $menu.Add('**TGIRR_CAD')
 $helps = New-Object System.Collections.Generic.List[string]
+# Macro menu: lenh "chon truoc roi bam nut" (keepSelection) KHONG gui ^C^C, vi Esc se
+# xoa pickset truoc khi lenh kip chay. Lenh khac giu ^C^C de huy lenh dang chay.
+function Get-MenuMacro($tool) {
+    if ($tool.keepSelection) { return $tool.cmd }
+    return ('^C^C' + $tool.cmd)
+}
 foreach ($t in $tools) {
     if ($t.menu.separatorBefore) { $menu.Add((' ' * 17) + '[--]') }
     $name = ('ID_TGIRR_{0}' -f $t.menu.tag).PadRight(16) + ' '
-    $menu.Add(('{0}[{1}]^C^C{2}' -f $name, (ConvertTo-AsciiLabel $t.menu.label), $t.cmd))
+    $menu.Add(('{0}[{1}]{2}' -f $name, (ConvertTo-AsciiLabel $t.menu.label), (Get-MenuMacro $t)))
     $helps.Add(('{0}[{1}]' -f $name, (ConvertTo-AsciiLabel (Get-ShortTip $t))))
 }
 $menu.Add('')
@@ -164,12 +171,13 @@ foreach ($t in $tools) {
     $label = ConvertTo-AsciiLabel (Get-ShortTip $t)
     $small = ('"' + $t.menu.tag + '.bmp"')
     $large = ('"' + $t.menu.tag + '_L.bmp"')
-    $menu.Add(('{0}[_Button("{1}", {2}, {3})]^C^C{4}' -f $btn, $label, $small, $large, $t.cmd))
+    $menu.Add(('{0}[_Button("{1}", {2}, {3})]{4}' -f $btn, $label, $small, $large, (Get-MenuMacro $t)))
 }
 $menu.Add('')
 $menu.Add('***HELPSTRINGS')
 foreach ($h in $helps) { $menu.Add($h) }
-$menuText = ($menu -join "`r`n") + "`r`n"
+# .mnu dung LF nhu cac file dang commit (CAD doc duoc ca LF va CRLF).
+$menuText = ($menu -join "`n") + "`n"
 
 # --- 2) src\shared\ToolCatalog.generated.cs ---------------------------------
 $rows = New-Object System.Collections.Generic.List[string]
@@ -388,9 +396,12 @@ $shim.Add('  (if (and path (findfile path) (setq fh (open path "r")))')
 $shim.Add('    (progn')
 $shim.Add('      (setq line (read-line fh))')
 $shim.Add('      (close fh)))')
-$shim.Add('  (setq rest (if (and line (= (substr line 1 2) "v1")) (substr line 3) ""))')
-$shim.Add('  (setq pos (vl-string-search "disabled=" rest))')
-$shim.Add('  (if pos (TGIRR:CMDSET-TOKENS (substr rest (+ pos 10))) nil))')
+# Chi doc dong "v1 disabled=..." DAU TIEN: ban cu bo tu "v1" roi tim "disabled="
+# trong ca phan con lai (ten thu muc, chu thich...) nen sinh token rac va cam lenh.
+$shim.Add('  (setq rest (if (and line (= (substr line 1 2) "v1")) (substr line 3) line))')
+$shim.Add('  (setq rest (if rest (vl-string-left-trim " \t" rest) ""))')
+$shim.Add('  (setq pos (if (= (strcase (substr rest 1 9)) "DISABLED=") 1 nil))')
+$shim.Add('  (if pos (TGIRR:CMDSET-TOKENS (substr rest 10)) nil))')
 $shim.Add('')
 $shim.Add('(defun TGIRR:LOAD-ENABLED-P (id)')
 $shim.Add('  (not (member id (TGIRR:CMDSET-DISABLED))))')
@@ -407,13 +418,63 @@ $shim.Add('(defun TGIRR:RUN (command / doc)')
 $shim.Add('  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))')
 $shim.Add('  (vla-SendCommand doc (strcat command " ")))')
 $shim.Add('')
+$shim.Add(';; Lenh kieu "chon truoc roi bam nut" (keepSelection): chay lenh .NET ngay khi dang')
+$shim.Add(';; co pickset. Luu y: phan lon CAD khong cho lenh long nhau thay pickset, nen')
+$shim.Add(';; rieng TL con tu cong chieu dai trong LISP (xem TGIRR:TL-SUM-PRESELECT).')
+$shim.Add('(defun TGIRR:RUN-KEEP-SELECTION (cmd / ss)')
+$shim.Add('  (if (and (setq ss (ssget "_I")) (> (sslength ss) 0))')
+$shim.Add('    (command cmd)')
+$shim.Add('    (TGIRR:RUN cmd)))')
+$shim.Add('')
+$shim.Add(';; TL: pickset KHONG truyen qua duoc lenh long nhau (SelectImplied ben .NET khong')
+$shim.Add(';; thay doi tuong da chon truoc), nen khi da chon thi cong ngay trong LISP;')
+$shim.Add(';; chua chon gi thi moi goi TGIRRTL de hoi chon.')
+$shim.Add('(defun TGIRR:TL-DIST (e / p d)')
+$shim.Add('  (setq p (vl-catch-all-apply ''vlax-curve-getEndParam (list e)))')
+$shim.Add('  (if (not (vl-catch-all-error-p p))')
+$shim.Add('    (setq d (vl-catch-all-apply ''vlax-curve-getDistAtParam (list e p))))')
+$shim.Add('  (if (and (numberp d) (> d 0)) d 0.0))')
+$shim.Add('')
+$shim.Add('(defun TGIRR:TL-TEXT (x / s)')
+$shim.Add('  (setq s (rtos x 2 4))')
+$shim.Add('  (while (and (> (strlen s) 1) (= (substr s (strlen s) 1) "0"))')
+$shim.Add('    (setq s (substr s 1 (1- (strlen s)))))')
+$shim.Add('  (if (and (> (strlen s) 0) (= (substr s (strlen s) 1) "."))')
+$shim.Add('    (setq s (substr s 1 (1- (strlen s)))))')
+$shim.Add('  (if (or (= s "") (= s "-")) "0" s))')
+$shim.Add('')
+$shim.Add('(defun TGIRR:TL-SUM-PRESELECT (/ all ss i total msg)')
+$shim.Add('  (setq all (ssget "_I"))')
+$shim.Add('  (if (and all (> (sslength all) 0))')
+$shim.Add('    (progn')
+$shim.Add('      (setq ss (ssget "_I" ''((0 . "LINE,ARC,CIRCLE,POLYLINE,LWPOLYLINE,ELLIPSE,SPLINE"))))')
+$shim.Add('      (setq i 0 total 0.0)')
+$shim.Add('      (if ss')
+$shim.Add('        (while (< i (sslength ss))')
+$shim.Add('          (setq total (+ total (TGIRR:TL-DIST (ssname ss i)))')
+$shim.Add('                i (1+ i))))')
+$shim.Add('      (setq msg (strcat (TGIRR:STR "TL_TOTAL_LEN") (TGIRR:TL-TEXT total)))')
+$shim.Add('      (princ (strcat "\n" msg))')
+$shim.Add('      (alert msg)')
+$shim.Add('      T)')
+$shim.Add('    nil))')
+$shim.Add('')
 foreach ($t in $tools) {
     if (-not $t.managed) { continue }
+    $runner = if ($t.keepSelection) { 'TGIRR:RUN-KEEP-SELECTION' } else { 'TGIRR:RUN' }
     $shim.Add((';; {0} -> {1}' -f $t.id, ('TGIRR' + $t.cmd)))
-    $shim.Add(('(if (TGIRR:LOAD-ENABLED-P "{0}") (defun c:{1} () (TGIRR:RUN "{2}")))' -f $t.id, $t.cmd, ('TGIRR' + $t.cmd)))
+    if ($t.cmd -eq 'TL') {
+        # TL: uu tien cong trong LISP khi co pickset, chua chon thi goi lenh .NET.
+        $shim.Add(('(if (TGIRR:LOAD-ENABLED-P "{0}") (defun c:{1} () (if (not (TGIRR:TL-SUM-PRESELECT)) (TGIRR:RUN "{2}"))))' -f $t.id, $t.cmd, ('TGIRR' + $t.cmd)))
+    } else {
+        $shim.Add(('(if (TGIRR:LOAD-ENABLED-P "{0}") (defun c:{1} () ({3} "{2}")))' -f $t.id, $t.cmd, ('TGIRR' + $t.cmd), $runner))
+    }
     foreach ($alias in @($t.aliases)) {
         if ([string]::IsNullOrEmpty($alias)) { continue }
-        $shim.Add(('(if (TGIRR:LOAD-ENABLED-P "{0}") (defun c:{1} () (TGIRR:RUN "{2}")))' -f $t.id, $alias, ('TGIRR' + $alias)))
+        # Alias chi la ten go tat: defun c:<alias> phai goi DUNG lenh .NET cua tool
+        # ('TGIRR' + $t.cmd), KHONG phai 'TGIRR' + $alias (se thanh TGIRRTGIRRIN - lenh
+        # khong ton tai, alias TGIRRIN tu than da co tien to TGIRR nen bi nhan doi prefix).
+        $shim.Add(('(if (TGIRR:LOAD-ENABLED-P "{0}") (defun c:{1} () ({3} "{2}")))' -f $t.id, $alias, ('TGIRR' + $t.cmd), $runner))
     }
 }
 $shim.Add('')
@@ -427,7 +488,8 @@ foreach ($u in $loadUnits) {
 }
 $shim.Add('')
 $shim.Add('(princ)')
-$shimText = ($shim -join "`r`n") + "`r`n"
+# .lsp dung LF nhu cac file dang commit (CAD doc duoc ca LF va CRLF).
+$shimText = ($shim -join "`n") + "`n"
 
 # --- 3) Bang lenh trong docs\COMMANDS.md ------------------------------------
 $doc = New-Object System.Collections.Generic.List[string]
@@ -470,6 +532,11 @@ foreach ($bundleLisp in @('TGIRR_CAD_LISP', 'TGIRR_CAD_ZWCAD', 'TGIRR_CAD_GSTARC
         if (Test-Path $iconSrc) {
             Copy-Item (Join-Path $iconSrc '*.bmp') (Split-Path -Parent $p) -Force
         }
+        # Shim TGIRRCOMMANDS.lsp phai nam canh .mnu trong bundle: LISP host-agnostic
+        # nen copy nguyen van. Ban ZWCAD/GstarCAD tung bi bo quen -> thieu shim lenh
+        # moi (DANHMUC/IN) va -Check khong bat duoc.
+        $shimInBundle = Join-Path $root "bundle\$bundleLisp.bundle\Contents\Lisp\TGIRRCOMMANDS.lsp"
+        if (-not (Write-Target $shimInBundle $shimText)) { $drift += $shimInBundle }
     }
 }
 $csPath = Join-Path $root 'src\shared\ToolCatalog.generated.cs'
@@ -482,7 +549,7 @@ if (-not (Write-Target $shimPath $shimText)) { $drift += $shimPath }
 # viet tay truoc day lech: khai bao ca lenh AutoLISP (SBSE, DOITEXT, M2T) vao
 # ComponentEntry .NET, va thieu TGIRRTL sau khi doi ten.
 $manifestPath = Join-Path $root 'bundle\TGIRR_CAD_LISP.bundle\PackageContents.xml'
-if ((Test-Path $manifestPath) -and ((Read-Utf8 $manifestPath) -notmatch '<Commands GroupName="TGIRR">')) {
+if (Test-Path $manifestPath) {
     # Lay dung ten lenh .NET tu ma nguon (khong tu catalog) de manifest khong
     # bao gio lech voi DLL: moi [CommandMethod("X")] trong src\ribbon + src\shared.
     $managedCmds = @('TGIRR_RIBBON', 'TGIRRRIBBON')
@@ -495,8 +562,41 @@ if ((Test-Path $manifestPath) -and ((Read-Utf8 $manifestPath) -notmatch '<Comman
     }
     $cmdLines = ($managedCmds | ForEach-Object { '        <Command Local="{0}" Global="{0}" />' -f $_ }) -join "`r`n"
     $commandBlock = '      <Commands GroupName="TGIRR">' + "`r`n" + $cmdLines + "`r`n" + '      </Commands>'
-    $manifest = [regex]::Replace((Read-Utf8 $manifestPath), '(<ComponentEntry [^>]*AppType="\.NET"[^>]*>)',
-        ('$1' + "`r`n" + $commandBlock.Replace('$', '$$')))
+    $manifest = Read-Utf8 $manifestPath
+    # Sinh lai khoi <Commands> moi lan (them lenh .NET moi la manifest tu cap nhat).
+    if ($manifest -match '(?s)<Commands GroupName="TGIRR">.*?</Commands>') {
+        $manifest = [regex]::Replace($manifest, '(?s)[ \t]*<Commands GroupName="TGIRR">.*?</Commands>',
+            $commandBlock.Replace('$', '$$'))
+    } else {
+        $manifest = [regex]::Replace($manifest, '(<ComponentEntry [^>]*AppType="\.NET"[^>]*>)',
+            ('$1' + "`r`n" + $commandBlock.Replace('$', '$$')))
+    }
+    # Khoi <ComponentEntry> cho file LISP: danh sach file va THU TU NAP lay tu
+    # loadUnits (package-config.ps1), noi them file shim lenh .NET va loader. Dat
+    # tay truoc day da bo sot QLDIM.lsp -> cai moi tren AutoCAD, go QLD bao
+    # "Unknown command". Sinh lai moi lan: them/bot LISP trong catalog la manifest
+    # tu cap nhat, bo sot la -Check bao drift.
+    . (Join-Path $PSScriptRoot 'package-config.ps1')
+    $lispOrder = @(Get-TgirrrLispFiles 'TGIRRLoader.lsp' | Where-Object { $_ -like '*.lsp' })
+    $entryLines = New-Object System.Collections.Generic.List[string]
+    $entryLines.Add('    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SeriesMin="R23.0" SeriesMax="R26.2" />')
+    foreach ($file in $lispOrder) {
+        $unit = $loadUnits | Where-Object { $_.file -eq $file } | Select-Object -First 1
+        # AppName la attribute XML: '<' va '&' (do note catalog chua "Text <-> MText")
+        # phai escape, neu khong AutoCAD bo qua ca the ComponentEntry va QLD lai
+        # "Unknown command".
+        $appName = if ($unit) { ConvertTo-AsciiLabel $unit.note } else { 'TGIRR ' + [System.IO.Path]::GetFileNameWithoutExtension($file) }
+        $appName = $appName.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;')
+        $entryLines.Add(('    <ComponentEntry AppName="{0}" ModuleName="./Contents/Lisp/{1}" LoadOnAutoCADStartup="True" />' -f $appName, $file))
+    }
+    $lispBlock = (($entryLines | ForEach-Object { $_.Replace('$', '$$') }) -join "`r`n")
+    # Chi thay dung khoi LISP (khong dung <Command>): khoi Ribbon .NET giu nguyen.
+    if ($manifest -match '(?s)<Components Description="TGIRR AutoLISP">.*?</Components>') {
+        $manifest = [regex]::Replace($manifest, '(?s)(?<=<Components Description="TGIRR AutoLISP">).*?(?=</Components>)',
+            ("`r`n" + $lispBlock + "`r`n  "))
+    } else {
+        throw 'PackageContents.xml thieu khoi <Components Description="TGIRR AutoLISP"> de sinh ComponentEntry LISP'
+    }
     if (-not (Write-Target $manifestPath $manifest)) { $drift += $manifestPath }
 }
 

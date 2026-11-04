@@ -84,6 +84,46 @@ class Tests {
   var padded = PolylineGeometry.FromVertices(new[] { P(0, 0), P(1, 1) }, null, false, 0);
   Check("bulges padded", padded.Bulges.Count == 1 && padded.Bulges[0] == 0);
 
+  // --- TDL: dim theo tuyen ong ---
+  var route = DimRouteService.Segments(
+   new[] { new PolyVertex(0, 0), new PolyVertex(10, 0), new PolyVertex(10, 10) },
+   new[] { 0.0, 0.0 }, false);
+  Check("route splits straight segments", route.Count == 2);
+  Check("route keeps order", Math.Abs(route[1].X1 - 10) < 1e-9 && Math.Abs(route[1].Y2 - 10) < 1e-9);
+  Check("route skips zero length", DimRouteService.Segments(
+   new[] { new PolyVertex(0, 0), new PolyVertex(0, 0), new PolyVertex(5, 0) },
+   new[] { 0.0, 0.0 }, false).Count == 1);
+
+  // Cung tron: bulge tan(90/4) = nua duong tron.
+  double arcBulge = Math.Tan(Math.PI / 8.0);
+  var arcSegments = DimRouteService.Segments(
+   new[] { new PolyVertex(0, 0), new PolyVertex(10, 0) }, new[] { arcBulge }, false);
+  var arcSegment = arcSegments[0];
+  Check("route arc detected", arcSegment.IsArc && Math.Abs(arcSegment.SweepAngle - Math.PI / 2) < 1e-9);
+  Check("route arc radius", Math.Abs(arcSegment.Radius - 10.0 / (2.0 * Math.Sin(Math.PI / 4.0))) < 1e-9);
+  Check("route arc length", Math.Abs(arcSegment.ArcLength - arcSegment.Radius * Math.PI / 2) < 1e-9);
+  Check("route arc center is above chord", arcSegment.CenterY > 0.1);
+  Check("route arc mid on circle",
+   Math.Abs(Math.Sqrt(Math.Pow(arcSegment.ArcMidX - arcSegment.CenterX, 2) + Math.Pow(arcSegment.ArcMidY - arcSegment.CenterY, 2)) - arcSegment.Radius) < 1e-9);
+
+  // Diem dat dim: lech vuong goc, doi phia theo side.
+  var straight = DimRouteService.Segments(new[] { new PolyVertex(0, 0), new PolyVertex(10, 0) }, new[] { 0.0 }, false)[0];
+  double dx, dy;
+  DimRouteService.DimPoint(straight, 5, 1, out dx, out dy);
+  Check("dim point offset left", Math.Abs(dx - 5) < 1e-9 && Math.Abs(dy - 5) < 1e-9);
+  DimRouteService.DimPoint(straight, 5, -1, out dx, out dy);
+  Check("dim point offset right", Math.Abs(dy + 5) < 1e-9);
+  Check("side sign picks left", DimRouteService.SideSign(straight, 5, 8) == 1);
+  Check("side sign picks right", DimRouteService.SideSign(straight, 5, -8) == -1);
+
+  // Tuyen chay doc: trai la phia -X.
+  var vertical = DimRouteService.Segments(new[] { new PolyVertex(0, 0), new PolyVertex(0, 10) }, new[] { 0.0 }, false)[0];
+  DimRouteService.DimPoint(vertical, 2, 1, out dx, out dy);
+  Check("vertical route offsets to -X", Math.Abs(dx + 2) < 1e-9 && Math.Abs(dy - 5) < 1e-9);
+
+  Check("route total length", Math.Abs(DimRouteService.TotalLength(route) - 20.0) < 1e-9);
+  Check("route length text", DimRouteService.Length(1234.5) == "1234.5");
+
   Console.WriteLine($"CVPL regression: {passed} tests passed.");
  }
 }

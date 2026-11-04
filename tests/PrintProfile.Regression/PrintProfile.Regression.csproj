@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PrintProfile.Regression</AssemblyName>
+    <StartupObject>PrintProfileTests</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Phan THUAN cua tinh nang IN THEO LAYOUT (TGIRRIN): service profile in + dong layout.
+         PrintProfileRows.cs nam o src\ribbon (cung namespace voi 3 host) nen link truc tiep tu day
+         — KHONG nam trong tests\TitleBlock.Regression: 2 file shared do ZWCAD/GstarCAD thay namespace,
+         tron vao mot exe net48 la 2 ban trung dinh nghia. -->
+    <Compile Include="..\..\src\shared\PrintProfileService.cs" Link="PrintProfileService.cs" />
+    <Compile Include="..\..\src\ribbon\PrintProfileRows.cs" Link="PrintProfileRows.cs" />
+  </ItemGroup>
+</Project>

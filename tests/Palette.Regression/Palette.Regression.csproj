@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="..\..\src\shared\PaletteState.cs" Link="PaletteState.cs" />
     <Compile Include="..\..\src\shared\ToolCatalog.generated.cs" Link="ToolCatalog.generated.cs" />
+    <Compile Include="..\..\src\shared\TitleBlockData.cs" Link="TitleBlockData.cs" />
   </ItemGroup>
 </Project>

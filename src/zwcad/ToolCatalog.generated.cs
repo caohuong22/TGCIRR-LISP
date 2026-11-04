@@ -142,9 +142,27 @@ namespace Tgirrr.CadLisp {
          menuTag: "TL", menuLabel: "Tong chieu dai (&TL)",
          menuHelp: "Cong tong chieu dai cac duong da chon truoc (hoac chon khi duoc hoi)"),
        new TgToolInfo(
+         id: "TDL", cmd: "TDL", label: "Dim tuy\u1ebfn \u1ed1ng", icon: "dim-route",
+         aliases: TgToolCatalog.NoAliases, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
+         ribbonPanel: "\u0110O", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 13, isTool: true,
+         keepSelection: true, requiresSelection: false, runner: "command", managed: true,
+         tipTitle: "TDL \u2014 Dim theo tuy\u1ebfn \u1ed1ng", tipDesc: "Ch\u1ecdn tuy\u1ebfn \u1ed1ng (Line/Arc/Polyline), tool t\u1ef1 t\u00e1ch t\u1eebng \u0111o\u1ea1n \u2014 k\u1ec3 c\u1ea3 cung tr\u00f2n \u2014 r\u1ed3i \u0111\u1eb7t dim th\u1eb3ng h\u00e0ng l\u1ec7ch v\u1ec1 m\u1ed9t ph\u00eda. Dim n\u1eb1m tr\u00ean layer TG-DIM; ch\u1ea1y l\u1ea1i cho c\u00f9ng tuy\u1ebfn s\u1ebd thay dim c\u0169, kh\u00f4ng nh\u00e2n b\u1ea3n.",
+         tipUsage: "Ch\u1ecdn tuy\u1ebfn \u2192 nh\u1eadp kho\u1ea3ng l\u1ec7ch dim \u2192 ch\u1ecdn c\u00e1ch dim cung tr\u00f2n (d\u00e2y cung/b\u00e1n k\u00ednh/kh\u00f4ng) \u2192 ch\u1ecdn ph\u00eda \u0111\u1eb7t dim (tr\u00e1i/ph\u1ea3i ho\u1eb7c click m\u1ed9t \u0111i\u1ec3m). C\u00e0i \u0111\u1eb7t \u0111\u01b0\u1ee3c nh\u1edb \u1edf %APPDATA%\\TGIRR\\dim-route.txt cho l\u1ea7n sau.", tipCommand: "L\u1ec7nh: TDL",
+         menuTag: "TDL", menuLabel: "Dim theo tuyen ong (&TDL)",
+         menuHelp: "Dat dim thang hang cho tung doan cua tuyen ong, ke ca cung tron"),
+       new TgToolInfo(
+         id: "QLD", cmd: "QLD", label: "Qu\u1ea3n l\u00fd dim", icon: "dim-manage",
+         aliases: new[] { "QLDX", "QLDH" }, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
+         ribbonPanel: "\u0110O", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 14, isTool: true,
+         keepSelection: false, requiresSelection: false, runner: "command", managed: false,
+         tipTitle: "QLD \u2014 Qu\u1ea3n l\u00fd dim c\u1ee7a TGIRR", tipDesc: "B\u1ea3ng qu\u1ea3n l\u00fd ri\u00eang cho dim do TDL t\u1ea1o: \u0111\u1ebfm theo t\u1eebng tuy\u1ebfn, ch\u1ecdn t\u1ea5t c\u1ea3, b\u1eadt/t\u1eaft layer TG-DIM, ch\u1ea1y l\u1ea1i dim cho m\u1ed9t tuy\u1ebfn, xo\u00e1 dim c\u1ee7a tuy\u1ebfn, d\u1ecdn dim m\u1ed3 c\u00f4i (tuy\u1ebfn \u0111\u00e3 xo\u00e1), xo\u00e1 t\u1ea5t c\u1ea3.",
+         tipUsage: "G\u00f5 QLD \u0111\u1ec3 m\u1edf b\u1ea3ng. QLDX = xo\u00e1 h\u1ebft dim c\u1ee7a TGIRR (c\u00f3 x\u00e1c nh\u1eadn). QLDH = b\u1eadt/t\u1eaft layer TG-DIM. Dim \u0111\u01b0\u1ee3c nh\u1eadn di\u1ec7n b\u1eb1ng XData TGIRR_DIM n\u00ean kh\u00f4ng l\u1eabn v\u1edbi dim kh\u00e1c trong b\u1ea3n v\u1ebd.", tipCommand: "L\u1ec7nh: QLD (k\u00e8m QLDX, QLDH)",
+         menuTag: "QLD", menuLabel: "Quan ly dim TGIRR (&QLD)",
+         menuHelp: "Xem/xoa/an-hien/chay lai dim do TDL tao (XData TGIRR_DIM)"),
+       new TgToolInfo(
          id: "TGN", cmd: "TGN", label: "\u0110\u00e1nh s\u1ed1 nh\u00e3n", icon: "number",
          aliases: TgToolCatalog.NoAliases, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
-         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 13, isTool: true,
+         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 15, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "dialog", managed: true,
          tipTitle: "TGN \u2014 \u0110\u00e1nh s\u1ed1 v\u00f9ng t\u01b0\u1edbi / \u0111\u1ed1i t\u01b0\u1ee3ng", tipDesc: "T\u1ef1 \u0111\u1ed9ng \u0111\u00e1nh s\u1ed1 th\u1ee9 t\u1ef1 trong nh\u00e3n tr\u00f2n ho\u1eb7c ellipse theo t\u1ecda \u0111\u1ed9 ho\u1eb7c b\u00e1m theo \u0111\u01b0\u1eddng Polyline.",
          tipUsage: "Ch\u1ecdn ph\u1ea1m vi, s\u1ed1 b\u1eaft \u0111\u1ea7u, b\u01b0\u1edbc nh\u1ea3y, k\u00edch th\u01b0\u1edbc khung v\u00e0 chi\u1ec1u cao ch\u1eef trong h\u1ed9p tho\u1ea1i; c\u00f3 th\u1ec3 s\u1eafp th\u1ee9 t\u1ef1 th\u1ee7 c\u00f4ng, theo t\u1ecda \u0111\u1ed9 ho\u1eb7c theo m\u1ed9t \u0111\u01b0\u1eddng d\u1eabn Polyline.", tipCommand: "L\u1ec7nh: TGN",
@@ -153,7 +171,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "CPLUS", cmd: "CPLUS", label: "Copy theo quy lu\u1eadt", icon: "copy",
          aliases: TgToolCatalog.NoAliases, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
-         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 14, isTool: true,
+         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 16, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "dialog", managed: true,
          tipTitle: "CPLUS \u2014 Copy v\u0103n b\u1ea3n theo quy lu\u1eadt", tipDesc: "Sao ch\u00e9p Text, MText, Multileader, Block Attribute ho\u1eb7c Dimension t\u0103ng d\u1ea7n theo s\u1ed1, ch\u1eef ho\u1eb7c danh s\u00e1ch.",
          tipUsage: "Ch\u1ecdn n\u1ed9i dung c\u1ea7n t\u0103ng trong UI r\u1ed3i b\u1ea5m li\u00ean ti\u1ebfp c\u00e1c \u0111i\u1ec3m \u0111\u1eb7t. V\u1edbi Attribute, CPLUS copy nguy\u00ean Block v\u00e0 ch\u1ec9 \u0111\u1ed5i \u0111\u00fang Attribute \u0111\u00e3 ch\u1ecdn.", tipCommand: "C\u1eeda s\u1ed5 / L\u1ec7nh: CPLUS",
@@ -162,7 +180,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "DOITEXT", cmd: "DOITEXT", label: "\u0110\u1ed5i MText sang Text", icon: "mtext-text",
          aliases: new[] { "M2T", "MTEXT2TEXT" }, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
-         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 15, isTool: true,
+         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 17, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
          tipTitle: "DOITEXT \u2014 \u0110\u1ed5i MText sang Text v\u00e0 Gom list", tipDesc: "Chuy\u1ec3n \u0111\u1ed5i MText sang Text t\u1ea1i ch\u1ed7 ho\u1eb7c gom nhi\u1ec1u MText th\u00e0nh 1 danh s\u00e1ch c\u1ed9t th\u1eb3ng h\u00e0ng \u0111\u1ec1u \u0111\u1eb7n.",
          tipUsage: "Ch\u1ecdn c\u00e1c MText c\u1ea7n chuy\u1ec3n, ch\u1ecdn ch\u1ebf \u0111\u1ed9 List (gom danh s\u00e1ch) ho\u1eb7c In-place (t\u1ea1i ch\u1ed7), r\u1ed3i pick \u0111i\u1ec3m \u0111\u1eb7t v\u00e0 kho\u1ea3ng c\u00e1ch d\u00f2ng n\u1ebfu ch\u1ecdn List.", tipCommand: "L\u1ec7nh: DOITEXT (ho\u1eb7c M2T, MTEXT2TEXT)",
@@ -171,7 +189,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "DOIMTEXT", cmd: "DOIMTEXT", label: "G\u1ed9p Text th\u00e0nh MText", icon: "text-mtext",
          aliases: new[] { "T2M", "TEXT2MTEXT" }, groupKey: "UTIL", groupTitle: "GHI CH\u00da & TI\u1ec6N \u00cdCH", accent: TgToolAccent.Amber,
-         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 16, isTool: true,
+         ribbonPanel: "V\u0102N B\u1ea2N", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 18, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
          tipTitle: "DOIMTEXT \u2014 G\u1ed9p nhi\u1ec1u Text th\u00e0nh 1 MText nhi\u1ec1u \u0111o\u1ea1n", tipDesc: "G\u1ed9p c\u00e1c d\u00f2ng TEXT \u0111\u00e3 ch\u1ecdn th\u00e0nh m\u1ed9t MTEXT nhi\u1ec1u \u0111o\u1ea1n (m\u1ed7i TEXT l\u00e0 1 \u0111o\u1ea1n) \u0111\u1ec3 ch\u00e8n/s\u1eeda nhi\u1ec1u \u0111o\u1ea1n v\u00e0 Enter xu\u1ed1ng d\u00f2ng trong c\u00f9ng m\u1ed9t \u0111\u1ed1i t\u01b0\u1ee3ng.",
          tipUsage: "Ch\u1ecdn c\u00e1c TEXT c\u1ea7n g\u1ed9p, pick \u0111i\u1ec3m ch\u00e8n MTEXT (Enter \u0111\u1ec3 l\u1ea5y \u0111i\u1ec3m g\u1ed1c tr\u00ean c\u00f9ng), r\u1ed3i ch\u1ecdn x\u00f3a hay gi\u1eef TEXT g\u1ed1c.", tipCommand: "L\u1ec7nh: DOIMTEXT (ho\u1eb7c T2M, TEXT2MTEXT)",
@@ -180,25 +198,43 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "KHO", cmd: "KHO", label: "Khung t\u00ean", icon: "title-block",
          aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
-         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 17, isTool: true,
+         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 19, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
          tipTitle: "KHO \u2014 Ch\u00e8n khung b\u1ea3n v\u1ebd tr\u1ed1ng", tipDesc: "Ch\u00e8n khung b\u1ea3n v\u1ebd tr\u1ed1ng TGIRR_TB_A2 (ch\u1ec9 n\u00e9t khung + c\u00e1c \u00f4, kh\u00f4ng logo/ch\u1eef) v\u00e0o Layout, t\u1ef1 scale theo kh\u1ed5 A1/A2/A3/A4. Thi\u1ebfu file m\u1eabu s\u1ebd d\u00f9ng khung \u0111\u01a1n gi\u1ea3n 180x70 mm.",
-         tipUsage: "Ch\u1ea1y trong Layout, ch\u1ecdn kh\u1ed5 gi\u1ea5y (m\u1eb7c \u0111\u1ecbnh A3). KHO ch\u00e8n khung tr\u1ed1ng v\u00e0 t\u1ef1 \u0111\u1eb7t Page Setup: \u0111\u00fang kh\u1ed5 gi\u1ea5y, v\u00f9ng in = Layout, t\u1ef7 l\u1ec7 1:1. T\u1ef1 th\u00eam TEXT/MTEXT v\u00e0o c\u00e1c \u00f4.", tipCommand: "L\u1ec7nh: KHO",
+         tipUsage: "Ch\u1ea1y trong Layout, ch\u1ecdn kh\u1ed5 gi\u1ea5y (m\u1eb7c \u0111\u1ecbnh l\u1ea5y kh\u1ed5 \u0111\u00e3 ch\u1ecdn trong h\u1ed9p tho\u1ea1i TENBV). KHO ch\u00e8n khung tr\u1ed1ng v\u00e0 t\u1ef1 \u0111\u1eb7t Page Setup: \u0111\u00fang kh\u1ed5 gi\u1ea5y, v\u00f9ng in = Layout, t\u1ef7 l\u1ec7 1:1. \u0110i\u1ec1n th\u00f4ng tin b\u1eb1ng TENBV.", tipCommand: "L\u1ec7nh: KHO",
          menuTag: "KHO", menuLabel: "Chen khung ban ve trong (&KHO)",
          menuHelp: "Chen khung ban ve trong TGIRR_TB_A2 (A1/A2/A3/A4), chi co net khung va cac o"),
        new TgToolInfo(
          id: "TENBV", cmd: "TENBV", label: "\u0110i\u1ec1n khung t\u00ean", icon: "title-sync",
          aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
-         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 18, isTool: true,
+         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 20, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
-         tipTitle: "TENBV \u2014 \u0110i\u1ec1n th\u00f4ng tin khung t\u00ean (khung \u0111\u01a1n gi\u1ea3n)", tipDesc: "\u0110i\u1ec1n/\u0111\u1ed3ng b\u1ed9 12 tr\u01b0\u1eddng c\u1ee7a khung \u0111\u01a1n gi\u1ea3n d\u1ef1 ph\u00f2ng (khi thi\u1ebfu TGIRR_TB_A2.dwg). Khung m\u1eabu c\u00f4ng ty kh\u00f4ng c\u00f3 attribute n\u00ean s\u1eeda tr\u1ef1c ti\u1ebfp tr\u00ean b\u1ea3n v\u1ebd.",
-         tipUsage: "Ch\u1ecdn T \u0111\u1ec3 \u00e1p d\u1ee5ng m\u1ecdi layout ho\u1eb7c L cho layout hi\u1ec7n t\u1ea1i, r\u1ed3i nh\u1eadp t\u1eebng tr\u01b0\u1eddng (Enter gi\u1eef gi\u00e1 tr\u1ecb c\u0169). Th\u00f4ng tin l\u01b0u trong b\u1ea3n v\u1ebd n\u00ean m\u1edf l\u1ea1i v\u1eabn c\u00f2n.", tipCommand: "L\u1ec7nh: TENBV",
+         tipTitle: "TENBV \u2014 \u0110i\u1ec1n th\u00f4ng tin khung t\u00ean", tipDesc: "H\u1ed9p tho\u1ea1i nh\u1eadp th\u00f4ng tin d\u1ef1 \u00e1n/b\u1ea3n v\u1ebd (d\u1ef1 \u00e1n, \u0111\u1ecba \u0111i\u1ec3m, ch\u1ee7 \u0111\u1ea7u t\u01b0, TVGS, nh\u00e0 th\u1ea7u, h\u1ea1ng m\u1ee5c, t\u00ean b\u1ea3n v\u1ebd, k\u00fd hi\u1ec7u, t\u1ef7 l\u1ec7, ng\u00e0y, ng\u01b0\u1eddi v\u1ebd\u2026) r\u1ed3i t\u1ef1 \u0111i\u1ec1n v\u00e0o khung t\u00ean theo v\u1ecb tr\u00ed \u0111\u00e3 hi\u1ec7u ch\u1ec9nh.",
+         tipUsage: "\u0110i\u1ec1n th\u00f4ng tin, ch\u1ecdn kh\u1ed5 gi\u1ea5y, b\u1ea5m \u00c1p d\u1ee5ng. L\u1ea7n \u0111\u1ea7u b\u1ea5m \"Hi\u1ec7u ch\u1ec9nh v\u1ecb tr\u00ed\" (ho\u1eb7c g\u00f5 TENBVCAL) \u0111\u1ec3 click v\u1ecb tr\u00ed t\u1eebng \u00f4 m\u1ed9t l\u1ea7n; h\u1ed3 s\u01a1 l\u01b0u \u1edf %APPDATA%\\TGIRR v\u00e0 d\u00f9ng l\u1ea1i cho m\u1ecdi b\u1ea3n v\u1ebd (Nh\u1eadp/Xu\u1ea5t h\u1ed3 s\u01a1 \u0111\u1ec3 g\u1eedi \u0111\u1ed3ng nghi\u1ec7p).", tipCommand: "L\u1ec7nh: TENBV (hi\u1ec7u ch\u1ec9nh v\u1ecb tr\u00ed: TENBVCAL)",
          menuTag: "TENBV", menuLabel: "Dien thong tin khung ten (&TENBV)",
-         menuHelp: "Dien/dong bo thong tin khung ten cho layout hien tai hoac tat ca layout"),
+         menuHelp: "Hop thoai nhap thong tin du an/ban ve roi dien vao khung ten"),
+       new TgToolInfo(
+         id: "DANHMUC", cmd: "DANHMUC", label: "Danh m\u1ee5c b\u1ea3n v\u1ebd", icon: "title-index",
+         aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
+         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 21, isTool: true,
+         keepSelection: false, requiresSelection: false, runner: "command", managed: true,
+         tipTitle: "DANHMUC \u2014 L\u1eadp danh m\u1ee5c b\u1ea3n v\u1ebd theo Layout", tipDesc: "Qu\u00e9t M\u1eccI layout c\u1ee7a b\u1ea3n v\u1ebd, \u0111\u1ecdc th\u00f4ng tin khung t\u00ean do TENBV ghi (MText + XData TGIRR_TB) r\u1ed3i l\u1eadp danh m\u1ee5c b\u1ea3n v\u1ebd: ch\u00e8n b\u1ea3ng AcDbTable v\u00e0o layout ch\u1ecdn v\u00e0/ho\u1eb7c xu\u1ea5t CSV m\u1edf \u0111\u01b0\u1ee3c b\u1eb1ng Excel.",
+         tipUsage: "B\u1ea5m n\u00fat ho\u1eb7c g\u00f5 DANHMUC. H\u1ed9p tho\u1ea1i xem tr\u01b0\u1edbc c\u00e1c d\u00f2ng (STT, Layout, s\u1ed1 b\u1ea3n v\u1ebd, t\u00ean b\u1ea3n v\u1ebd, t\u1ef7 l\u1ec7, kh\u1ed5 gi\u1ea5y, ng\u00e0y\u2026), tick ch\u1ecdn c\u1ed9t c\u1ea7n in, ch\u1ecdn Layout ch\u00e8n b\u1ea3ng r\u1ed3i pick \u0111i\u1ec3m \u0111\u1eb7t; n\u00fat Xu\u1ea5t CSV ghi file UTF-8 (c\u00f3 BOM) c\u1ea1nh file DWG. Layout ch\u01b0a \u0111i\u1ec1n khung t\u00ean b\u1eb1ng TENBV s\u1ebd \u0111\u1ec3 tr\u1ed1ng.", tipCommand: "L\u1ec7nh: DANHMUC",
+         menuTag: "DANHMUC", menuLabel: "Danh muc ban ve theo Layout (&DANHMUC)",
+         menuHelp: "Quet khung ten moi layout, chen bang danh muc (AcDbTable) va xuat CSV"),
+       new TgToolInfo(
+         id: "IN", cmd: "IN", label: "In theo Layout", icon: "print-profile",
+         aliases: new[] { "TGIRRIN" }, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
+         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 22, isTool: true,
+         keepSelection: false, requiresSelection: false, runner: "command", managed: true,
+         tipTitle: "TGIRRIN \u2014 B\u1ea3ng qu\u1ea3n l\u00fd profile in theo Layout", tipDesc: "B\u1ea3ng li\u1ec7t k\u00ea M\u1eccI layout c\u1ee7a b\u1ea3n v\u1ebd hi\u1ec7n h\u00e0nh k\u00e8m c\u1ea5u h\u00ecnh in (page setup) \u0111ang d\u00f9ng: m\u00e1y in, kh\u1ed5 gi\u1ea5y, v\u00f9ng in, t\u1ef7 l\u1ec7, xoay, ki\u1ec3u in theo m\u00e0u. Ch\u1ecdn profile in \u0111\u00e3 l\u01b0u \u0111\u1ec3 \u00e1p cho m\u1ed9t layout ho\u1eb7c cho t\u1ea5t c\u1ea3 layout b\u1eb1ng PlotSettingsValidator.",
+         tipUsage: "B\u1ea5m n\u00fat ho\u1eb7c g\u00f5 TGIRRIN. B\u1ea3ng hi\u1ec7n t\u1eebng layout + page setup hi\u1ec7n h\u00e0nh; ch\u1ecdn profile in \u1edf \u00f4 ch\u1ecdn r\u1ed3i b\u1ea5m \"\u00c1p cho d\u00f2ng ch\u1ecdn\" ho\u1eb7c \"\u00c1p cho T\u1ea4T C\u1ea2 layout\". Ph\u1ea7n d\u01b0\u1edbi s\u1eeda/ l\u01b0u profile (t\u00ean, m\u00e1y in .pc3, kh\u1ed5 gi\u1ea5y, v\u00f9ng in, t\u1ef7 l\u1ec7, xoay, ki\u1ec3u in .ctb/.stb) v\u00e0 \"L\u01b0u profile m\u1edbi t\u1eeb layout...\" \u0111\u1ec3 l\u1ea5y nguy\u00ean page setup c\u1ee7a m\u1ed9t layout. Kho profile \u1edf %APPDATA%\\TGIRR\\print-profiles.txt. L\u1ec7nh ch\u1ec9 \u0110\u1eb6T page setup, KH\u00d4NG in.", tipCommand: "L\u1ec7nh: TGIRRIN",
+         menuTag: "TGIRRIN", menuLabel: "Bang quan ly profile in theo Layout (TGIRRIN)",
+         menuHelp: "Xem page setup tung layout, ap profile in da luu cho mot hoac tat ca layout"),
        new TgToolInfo(
          id: "TGIRRPALETTE", cmd: "TGIRRPALETTE", label: "B\u1ea3ng c\u00f4ng c\u1ee5 Palette", icon: "palette",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 19, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 23, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRPALETTE \u2014 B\u1ea3ng c\u00f4ng c\u1ee5 Palette", tipDesc: "B\u1eadt/t\u1eaft palette c\u00f4ng c\u1ee5 TGIRR CAD ch\u1ee9a to\u00e0n b\u1ed9 l\u1ec7nh theo nh\u00f3m.",
          tipUsage: "Palette t\u1ef1 nh\u1edb v\u1ecb tr\u00ed, k\u00edch th\u01b0\u1edbc v\u00e0 tr\u1ea1ng th\u00e1i neo gi\u1eefa c\u00e1c phi\u00ean CAD.", tipCommand: "L\u1ec7nh: TGIRRPALETTE",
@@ -207,7 +243,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRQUICK", cmd: "TGIRRQUICK", label: "Palette Quick Tools", icon: "quick",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 20, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 24, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRQUICK \u2014 Palette Quick Tools ri\u00eang", tipDesc: "B\u1eadt/t\u1eaft palette Quick Tools dockable ri\u00eang ch\u1ee9a c\u00e1c n\u00fat \u0111\u00e3 ghim \u2605.",
          tipUsage: "B\u1ea5m \u2605 \u1edf m\u1ed9t n\u00fat tr\u00ean palette TGIRR CAD \u0111\u1ec3 ghim v\u00e0o Quick Tools. Quick Tools t\u1ef1 m\u1edf khi c\u00f3 n\u00fat ghim v\u00e0 t\u1ef1 \u1ea9n khi b\u1ecf ghim h\u1ebft.", tipCommand: "L\u1ec7nh: TGIRRQUICK",
@@ -216,7 +252,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRSETTINGS", cmd: "TGIRRSETTINGS", label: "C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", icon: "settings",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 21, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 25, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRSETTINGS \u2014 C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", tipDesc: "B\u1eadt/t\u1eaft n\u1ea1p t\u1eebng file AutoLISP c\u1ee7a TGIRR \u0111\u1ec3 tr\u00e1nh xung \u0111\u1ed9t v\u1edbi LISP kh\u00e1c.",
          tipUsage: "M\u1edf h\u1ed9p tho\u1ea1i, b\u1ecf d\u1ea5u c\u00e1c LISP kh\u00f4ng mu\u1ed1n n\u1ea1p r\u1ed3i b\u1ea5m L\u01b0u. LISP \u0111\u00e3 n\u1ea1p trong phi\u00ean hi\u1ec7n t\u1ea1i kh\u00f4ng g\u1ee1 \u0111\u01b0\u1ee3c, n\u00ean thay \u0111\u1ed5i \u00e1p d\u1ee5ng t\u1eeb l\u1ea7n kh\u1edfi \u0111\u1ed9ng CAD sau.", tipCommand: "L\u1ec7nh: TGIRRSETTINGS",
@@ -225,7 +261,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRBAR", cmd: "TGIRRBAR", label: "Thanh c\u00f4ng c\u1ee5 icon", icon: "toolbar",
          aliases: new[] { "TGIRRTB" }, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 22, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 26, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRBAR \u2014 Thanh c\u00f4ng c\u1ee5 icon native", tipDesc: "B\u1eadt thanh c\u00f4ng c\u1ee5 icon native (dock/k\u00e9o th\u1ea3 nh\u01b0 toolbar CAD) ch\u1ee9a to\u00e0n b\u1ed9 l\u1ec7nh TGIRR, icon 16x16 v\u00e0 32x32.",
          tipUsage: "G\u00f5 TGIRRBAR: l\u1ec7nh t\u1ef1 th\u00eam th\u01b0 m\u1ee5c ch\u1ee9a icon v\u00e0o Support File Search Path, n\u1ea1p TGIRR_CAD.mnu v\u00e0 b\u1eadt thanh TGIRR CAD. B\u1ea5m chu\u1ed9t ph\u1ea3i l\u00ean thanh \u0111\u1ec3 dock tr\u00e1i/ph\u1ea3i/tr\u00ean ho\u1eb7c \u0111\u1ed5i sang icon l\u1edbn.", tipCommand: "L\u1ec7nh: TGIRRBAR (ho\u1eb7c TGIRRTB)",
@@ -265,11 +301,11 @@ namespace Tgirrr.CadLisp {
   internal static readonly TgRibbonPanel[] RibbonPanels = new[] {
     new TgRibbonPanel("CH\u1eccN", new TgToolInfo[] { Find("SBS"), Find("SBSE"), Find("SCH") }),
     new TgRibbonPanel("RANH GI\u1edaI", new TgToolInfo[] { Find("HBD"), Find("JH"), Find("SP2PL"), Find("CVPL") }),
-    new TgRibbonPanel("\u0110O", new TgToolInfo[] { Find("TL") }),
+    new TgRibbonPanel("\u0110O", new TgToolInfo[] { Find("TL"), Find("TDL"), Find("QLD") }),
     new TgRibbonPanel("V\u0102N B\u1ea2N", new TgToolInfo[] { Find("CPLUS"), Find("TGN"), Find("DOITEXT"), Find("DOIMTEXT") }),
     new TgRibbonPanel("LAYER", new TgToolInfo[] { Find("TGL"), Find("TGLADD") }),
     new TgRibbonPanel("N\u00c9T V\u1ebc", new TgToolInfo[] { Find("TNET"), Find("VDNG") }),
-    new TgRibbonPanel("KHUNG T\u00caN", new TgToolInfo[] { Find("KHO"), Find("TENBV") }),
+    new TgRibbonPanel("KHUNG T\u00caN", new TgToolInfo[] { Find("KHO"), Find("TENBV"), Find("DANHMUC"), Find("IN") }),
     new TgRibbonPanel("GIAO DI\u1ec6N", new TgToolInfo[] { Find("TGIRRPALETTE"), Find("TGIRRQUICK"), Find("TGIRRSETTINGS") })
   };
 
@@ -292,6 +328,7 @@ namespace Tgirrr.CadLisp {
     new TgLoadUnit("HBD.lsp", new[] { "HBD", "JH", "SP2PL" }, "Nhom duong bao / gop hatch / spline sang polyline."),
     new TgLoadUnit("DOITEXT.lsp", new[] { "DOITEXT", "DOIMTEXT" }, "Nhom chuyen doi Text <-> MText."),
     new TgLoadUnit("KHO.lsp", new[] { "KHO", "TENBV" }, "Nhom khung ten ban ve (chen khung, dien thong tin)."),
+    new TgLoadUnit("QLDIM.lsp", new[] { "QLD", "QLDX", "QLDH" }, "Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai."),
     new TgLoadUnit("TGIRRBAR.lsp", new[] { "TGIRRBAR" }, "Thanh cong cu icon native TGIRR CAD.")
   };
 
@@ -332,12 +369,16 @@ namespace Tgirrr.CadLisp {
       if (id == "TGL") return "layers";
       if (id == "TGLADD") return "layer-add";
       if (id == "TL") return "measure";
+      if (id == "TDL") return "dim-route";
+      if (id == "QLD") return "dim-manage";
       if (id == "TGN") return "number";
       if (id == "CPLUS") return "copy";
       if (id == "DOITEXT") return "mtext-text";
       if (id == "DOIMTEXT") return "text-mtext";
       if (id == "KHO") return "title-block";
       if (id == "TENBV") return "title-sync";
+      if (id == "DANHMUC") return "title-index";
+      if (id == "IN") return "print-profile";
       if (id == "TGIRRPALETTE") return "palette";
       if (id == "TGIRRQUICK") return "quick";
       if (id == "TGIRRSETTINGS") return "settings";

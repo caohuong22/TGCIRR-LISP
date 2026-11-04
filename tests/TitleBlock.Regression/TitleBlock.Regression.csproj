@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <!-- Hai bo test chay chung mot file exe: chay khong tham so = ban do khung ten (Program.cs),
+         tham so "index" = danh muc ban ve (IndexProgram.cs). -->
+    <StartupObject>Tests</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\shared\TitleBlockData.cs" Link="TitleBlockData.cs" />
+    <Compile Include="..\..\src\shared\TitleBlockIndexService.cs" Link="TitleBlockIndexService.cs" />
+  </ItemGroup>
+</Project>

@@ -17,5 +17,9 @@
     <Project Path="tests/CVPL.Regression/CVPL.Regression.csproj" />
     <Project Path="tests/TGN.Regression/TGN.Regression.csproj" />
     <Project Path="tests/Palette.Regression/Palette.Regression.csproj" />
+    <!-- Khung ten: ban do vi tri o chu (v2) + danh muc ban ve (TGIRRDANHMUC). -->
+    <Project Path="tests/TitleBlock.Regression/TitleBlock.Regression.csproj" />
+    <!-- In theo layout (TGIRRIN): profile in + dong layout thuan. -->
+    <Project Path="tests/PrintProfile.Regression/PrintProfile.Regression.csproj" />
   </Folder>
 </Solution>

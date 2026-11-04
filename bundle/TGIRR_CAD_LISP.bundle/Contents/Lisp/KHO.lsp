@@ -10,6 +10,14 @@
 ;;; Ho tro AutoCAD, ZWCAD va GstarCAD (chi dung entmake + lenh co ban).
 ;;; ==========================================================================
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Mot so nen tang khong co san stringp.
 (if (null stringp)
@@ -158,20 +166,20 @@
   (TGIRR:TB-LINE (list (+ x0 w1 w1) y0) (list (+ x0 w1 w1) (+ y0 14.0)))
 
   ;; Cot trai, tu duoi len.
-  (TGIRR:TB-CELL x0 y0 w1 14.0 "NGƯỜI VẼ" "NGUOI_VE" "" 2.8 0.8)
-  (TGIRR:TB-CELL (+ x0 w1) y0 w1 14.0 "KIỂM TRA" "NGUOI_KT" "" 2.8 0.8)
-  (TGIRR:TB-CELL (+ x0 w1 w1) y0 (- 110.0 w1 w1) 14.0 "CHỦ TRÌ" "CHU_TRI" "" 2.8 0.8)
-  (TGIRR:TB-CELL x0 (+ y0 14.0) 110.0 14.0 "TÊN BẢN VẼ" "TEN_BV" "" 3.5 0.9)
-  (TGIRR:TB-CELL x0 (+ y0 28.0) 110.0 14.0 "HẠNG MỤC" "HANG_MUC" "" 3.2 0.9)
-  (TGIRR:TB-CELL x0 (+ y0 42.0) 110.0 14.0 "CÔNG TRÌNH" "CONG_TRINH" "" 3.2 0.9)
-  (TGIRR:TB-CELL x0 (+ y0 56.0) 110.0 14.0 "ĐƠN VỊ THIẾT KẾ" "CONG_TY" "" 3.2 0.9)
+  (TGIRR:TB-CELL x0 y0 w1 14.0 (TGIRR:STR "TB_NGUOI_VE") "NGUOI_VE" "" 2.8 0.8)
+  (TGIRR:TB-CELL (+ x0 w1) y0 w1 14.0 (TGIRR:STR "TB_KIEM_TRA") "NGUOI_KT" "" 2.8 0.8)
+  (TGIRR:TB-CELL (+ x0 w1 w1) y0 (- 110.0 w1 w1) 14.0 (TGIRR:STR "TB_CHU_TRI") "CHU_TRI" "" 2.8 0.8)
+  (TGIRR:TB-CELL x0 (+ y0 14.0) 110.0 14.0 (TGIRR:STR "TB_TEN_BAN_VE") "TEN_BV" "" 3.5 0.9)
+  (TGIRR:TB-CELL x0 (+ y0 28.0) 110.0 14.0 (TGIRR:STR "TB_HANG_MUC") "HANG_MUC" "" 3.2 0.9)
+  (TGIRR:TB-CELL x0 (+ y0 42.0) 110.0 14.0 (TGIRR:STR "TB_CONG_TRINH") "CONG_TRINH" "" 3.2 0.9)
+  (TGIRR:TB-CELL x0 (+ y0 56.0) 110.0 14.0 (TGIRR:STR "TB_DON_VI_THIET_KE") "CONG_TY" "" 3.2 0.9)
 
   ;; Cot phai, tu duoi len.
-  (TGIRR:TB-CELL col-left y0 70.0 14.0 "SỐ TỜ" "SO_TO" "01/01" 3.2 0.9)
-  (TGIRR:TB-CELL col-left (+ y0 14.0) 70.0 14.0 "NGÀY" "NGAY" "" 3.2 0.9)
-  (TGIRR:TB-CELL col-left (+ y0 28.0) 70.0 14.0 "TỶ LỆ" "TYLE" "1:100" 3.2 0.9)
-  (TGIRR:TB-CELL col-left (+ y0 42.0) 70.0 14.0 "SỐ BẢN VẼ" "SO_BV" "" 3.2 0.9)
-  (TGIRR:TB-CELL col-left (+ y0 56.0) 70.0 14.0 "PHIÊN BẢN" "PHIEN_BAN" "01" 3.2 0.9))
+  (TGIRR:TB-CELL col-left y0 70.0 14.0 (TGIRR:STR "TB_SO_TO") "SO_TO" "01/01" 3.2 0.9)
+  (TGIRR:TB-CELL col-left (+ y0 14.0) 70.0 14.0 (TGIRR:STR "TB_NGAY") "NGAY" "" 3.2 0.9)
+  (TGIRR:TB-CELL col-left (+ y0 28.0) 70.0 14.0 (TGIRR:STR "TB_TY_LE") "TYLE" "1:100" 3.2 0.9)
+  (TGIRR:TB-CELL col-left (+ y0 42.0) 70.0 14.0 (TGIRR:STR "TB_SO_BAN_VE") "SO_BV" "" 3.2 0.9)
+  (TGIRR:TB-CELL col-left (+ y0 56.0) 70.0 14.0 (TGIRR:STR "TB_PHIEN_BAN") "PHIEN_BAN" "01" 3.2 0.9))
 
 ;; Block rong (do mot lan tao loi truoc day) khong dung lai duoc: chon ten moi.
 (defun TGIRR:TB-BLOCK-EMPTY-P (name / record entity data count)
@@ -236,7 +244,7 @@
   (if (= 1 (TGIRR:TB-GETVAR "TILEMODE"))
     (progn
       (setq answer (getstring
-        "\nKhung tên phải nằm trong Layout (paper space). Chuyển sang layout? [Y/n] <Y>: "))
+        (TGIRR:STR "TB_NKHUNG_TEN_PHAI_NAM_TRONG_LA")))
       (if (or (= answer "") (= (strcase answer) "Y"))
         (progn
           (TGIRR:TB-SETVAR "TILEMODE" 0)
@@ -248,13 +256,13 @@
       T)))
 
 (defun TGIRR:TB-ASK-SIZE (/ answer)
-  (setq answer (getstring (strcat "\nKhổ giấy [A4/A3/A2/A1] <" *TGIRR:TB-SIZE* ">: ")))
+  (setq answer (getstring (strcat (TGIRR:STR "TB_NKHO_GIAY_A4_A3_A2_A1") *TGIRR:TB-SIZE* ">: ")))
   (if (= answer "")
     (setq answer *TGIRR:TB-SIZE*)
     (setq answer (strcase answer)))
   (if (assoc answer *TGIRR:TB-SIZES*)
     (progn (setq *TGIRR:TB-SIZE* answer) answer)
-    (progn (prompt "\nKhổ giấy không hợp lệ.") nil)))
+    (progn (prompt (TGIRR:STR "TB_NKHO_GIAY_KHONG_HOP_LE")) nil)))
 
 (defun TGIRR:TB-INSERTS (all / ss i entity result)
   (setq i 0 result nil)
@@ -343,18 +351,18 @@
 ;;; ----- Danh sach truong cua khung ten --------------------------------------
 (defun TGIRR:TB-FIELDS ()
   (list
-    (list "CONG_TY"     "Đơn vị thiết kế" "")
-    (list "CONG_TRINH"  "Công trình"      "")
-    (list "HANG_MUC"    "Hạng mục"        "")
-    (list "TEN_BV"      "Tên bản vẽ"      "")
-    (list "SO_BV"       "Số bản vẽ"       "")
-    (list "TYLE"        "Tỷ lệ"           "1:100")
-    (list "NGAY"        "Ngày"            "")
-    (list "PHIEN_BAN"   "Phiên bản"       "01")
-    (list "NGUOI_VE"    "Người vẽ"        "")
-    (list "NGUOI_KT"    "Kiểm tra"        "")
-    (list "CHU_TRI"     "Chủ trì"         "")
-    (list "SO_TO"       "Số tờ"           "01/01")))
+    (list "CONG_TY"     (TGIRR:STR "TB_DON_VI_THIET_KE_2") "")
+    (list "CONG_TRINH"  (TGIRR:STR "TB_CONG_TRINH_2")      "")
+    (list "HANG_MUC"    (TGIRR:STR "TB_HANG_MUC_2")        "")
+    (list "TEN_BV"      (TGIRR:STR "TB_TEN_BAN_VE_2")      "")
+    (list "SO_BV"       (TGIRR:STR "TB_SO_BAN_VE_2")       "")
+    (list "TYLE"        (TGIRR:STR "TB_TY_LE_2")           "1:100")
+    (list "NGAY"        (TGIRR:STR "TB_NGAY_2")            "")
+    (list "PHIEN_BAN"   (TGIRR:STR "TB_PHIEN_BAN_2")       "01")
+    (list "NGUOI_VE"    (TGIRR:STR "TB_NGUOI_VE_2")        "")
+    (list "NGUOI_KT"    (TGIRR:STR "TB_KIEM_TRA_2")        "")
+    (list "CHU_TRI"     (TGIRR:STR "TB_CHU_TRI_2")         "")
+    (list "SO_TO"       (TGIRR:STR "TB_SO_TO_2")           "01/01")))
 
 (defun TGIRR:TB-ASK (label default / hint answer)
   (setq hint (if (and default (/= default "")) (strcat " <" default ">") ""))
@@ -445,8 +453,8 @@
                           (setq media (TGIRR:TB-MEDIA-MATCH names (nth 1 spec) (nth 2 spec)))
                           (if media
                             (vl-catch-all-apply 'vla-put-CanonicalMediaName (list lay media))
-                            (prompt (strcat "\nChưa tìm thấy khổ in " size
-                                           " trong máy in hiện tại - hãy chọn khổ trong Page Setup.")))))))
+                            (prompt (strcat (TGIRR:STR "TB_NCHUA_TIM_THAY_KHO_IN") size
+                                           (TGIRR:STR "TB_TRONG_MAY_IN_HIEN_TAI_HAY_CH"))))))))
                   ;; 5 = acLayout (in toan bo to giay)
                   (vl-catch-all-apply 'vla-put-PlotType (list lay 5))
                   (vl-catch-all-apply 'vla-put-UseStandardScale (list lay :vlax-true))
@@ -464,7 +472,7 @@
   (if existing
     (progn
       (setq answer (getstring
-        "\nLayout đã có khung tên. Thay thế (giữ thông tin đã điền)? [Y/n] <Y>: "))
+        (TGIRR:STR "TB_NLAYOUT_DA_CO_KHUNG_TEN_THAY")))
       (if (or (= answer "") (= (strcase answer) "Y"))
         (progn
           (setq replace T)
@@ -473,22 +481,22 @@
   (if (or (not existing) replace)
     (progn
       (if (not (TGIRR:TB-BLOCK-DEFINE name size))
-        (prompt (strcat "\nKhông tạo được block " name "."))
+        (prompt (strcat (TGIRR:STR "TB_NKHONG_TAO_DUOC_BLOCK") name "."))
         (progn
           (setq point (list 0.0 0.0 0.0))
           (setq insert (TGIRR:TB-INSERT name point))
           (if insert
             (progn
               (TGIRR:TB-PAGESETUP size)
-              (prompt (strcat "\nĐã đặt khổ in " size
-                             ", vùng in Layout, tỷ lệ 1:1, canh giữa.")))
-            (prompt (strcat "\nKhông chèn được block " name "."))))))
-    (prompt "\nGiữ nguyên khung tên hiện có."))
+              (prompt (strcat (TGIRR:STR "TB_NDA_DAT_KHO_IN") size
+                             (TGIRR:STR "TB_VUNG_IN_LAYOUT_TY_LE_1_1_CAN"))))
+            (prompt (strcat (TGIRR:STR "TB_NKHONG_CHEN_DUOC_BLOCK") name "."))))))
+    (prompt (TGIRR:STR "TB_NGIU_NGUYEN_KHUNG_TEN_HIEN_C")))
   (princ))
 
 (defun c:KHO (/ size path existing replace answer insert)
   (if (not (TGIRR:TB-PREPARE))
-    (prompt "\nĐã hủy: khung tên chỉ đặt được trong Layout.")
+    (prompt (TGIRR:STR "TB_NDA_HUY_KHUNG_TEN_CHI_DAT_DU"))
     (progn
       (TGIRR:TB-ENSURE-LAYER)
       (TGIRR:TB-ENSURE-STYLE)
@@ -503,7 +511,7 @@
               (if existing
                 (progn
                   (setq answer (getstring
-                    "\nLayout đã có khung. Thay thế? (chữ đã sửa sẽ mất) [Y/n] <Y>: "))
+                    (TGIRR:STR "TB_NLAYOUT_DA_CO_KHUNG_THAY_THE")))
                   (if (or (= answer "") (= (strcase answer) "Y"))
                     (progn
                       (setq replace T)
@@ -514,10 +522,10 @@
                   (if insert
                     (progn
                       (TGIRR:TB-PAGESETUP size)
-                      (prompt (strcat "\nĐã chèn khung trống " size
-                                     " và đặt in Layout 1:1. Tự thêm text vào các ô.")))
-                    (prompt "\nKhông chèn được khung (kiểm tra TGIRR_TB_A2.dwg).")))
-                (prompt "\nGiữ nguyên khung hiện có.")))
+                      (prompt (strcat (TGIRR:STR "TB_NDA_CHEN_KHUNG_TRONG") size
+                                     (TGIRR:STR "TB_VA_DAT_IN_LAYOUT_1_1_TU_THEM"))))
+                    (prompt (TGIRR:STR "TB_NKHONG_CHEN_DUOC_KHUNG_KIEM_"))))
+                (prompt (TGIRR:STR "TB_NGIU_NGUYEN_KHUNG_HIEN_CO"))))
             (TGIRR:TB-INSERT-SIMPLE size))))
       (princ))))
 
@@ -526,9 +534,9 @@
 ;;; ==========================================================================
 (defun c:TENBV (/ answer all inserts field tag label default current value values count entity has-attr)
   (if (not (TGIRR:TB-PREPARE))
-    (prompt "\nĐã hủy.")
+    (prompt (TGIRR:STR "TB_NDA_HUY"))
     (progn
-      (setq answer (getstring "\nÁp dụng cho [T]ất cả layout / [L]ayout hiện tại <L>: "))
+      (setq answer (getstring (TGIRR:STR "TB_NAP_DUNG_CHO_T_AT_CA_LAYOUT_")))
       (setq all (= (strcase answer) "T"))
       (setq inserts (TGIRR:TB-INSERTS all))
       (setq has-attr nil)
@@ -536,9 +544,9 @@
         (if (TGIRR:TB-VALUES entity) (setq has-attr T)))
       (cond
         ((not inserts)
-         (prompt "\nChưa có khung tên trên bản vẽ. Gõ KHO để chèn khung tên trước."))
+         (prompt (TGIRR:STR "TB_NCHUA_CO_KHUNG_TEN_TREN_BAN_")))
         ((not has-attr)
-         (prompt "\nKhung mẫu không có attribute: hãy sửa trực tiếp các dòng chữ trong khung."))
+         (prompt (TGIRR:STR "TB_NKHUNG_MAU_KHONG_CO_ATTRIBUT")))
         (T
           (foreach field (TGIRR:TB-FIELDS)
             (setq tag (nth 0 field)
@@ -556,8 +564,8 @@
             (foreach pair values
               (TGIRR:TB-ATTR-PUT entity (car pair) (cdr pair)))
             (setq count (1+ count)))
-          (prompt (strcat "\nĐã cập nhật " (itoa count) " khung tên."))))
+          (prompt (strcat (TGIRR:STR "TB_NDA_CAP_NHAT") (itoa count) (TGIRR:STR "TB_KHUNG_TEN")))))
       (princ))))
 
-(prompt "\nTGIRR: Đã nạp KHO (khung tên) và TENBV (điền thông tin bản vẽ).")
+(prompt (TGIRR:STR "TB_NTGIRR_DA_NAP_KHO_KHUNG_TEN_"))
 (princ)

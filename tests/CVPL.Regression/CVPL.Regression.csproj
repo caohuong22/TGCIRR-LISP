@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\ribbon\PolylineGeometry.cs" Link="PolylineGeometry.cs" />
+    <Compile Include="..\..\src\ribbon\DimRouteService.cs" Link="DimRouteService.cs" />
   </ItemGroup>
 </Project>

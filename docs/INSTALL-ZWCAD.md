@@ -17,7 +17,8 @@ Bản port chạy trên **ZWCAD 2026** (API .NET `ZwSoft.ZwCAD.*`, runtime .NET 
 ## Khác biệt so với bản AutoCAD
 
 1. **Giao diện:** ZWCAD **không có API lập trình Ribbon** như AutoCAD (`Autodesk.Windows.RibbonTab`). Thay vào đó bản port dùng **PaletteSet dockable** (bảng công cụ neo được, API `ZwSoft.ZwCAD.Windows.PaletteSet`) chứa các nút bấm tương tự Ribbon:
-   - Gõ `TGIRRPALETTE` để mở/đóng bảng công cụ **TGIRR CAD** (loader `TGIRRLOAD` tự mở sau khi nạp).
+   - Gõ `TGIRRPALETTE` để mở/đóng bảng công cụ **TGIRR CAD**. Palette **không tự mở** khi nạp
+     (giữ màn hình gọn) — chỉ mở khi gõ lệnh hoặc bấm nút trên menu/thanh công cụ.
    - Palette **tự nhớ vị trí, kích thước và trạng thái neo (dock)** giữa các lần mở CAD (lưu tại `%APPDATA%\TGIRR\palette-state.txt` — host không tự lưu nên plugin tự ghi khi di chuyển/thay đổi kích thước/ẩn).
    - **Quick Tools (palette riêng)**: mỗi nút đều có ★ ở góc phải (đang hiện mờ khi chưa ghim, rõ khi đã ghim) — bấm ★ để **ghim nút đó vào palette "TGIRR QUICK TOOLS" riêng biệt** (dockable, dock/kéo thả độc lập với palette chính; bấm ★ lần nữa để bỏ ghim). Gõ `TGIRRQUICK` để ẩn/hiện palette Quick Tools. Quick Tools **tự mở khi có nút ghim và tự ẩn khi bỏ ghim hết**; ★ được đồng bộ hai chiều giữa hai palette.
    - **Tìm nhanh lệnh**: gõ vào ô *Tìm lệnh* ở đầu palette (phím tắt `Ctrl+F`, `Enter` chạy lệnh khớp đầu tiên, `Esc` xoá lọc). Tìm được cả theo mã lệnh, tên nút và biệt danh (`BH`, `M2T`, `CVPLG`...).
@@ -42,7 +43,8 @@ Bản port chạy trên **ZWCAD 2026** (API .NET `ZwSoft.ZwCAD.*`, runtime .NET 
    Không trộn lẫn nhiều nơi để tránh loader dò nhầm bản cũ.
 3. Mở ZWCAD, gõ `APPLOAD` và chọn `TGIRRLoaderZ.lsp` (hoặc gõ `(load "TGIRRLoaderZ.lsp")`).
 4. **Xác định thư mục (1 lần):** gõ `TGIRRSETDIR`, chọn file `TGIRR.Zwcad.dll` nơi bạn vừa copy. Lệnh sẽ ghi nhớ đường dẫn này.
-5. Gõ `TGIRRLOAD` để nạp đầy đủ (cả Lisp lẫn `NETLOAD` DLL) — bảng công cụ **TGIRR CAD** sẽ tự mở. Nếu muốn mở/đóng lại, gõ `TGIRRPALETTE`.
+5. Gõ `TGIRRLOAD` để nạp đầy đủ (cả Lisp lẫn `NETLOAD` DLL). Palette **không tự mở** — gõ
+   `TGIRRPALETTE` (hoặc bấm nút trên menu/thanh công cụ) khi cần dùng.
 6. Thêm menu: gõ `MENULOAD`, duyệt chọn `TGIRR_CAD.mnu`, chọn **TGIRR CAD** rồi bấm *Load*. Menu kéo xuống **TGIRR CAD** sẽ xuất hiện trên thanh menu.
 7. **Thanh công cụ icon**: gõ `TGIRRBAR` — lệnh tự thêm thư mục chứa icon vào Support File Search Path, nạp menu (nếu chưa) và bật thanh **TGIRR CAD**. Chuột phải lên thanh để dock hoặc đổi icon nhỏ/lớn; vị trí được CAD nhớ trong workspace.
 

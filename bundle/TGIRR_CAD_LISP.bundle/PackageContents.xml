@@ -6,14 +6,16 @@
        vao loader; TGIRRLoader chi chay sau do de GO cac lenh da tat trong
        TGIRRSETTINGS va tao lai ten lenh .NET (TL, TGL, ...). -->
   <Components Description="TGIRR AutoLISP">
-    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SeriesMin="R24.0" SeriesMax="R26.2" />
-    <ComponentEntry AppName="TGIRR SBS" ModuleName="./Contents/Lisp/SBS.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR HBD" ModuleName="./Contents/Lisp/HBD.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR DOITEXT" ModuleName="./Contents/Lisp/DOITEXT.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR Title Block" ModuleName="./Contents/Lisp/KHO.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR Toolbar" ModuleName="./Contents/Lisp/TGIRRBAR.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR Commands" ModuleName="./Contents/Lisp/TGIRRCOMMANDS.lsp" LoadOnAutoCADStartup="True" />
-    <ComponentEntry AppName="TGIRR Settings" ModuleName="./Contents/Lisp/TGIRRLoader.lsp" LoadOnAutoCADStartup="True" />
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SeriesMin="R23.0" SeriesMax="R26.2" />
+    <ComponentEntry AppName="TGIRR TGIRRSTRINGS" ModuleName="./Contents/Lisp/TGIRRSTRINGS.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Nhom chon doi tuong theo mau." ModuleName="./Contents/Lisp/SBS.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Nhom duong bao / gop hatch / spline sang polyline." ModuleName="./Contents/Lisp/HBD.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Nhom chuyen doi Text &lt;-&gt; MText." ModuleName="./Contents/Lisp/DOITEXT.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Nhom khung ten ban ve (chen khung, dien thong tin)." ModuleName="./Contents/Lisp/KHO.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai." ModuleName="./Contents/Lisp/QLDIM.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Thanh cong cu icon native TGIRR CAD." ModuleName="./Contents/Lisp/TGIRRBAR.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="TGIRR TGIRRCOMMANDS" ModuleName="./Contents/Lisp/TGIRRCOMMANDS.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="TGIRR TGIRRLoader" ModuleName="./Contents/Lisp/TGIRRLoader.lsp" LoadOnAutoCADStartup="True" />
   </Components>
 
   <!-- AutoCAD 2021 - 2024 (.NET Framework 4.8) -->
@@ -28,11 +30,17 @@
         <Command Local="TGIRRCVPLG" Global="TGIRRCVPLG" />
         <Command Local="TGIRRCV2PL" Global="TGIRRCV2PL" />
         <Command Local="TGIRRCPLUS" Global="TGIRRCPLUS" />
+        <Command Local="TGIRRTDL" Global="TGIRRTDL" />
+        <Command Local="TGIRRDIMROUTE" Global="TGIRRDIMROUTE" />
         <Command Local="TGIRRVDNG" Global="TGIRRVDNG" />
         <Command Local="TGIRRTGL" Global="TGIRRTGL" />
         <Command Local="TGIRRTGLADD" Global="TGIRRTGLADD" />
         <Command Local="TGIRRTNET" Global="TGIRRTNET" />
         <Command Local="TGIRRTGN" Global="TGIRRTGN" />
+        <Command Local="TGIRRIN" Global="TGIRRIN" />
+        <Command Local="TGIRRTB" Global="TGIRRTB" />
+        <Command Local="TGIRRTBCAL" Global="TGIRRTBCAL" />
+        <Command Local="TGIRRDANHMUC" Global="TGIRRDANHMUC" />
         <Command Local="TGIRRTL" Global="TGIRRTL" />
         <Command Local="TGIRRQUICK" Global="TGIRRQUICK" />
         <Command Local="TGIRRPALETTE" Global="TGIRRPALETTE" />
@@ -53,11 +61,17 @@
         <Command Local="TGIRRCVPLG" Global="TGIRRCVPLG" />
         <Command Local="TGIRRCV2PL" Global="TGIRRCV2PL" />
         <Command Local="TGIRRCPLUS" Global="TGIRRCPLUS" />
+        <Command Local="TGIRRTDL" Global="TGIRRTDL" />
+        <Command Local="TGIRRDIMROUTE" Global="TGIRRDIMROUTE" />
         <Command Local="TGIRRVDNG" Global="TGIRRVDNG" />
         <Command Local="TGIRRTGL" Global="TGIRRTGL" />
         <Command Local="TGIRRTGLADD" Global="TGIRRTGLADD" />
         <Command Local="TGIRRTNET" Global="TGIRRTNET" />
         <Command Local="TGIRRTGN" Global="TGIRRTGN" />
+        <Command Local="TGIRRIN" Global="TGIRRIN" />
+        <Command Local="TGIRRTB" Global="TGIRRTB" />
+        <Command Local="TGIRRTBCAL" Global="TGIRRTBCAL" />
+        <Command Local="TGIRRDANHMUC" Global="TGIRRDANHMUC" />
         <Command Local="TGIRRTL" Global="TGIRRTL" />
         <Command Local="TGIRRQUICK" Global="TGIRRQUICK" />
         <Command Local="TGIRRPALETTE" Global="TGIRRPALETTE" />
@@ -78,11 +92,17 @@
         <Command Local="TGIRRCVPLG" Global="TGIRRCVPLG" />
         <Command Local="TGIRRCV2PL" Global="TGIRRCV2PL" />
         <Command Local="TGIRRCPLUS" Global="TGIRRCPLUS" />
+        <Command Local="TGIRRTDL" Global="TGIRRTDL" />
+        <Command Local="TGIRRDIMROUTE" Global="TGIRRDIMROUTE" />
         <Command Local="TGIRRVDNG" Global="TGIRRVDNG" />
         <Command Local="TGIRRTGL" Global="TGIRRTGL" />
         <Command Local="TGIRRTGLADD" Global="TGIRRTGLADD" />
         <Command Local="TGIRRTNET" Global="TGIRRTNET" />
         <Command Local="TGIRRTGN" Global="TGIRRTGN" />
+        <Command Local="TGIRRIN" Global="TGIRRIN" />
+        <Command Local="TGIRRTB" Global="TGIRRTB" />
+        <Command Local="TGIRRTBCAL" Global="TGIRRTBCAL" />
+        <Command Local="TGIRRDANHMUC" Global="TGIRRDANHMUC" />
         <Command Local="TGIRRTL" Global="TGIRRTL" />
         <Command Local="TGIRRQUICK" Global="TGIRRQUICK" />
         <Command Local="TGIRRPALETTE" Global="TGIRRPALETTE" />

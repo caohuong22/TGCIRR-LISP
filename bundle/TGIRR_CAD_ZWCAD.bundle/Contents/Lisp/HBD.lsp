@@ -11,6 +11,14 @@
 ;;; Ho tro AutoCAD, ZWCAD va GstarCAD
 ;;; ==========================================================================
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Dinh nghia tuong thich cho AutoLISP (tranh loi tren mot so nen tang khong co san stringp)
 (if (null stringp)
@@ -492,7 +500,7 @@
 ;; Tao boundary cho 1 hatch va lap tuc convert sach se thanh LWPOLYLINE
 ;; Luu y: HATCHGENERATEBOUNDARY co the sinh ra LINE/ARC roi (khi bien goc cua
 ;; hatch khong phai polyline). Phai JOIN chung lai thanh Polyline, neu khong
-;; se bi "khong joint" va lot lưới loc chi giu LWPOLYLINE/POLYLINE o c:HBD.
+;; se bi "khong joint" va lot luoi loc chi giu LWPOLYLINE/POLYLINE o c:HBD.
 (defun HBD:list-to-ss (entList / ss)
   (setq ss (ssadd))
   (foreach e entList
@@ -1138,7 +1146,7 @@
     (if oldClayer  (HBD:setvar-safe "CLAYER"  oldClayer))
     (if oldHp      (HBD:setvar-safe "HPQUICKPREVIEW" oldHp))
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*BREAK*")))
-      (prompt (strcat "\nTGIRR HBD Lỗi: " msg)))
+      (prompt (strcat (TGIRR:STR "HBD_NTGIRR_HBD_LOI") msg)))
     (princ))
 
   (HBD:setvar-safe "CMDECHO" 0)
@@ -1158,11 +1166,11 @@
         (setq selRes
           (entsel
             (strcat
-              "\n[HBD] Click chọn 1 Hatch hoặc [Mẫu(M) / Tất cả(T) / Hợp nhất("
-              (if *HBD:union-bounds* "Bật" "Tắt")
-              "-J) / Đảo("
-              (if *HBD:outer-only* "Chỉ ngoài" "Cả đảo")
-              "-D) / Layer(L)] <Enter để quét chọn>: ")))
+              (TGIRR:STR "HBD_N_HBD_CLICK_CHON_1_HATCH_HOA")
+              (if *HBD:union-bounds* (TGIRR:STR "HBD_BAT") (TGIRR:STR "HBD_TAT"))
+              (TGIRR:STR "HBD_J_DAO")
+              (if *HBD:outer-only* (TGIRR:STR "HBD_CHI_NGOAI") (TGIRR:STR "HBD_CA_DAO"))
+              (TGIRR:STR "HBD_D_LAYER_L_ENTER_DE_QUET_CHON"))))
 
         (setq optKey (if (= (type selRes) 'STR) (strcase (vl-string-trim " " selRes)) nil))
         (cond
@@ -1173,11 +1181,11 @@
               (progn
                 (setq ssSel (HBD:ename-to-ss hEntClick))
                 (setq loop nil))
-              (prompt "\nĐối tượng click chọn không phải là HATCH. Vui lòng click lại hoặc ấn Enter để quét chọn.")))
+              (prompt (TGIRR:STR "HBD_NDOI_TUONG_CLICK_CHON_KHONG_"))))
 
           ;; 2. An Enter (selRes = nil) -> Quet chon binh thuong
           ((null selRes)
-            (prompt "\nQuét chọn các Hatch cỏ cần tạo đường bao: ")
+            (prompt (TGIRR:STR "HBD_NQUET_CHON_CAC_HATCH_CO_CAN_"))
             (setq ssSel (ssget '((0 . "HATCH"))))
             (setq loop nil))
 
@@ -1186,35 +1194,35 @@
             (setq *HBD:union-bounds* (not *HBD:union-bounds*))
             (prompt
               (strcat
-                "\n-> Hợp nhất Boundary giáp ranh: "
+                (TGIRR:STR "HBD_N_HOP_NHAT_BOUNDARY_GIAP_RAN")
                 (if *HBD:union-bounds*
-                  "[BẬT - Tự động UNION các mảng giáp nhau thành 1 đường bao duy nhất]"
-                  "[TẮT - Giữ nguyên các đường bao độc lập]"))))
+                  (TGIRR:STR "HBD_BAT_TU_DONG_UNION_CAC_MANG_G")
+                  (TGIRR:STR "HBD_TAT_GIU_NGUYEN_CAC_DUONG_BAO")))))
 
           ;; 4. Tuy chon D: Dao che do chi lay duong bao ngoai hay giu ca dao
           ((= optKey "D")
             (setq *HBD:outer-only* (not *HBD:outer-only*))
             (prompt
               (strcat
-                "\n-> Chế độ đường bao: "
+                (TGIRR:STR "HBD_N_CHE_DO_DUONG_BAO")
                 (if *HBD:outer-only*
-                  "[CHỈ LẤY BAO NGOÀI - bỏ các lỗ đảo bên trong]"
-                  "[LẤY TẤT CẢ - giữ cả bao ngoài và lỗ đảo bên trong]"))))
+                  (TGIRR:STR "HBD_CHI_LAY_BAO_NGOAI_BO_CAC_LO_")
+                  (TGIRR:STR "HBD_LAY_TAT_CA_GIU_CA_BAO_NGOAI_")))))
 
           ;; 5. Tuy chon L: Thay doi Layer dich
           ((= optKey "L")
             (setq opt
               (getstring
-                (strcat "\nNhập tên Layer đích <" *HBD:target-layer* ">: ")))
+                (strcat (TGIRR:STR "HBD_NNHAP_TEN_LAYER_DICH") *HBD:target-layer* ">: ")))
             (if (and opt (/= (vl-string-trim " " opt) ""))
               (setq *HBD:target-layer* (strcase (vl-string-trim " " opt))))
-            (prompt (strcat "\n-> Layer đích: " *HBD:target-layer*)))
+            (prompt (strcat (TGIRR:STR "HBD_N_LAYER_DICH") *HBD:target-layer*)))
 
           ;; 6. Tuy chon M: Chon theo hatch mau (Layer, Pattern va Mau sac)
           ;;    Cho phep CLICK 1 hatch hoac QUET CHON (window/crossing) NHIEU hatch mau.
           ;;    Dung ssget thay cho entsel vi entsel KHONG ho tro quet chon nhieu doi tuong.
           ((= optKey "M")
-            (prompt "\nChọn Hatch mẫu (click 1 cái hoặc quét chọn NHIỀU mẫu): ")
+            (prompt (TGIRR:STR "HBD_NCHON_HATCH_MAU_CLICK_1_CAI_"))
             (setq ssMau (ssget '((0 . "HATCH"))))
             (if ssMau
               (progn
@@ -1234,12 +1242,12 @@
                   (setq idx (1+ idx)))
                 (setq sampleList (reverse sampleList))
                 (prompt
-                  (strcat "\nĐã chọn " (itoa (length sampleList))
-                          " Hatch mẫu. Quét chọn vùng tìm Hatch cỏ theo mẫu (Enter để tìm toàn bộ bản vẽ): "))
+                  (strcat (TGIRR:STR "HBD_NDA_CHON") (itoa (length sampleList))
+                          (TGIRR:STR "HBD_HATCH_MAU_QUET_CHON_VUNG_TIM")))
                 (setq ssCandidates (ssget '((0 . "HATCH"))))
                 (if (not ssCandidates)
                   (progn
-                    (prompt "\nĐang tìm kiếm tất cả Hatch theo mẫu trong Model/Layout...")
+                    (prompt (TGIRR:STR "HBD_NDANG_TIM_KIEM_TAT_CA_HATCH_"))
                     (setq ssCandidates
                       (ssget "_X"
                         (list
@@ -1291,14 +1299,14 @@
                       (setq idx (1+ idx)))))
 
                 (prompt
-                  (strcat "\nTGIRR [HBD]: Đã chọn " (itoa (sslength ssSel))
-                          " Hatch phù hợp với " (itoa (length sampleList)) " mẫu."))
+                  (strcat (TGIRR:STR "HBD_NTGIRR_HBD_DA_CHON") (itoa (sslength ssSel))
+                          (TGIRR:STR "HBD_HATCH_PHU_HOP_VOI") (itoa (length sampleList)) (TGIRR:STR "HBD_MAU")))
                 (setq loop nil))
-              (prompt "\nChưa chọn Hatch mẫu nào.")))
+              (prompt (TGIRR:STR "HBD_NCHUA_CHON_HATCH_MAU_NAO"))))
 
           ;; 7. Tuy chon T: Chon tat ca Hatch trong khong gian hien hanh
           ((= optKey "T")
-            (prompt "\nĐang tìm tất cả Hatch trong Model/Layout hiện hành...")
+            (prompt (TGIRR:STR "HBD_NDANG_TIM_TAT_CA_HATCH_TRONG"))
             (setq ssSel
               (ssget "_X"
                 (list
@@ -1308,14 +1316,14 @@
 
           ;; 8. Bat ky gia tri nao khac (nhap chu hoac click vung trong do bit 128)
           (T
-            (prompt "\nQuét chọn các Hatch cỏ cần tạo đường bao: ")
+            (prompt (TGIRR:STR "HBD_NQUET_CHON_CAC_HATCH_CO_CAN_"))
             (setq ssSel (ssget '((0 . "HATCH"))))
             (setq loop nil))))))
 
   ;; Kiem tra ket qua tap chon
   (if (or (not ssSel) (= (sslength ssSel) 0))
     (progn
-      (prompt "\nKhông có đối tượng HATCH nào được chọn.")
+      (prompt (TGIRR:STR "HBD_NKHONG_CO_DOI_TUONG_HATCH_NA"))
       (if oldCmdecho (HBD:setvar-safe "CMDECHO" oldCmdecho))
       (princ))
     (progn
@@ -1396,13 +1404,13 @@
       (prompt
         (strcat
           "\n======================================================="
-          "\nTGIRR [HBD]: Hoàn tất tạo đường bao Polyline cho Hatch!"
-          "\n- Số lượng Hatch đã xử lý  : " (itoa totalHatches)
-          "\n- Số đường bao Polyline tạo: " (itoa totalBounds)
-          "\n- Layer đích               : " *HBD:target-layer*
-          "\n- Hợp nhất giáp ranh       : " (if *HBD:union-bounds* "Có (UNION)" "Không")
-          "\n- Chế độ bao               : " (if *HBD:outer-only* "Chỉ lấy bao ngoài (bỏ lỗ đảo)" "Giữ cả bao ngoài và đảo")
-          "\n- Định dạng kết quả        : 100% LWPOLYLINE (không còn Region/Spline)"
+          (TGIRR:STR "HBD_NTGIRR_HBD_HOAN_TAT_TAO_DUON")
+          (TGIRR:STR "HBD_N_SO_LUONG_HATCH_DA_XU_LY") (itoa totalHatches)
+          (TGIRR:STR "HBD_N_SO_DUONG_BAO_POLYLINE_TAO") (itoa totalBounds)
+          (TGIRR:STR "HBD_N_LAYER_DICH_2") *HBD:target-layer*
+          (TGIRR:STR "HBD_N_HOP_NHAT_GIAP_RANH") (if *HBD:union-bounds* (TGIRR:STR "HBD_CO_UNION") (TGIRR:STR "HBD_KHONG"))
+          (TGIRR:STR "HBD_N_CHE_DO_BAO") (if *HBD:outer-only* (TGIRR:STR "HBD_CHI_LAY_BAO_NGOAI_BO_LO_DAO") (TGIRR:STR "HBD_GIU_CA_BAO_NGOAI_VA_DAO"))
+          (TGIRR:STR "HBD_N_DINH_DANG_KET_QUA_100_LWPO")
           "\n======================================================="))
       (princ))))
 
@@ -1435,7 +1443,7 @@
     (if oldClayer  (HBD:setvar-safe "CLAYER"  oldClayer))
     (if oldHp      (HBD:setvar-safe "HPQUICKPREVIEW" oldHp))
     (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*BREAK*")))
-      (prompt (strcat "\nTGIRR JH Lỗi: " msg)))
+      (prompt (strcat (TGIRR:STR "HBD_NTGIRR_JH_LOI") msg)))
     (princ))
 
   (HBD:setvar-safe "CMDECHO" 0)
@@ -1444,12 +1452,12 @@
   (setq ssSel (ssget "_I" '((0 . "HATCH"))))
   (if (not ssSel)
     (progn
-      (prompt "\nTGIRR [JH]: Quét chọn các đối tượng Hatch cỏ cần gộp làm 1: ")
+      (prompt (TGIRR:STR "HBD_NTGIRR_JH_QUET_CHON_CAC_DOI_"))
       (setq ssSel (ssget '((0 . "HATCH"))))))
 
   (if (or (not ssSel) (< (sslength ssSel) 2))
     (progn
-      (prompt "\nCần chọn ít nhất 2 đối tượng HATCH để gộp làm 1.")
+      (prompt (TGIRR:STR "HBD_NCAN_CHON_IT_NHAT_2_DOI_TUON"))
       (if oldCmdecho (HBD:setvar-safe "CMDECHO" oldCmdecho))
       (princ))
     (progn
@@ -1481,7 +1489,7 @@
 
       (if (or (not allBounds) (= (length allBounds) 0))
         (progn
-          (prompt "\nKhông sinh được boundary cho các Hatch đã chọn.")
+          (prompt (TGIRR:STR "HBD_NKHONG_SINH_DUOC_BOUNDARY_CH"))
           (if doc (vl-catch-all-apply 'vla-EndUndoMark (list doc)))
           (setq undoStarted nil)
           (if oldClayer  (HBD:setvar-safe "CLAYER"  oldClayer))
@@ -1554,10 +1562,10 @@
           (prompt
             (strcat
               "\n======================================================="
-              "\nTGIRR [JH]: Đã gộp thành công " (itoa (length hatchList)) " Hatch thành 1!"
+              (TGIRR:STR "HBD_NTGIRR_JH_DA_GOP_THANH_CONG") (itoa (length hatchList)) (TGIRR:STR "HBD_HATCH_THANH_1")
               "\n- Pattern       : " patName
               "\n- Layer Hatch   : " patLayer
-              "\n- Đường bao hợp : " (itoa (length finalBounds)) " Polyline trên Layer '" *HBD:target-layer* "'"
+              (TGIRR:STR "HBD_N_DUONG_BAO_HOP") (itoa (length finalBounds)) (TGIRR:STR "HBD_POLYLINE_TREN_LAYER") *HBD:target-layer* "'"
               "\n======================================================="))
           (princ))))))
 
@@ -1570,10 +1578,10 @@
   (setq oldCmdecho (HBD:getvar-safe "CMDECHO"))
   (HBD:setvar-safe "CMDECHO" 0)
 
-  (prompt "\n[SP2PL] Quét chọn các đối tượng SPLINE / REGION cần chuyển đổi sang Polyline: ")
+  (prompt (TGIRR:STR "HBD_N_SP2PL_QUET_CHON_CAC_DOI_TU"))
   (setq ss (ssget '((0 . "SPLINE,REGION,ELLIPSE"))))
   (if (not ss)
-    (prompt "\nKhông có đối tượng SPLINE hoặc REGION nào được chọn.")
+    (prompt (TGIRR:STR "HBD_NKHONG_CO_DOI_TUONG_SPLINE_H"))
     (progn
       (if doc (vl-catch-all-apply 'vla-StartUndoMark (list doc)))
       (setq undoStarted T)
@@ -1593,7 +1601,7 @@
                (if res (setq count (+ count (length res))))))))
         (setq i (1+ i)))
       (if doc (vl-catch-all-apply 'vla-EndUndoMark (list doc)))
-      (prompt (strcat "\nTGIRR [SP2PL]: Đã chuyển đổi thành công " (itoa count) " đối tượng sang LWPOLYLINE khép kín."))))
+      (prompt (strcat (TGIRR:STR "HBD_NTGIRR_SP2PL_DA_CHUYEN_DOI_T") (itoa count) (TGIRR:STR "HBD_DOI_TUONG_SANG_LWPOLYLINE_KH")))))
   (if oldCmdecho (HBD:setvar-safe "CMDECHO" oldCmdecho))
   (princ))
 
@@ -1605,5 +1613,5 @@
 (defun c:REG2PL () (c:SP2PL))
 (defun c:C2PL ()   (c:SP2PL))
 
-(prompt "\nTGIRR CAD LISP: Đã nạp lệnh HBD (Bound hatch), JH (Gộp hatch) và SP2PL (Convert Spline/Region sang Polyline).")
+(prompt (TGIRR:STR "HBD_NTGIRR_CAD_LISP_DA_NAP_LENH_"))
 (princ)

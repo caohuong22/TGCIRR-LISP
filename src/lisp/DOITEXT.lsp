@@ -17,6 +17,14 @@
 ;;; ==========================================================================
 
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;;; --------------------------------------------------------------------------
 ;;; 1. HAM BOC TACH VA LAM SACH CHUOI MTEXT SANG DANH SACH CAC DONG TEXT
@@ -36,25 +44,25 @@
   (while (<= i len)
     (setq ch (substr raw i 1))
     (cond
-      ;; Gặp ký tự gạch chéo ngược '\' (escape code của MText)
+      ;; Gap ky tu gach cheo nguoc '\' (escape code cua MText)
       ((= ch "\\")
         (setq i (1+ i))
         (if (<= i len)
           (progn
             (setq chNext (substr raw i 1))
             (cond
-              ;; Ngắt dòng MText: chỉ \P (chữ P hoa). \p (chữ thường) là paragraph properties.
+              ;; Ngat dong MText: chi \P (chu P hoa). \p (chu thuong) la paragraph properties.
               ((= chNext "P")
                 (add-line curLine)
                 (setq curLine "")
                 (setq i (1+ i)))
 
-              ;; Dấu backslash kép: \\ -> in ra 1 dấu \
+              ;; Dau backslash kep: \\ -> in ra 1 dau \
               ((= chNext "\\")
                 (setq curLine (strcat curLine "\\"))
                 (setq i (1+ i)))
 
-              ;; Dấu ngoặc nhọn: \{ và \}
+              ;; Dau ngoac nhon: \{ va \}
               ((= chNext "{")
                 (setq curLine (strcat curLine "{"))
                 (setq i (1+ i)))
@@ -62,44 +70,44 @@
                 (setq curLine (strcat curLine "}"))
                 (setq i (1+ i)))
 
-              ;; Khoảng trắng cứng (non-breaking space): \~ -> khoảng trắng thường
+              ;; Khoang trang cung (non-breaking space): \~ -> khoang trang thuong
               ((= chNext "~")
                 (setq curLine (strcat curLine " "))
                 (setq i (1+ i)))
 
-              ;; Cờ 1 ký tự: gạch chân, gạch trên, gạch ngang (\L, \l, \O, \o, \K, \k, \X, \x)
+              ;; Co 1 ky tu: gach chan, gach tren, gach ngang (\L, \l, \O, \o, \K, \k, \X, \x)
               ((vl-position (strcase chNext) '("L" "O" "K" "X"))
                 (setq i (1+ i)))
 
-              ;; Ký tự Unicode: \U+xxxx (giữ nguyên cho engine TEXT AutoCAD/CAD hiển thị ký hiệu)
+              ;; Ky tu Unicode: \U+xxxx (giu nguyen cho engine TEXT AutoCAD/CAD hien thi ky hieu)
               ((and (or (= chNext "U") (= chNext "u"))
                     (<= (+ i 5) len)
                     (= (substr raw (1+ i) 1) "+"))
                 (setq curLine (strcat curLine (substr raw (1- i) 7)))
                 (setq i (+ i 6)))
 
-              ;; Stacking: \S...; (phân số / chỉ số)
+              ;; Stacking: \S...; (phan so / chi so)
               ((or (= chNext "S") (= chNext "s"))
                 (setq i (1+ i) stackContent "")
                 (while (and (<= i len) (/= (substr raw i 1) ";"))
                   (setq stackContent (strcat stackContent (substr raw i 1)))
                   (setq i (1+ i)))
-                (if (<= i len) (setq i (1+ i))) ; bỏ qua dấu ';'
-                ;; Thay ký tự phân cách ^ hoặc # bằng /
+                (if (<= i len) (setq i (1+ i))) ; bo qua dau ';'
+                ;; Thay ky tu phan cach ^ hoac # bang /
                 (while (setq pos (vl-string-search "^" stackContent))
                   (setq stackContent (strcat (substr stackContent 1 pos) "/" (substr stackContent (+ pos 2)))))
                 (while (setq pos (vl-string-search "#" stackContent))
                   (setq stackContent (strcat (substr stackContent 1 pos) "/" (substr stackContent (+ pos 2)))))
                 (setq curLine (strcat curLine stackContent)))
 
-              ;; Các mã định dạng font, màu, cỡ... kết thúc bởi ';': \f, \C, \H, \W, \Q, \A, \T, \p (paragraph)
+              ;; Cac ma dinh dang font, mau, co... ket thuc boi ';': \f, \C, \H, \W, \Q, \A, \T, \p (paragraph)
               ((vl-position (strcase chNext) '("F" "C" "H" "W" "Q" "A" "T" "P"))
                 (setq i (1+ i))
                 (while (and (<= i len) (/= (substr raw i 1) ";"))
                   (setq i (1+ i)))
                 (if (<= i len) (setq i (1+ i))))
 
-              ;; Mặc định bỏ qua ký tự escape không xác định
+              ;; Mac dinh bo qua ky tu escape khong xac dinh
               (t
                 (setq i (1+ i)))
             )
@@ -107,11 +115,11 @@
         )
       )
 
-      ;; Bỏ qua ngoặc nhóm định dạng '{' và '}'
+      ;; Bo qua ngoac nhom dinh dang '{' va '}'
       ((or (= ch "{") (= ch "}"))
         (setq i (1+ i)))
 
-      ;; Ký tự xuống dòng đơn '\n' hoặc '\r'
+      ;; Ky tu xuong dong don '\n' hoac '\r'
       ((= ch "\n")
         (add-line curLine)
         (setq curLine "")
@@ -119,7 +127,7 @@
       ((= ch "\r")
         (setq i (1+ i)))
 
-      ;; Ký tự văn bản thông thường
+      ;; Ky tu van ban thong thuong
       (t
         (setq curLine (strcat curLine ch))
         (setq i (1+ i)))
@@ -298,14 +306,14 @@
 
   ;; 1. Hoi che do chuyen doi: Gom danh sach (List) hay Tai cho (In-place)
   (initget "List In-place L I")
-  (setq mode (getkword "\nChọn chế độ chuyển đổi [Gom danh sách (List) / Tại chỗ (In-place)] <List>: "))
+  (setq mode (getkword (TGIRR:STR "TXT_NCHON_CHE_DO_CHUYEN_DOI_GOM_")))
   (if (or (null mode) (= mode "L") (= mode "List"))
     (setq mode "List")
     (setq mode "In-place"))
 
   ;; 2. Hoi tuy chon xoa MText goc
   (initget "Co Khong Yes No C K Y N")
-  (setq delOpt (getkword "\nXóa đối tượng gốc sau khi chuyển đổi? [Có / Không] <Có>: "))
+  (setq delOpt (getkword (TGIRR:STR "TXT_NXOA_DOI_TUONG_GOC_SAU_KHI_C")))
   (if (or (null delOpt) (= (strcase delOpt) "CO") (= (strcase delOpt) "C") (= (strcase delOpt) "YES") (= (strcase delOpt) "Y"))
     (setq delOpt "Co")
     (setq delOpt "Khong"))
@@ -324,12 +332,12 @@
 
       ;; Diem chen mac dinh: diem chen cua doi tuong tren cung ben trai
       (setq ptDef (cdr (assoc 'pt (car sortedList))))
-      (setq ptPick (getpoint ptDef "\nChọn điểm chèn danh sách TEXT <Điểm gốc trên cùng>: "))
+      (setq ptPick (getpoint ptDef (TGIRR:STR "TXT_NCHON_DIEM_CHEN_DANH_SACH_TE")))
       (setq ptStart (if ptPick ptPick ptDef))
 
       ;; Khoang cach dong mac dinh = 1.5 * chieu cao chu
       (setq spDef (* 1.5 hDef))
-      (setq spInput (getdist ptStart (strcat "\nNhập khoảng cách dòng <" (rtos spDef 2 2) ">: ")))
+      (setq spInput (getdist ptStart (strcat (TGIRR:STR "TXT_NNHAP_KHOANG_CACH_DONG") (rtos spDef 2 2) ">: ")))
       (setq spacing (if (and spInput (> spInput 0.0)) spInput spDef))
 
       ;; Tat bat diem de tranh nhay toa do
@@ -366,12 +374,12 @@
           (entdel (cdr (assoc 'ent item)))))
 
       (prompt
-        (strcat "\n[DOITEXT] Hoàn tất! Đã gom "
-                (itoa (length sortedList)) " đối tượng thành "
-                (itoa countLines) " dòng TEXT danh sách."))
+        (strcat (TGIRR:STR "TXT_N_DOITEXT_HOAN_TAT_DA_GOM")
+                (itoa (length sortedList)) (TGIRR:STR "TXT_DOI_TUONG_THANH")
+                (itoa countLines) (TGIRR:STR "TXT_DONG_TEXT_DANH_SACH")))
       (if (> failLines 0)
-        (prompt (strcat "\n[DOITEXT] Cảnh báo: " (itoa failLines)
-                        " dòng không tạo được TEXT (kiểm tra layer/text style).")))
+        (prompt (strcat (TGIRR:STR "TXT_N_DOITEXT_CANH_BAO") (itoa failLines)
+                        (TGIRR:STR "TXT_DONG_KHONG_TAO_DUOC_TEXT_KIE"))))
     )
 
     ;; =======================================================================
@@ -428,14 +436,14 @@
       )
 
       (prompt
-        (strcat "\n[DOITEXT] Hoàn tất! Đã chuyển đổi "
-                (itoa countEnt) " MText tại chỗ thành "
-                (itoa countLines) " đối tượng TEXT."))
+        (strcat (TGIRR:STR "TXT_N_DOITEXT_HOAN_TAT_DA_CHUYEN")
+                (itoa countEnt) (TGIRR:STR "TXT_MTEXT_TAI_CHO_THANH")
+                (itoa countLines) (TGIRR:STR "TXT_DOI_TUONG_TEXT")))
       (if (= countEnt 0)
-        (prompt "\n[DOITEXT] Không có MText nào để chuyển (chế độ Tại chỗ chỉ xử lý MTEXT)."))
+        (prompt (TGIRR:STR "TXT_N_DOITEXT_KHONG_CO_MTEXT_NAO")))
       (if (> failLines 0)
-        (prompt (strcat "\n[DOITEXT] Cảnh báo: " (itoa failLines)
-                        " dòng không tạo được TEXT.")))
+        (prompt (strcat (TGIRR:STR "TXT_N_DOITEXT_CANH_BAO") (itoa failLines)
+                        (TGIRR:STR "TXT_DONG_KHONG_TAO_DUOC_TEXT"))))
     )
   )
   (princ)
@@ -454,7 +462,7 @@
     (if oldOsm (setvar "OSMODE" oldOsm))
     (if oldDim (setvar "DIMZIN" oldDim))
     (if (and msg (not (wcmatch (strcase msg t) "*cancel*,*exit*,*huy*")))
-      (prompt (strcat "\n[DOITEXT] Thông báo: " msg)))
+      (prompt (strcat (TGIRR:STR "TXT_N_DOITEXT_THONG_BAO") msg)))
     (princ)
   )
 
@@ -470,7 +478,7 @@
   (if doc (vl-catch-all-apply 'vla-StartUndoMark (list doc)))
 
   (prompt "\n===========================================================")
-  (prompt "\n[TGIRR] DOITEXT - CHUYỂN ĐỔI MTEXT SANG TEXT & GOM DANH SÁCH")
+  (prompt (TGIRR:STR "TXT_N_TGIRR_DOITEXT_CHUYEN_DOI_M"))
   (prompt "\n===========================================================")
 
   ;; Chon doi tuong MText / Text
@@ -478,8 +486,8 @@
 
   (cond
     ((not ss)
-      (prompt "\n[DOITEXT] Không có đối tượng MTEXT hoặc TEXT nào được chọn.")
-      (prompt "\n[DOITEXT] Hãy chọn chữ trước rồi chạy lại lệnh, hoặc chạy lệnh rồi quét chọn."))
+      (prompt (TGIRR:STR "TXT_N_DOITEXT_KHONG_CO_DOI_TUONG"))
+      (prompt (TGIRR:STR "TXT_N_DOITEXT_HAY_CHON_CHU_TRUOC")))
 
     (t
       ;; Trich xuat du lieu cac doi tuong duoc chon
@@ -496,7 +504,7 @@
 
       (cond
         ((null itemList)
-          (prompt "\n[DOITEXT] Không tìm thấy nội dung chữ hợp lệ trong tập chọn."))
+          (prompt (TGIRR:STR "TXT_N_DOITEXT_KHONG_TIM_THAY_NOI")))
         (t
           (tgirr:doitext-run itemList)
         )
@@ -590,7 +598,7 @@
     (if oldOsm (setvar "OSMODE" oldOsm))
     (if oldDim (setvar "DIMZIN" oldDim))
     (if (and msg (not (wcmatch (strcase msg t) "*cancel*,*exit*,*huy*")))
-      (prompt (strcat "\n[DOIMTEXT] Thông báo: " msg)))
+      (prompt (strcat (TGIRR:STR "TXT_N_DOIMTEXT_THONG_BAO") msg)))
     (princ)
   )
 
@@ -605,14 +613,14 @@
   (if doc (vl-catch-all-apply 'vla-StartUndoMark (list doc)))
 
   (prompt "\n===========================================================")
-  (prompt "\n[TGIRR] DOIMTEXT - GỘP NHIỀU TEXT THÀNH 1 MTEXT NHIỀU ĐOẠN")
+  (prompt (TGIRR:STR "TXT_N_TGIRR_DOIMTEXT_GOP_NHIEU_T"))
   (prompt "\n===========================================================")
 
   (setq ss (ssget "_:L" '((0 . "TEXT"))))
   (cond
     ((not ss)
-      (prompt "\n[DOIMTEXT] Không có đối tượng TEXT nào được chọn.")
-      (prompt "\n[DOIMTEXT] Hãy chọn các dòng TEXT cần gộp rồi chạy lại lệnh."))
+      (prompt (TGIRR:STR "TXT_N_DOIMTEXT_KHONG_CO_DOI_TUON"))
+      (prompt (TGIRR:STR "TXT_N_DOIMTEXT_HAY_CHON_CAC_DONG")))
 
     (t
       (setq count (sslength ss)
@@ -626,7 +634,7 @@
 
       (cond
         ((null items)
-          (prompt "\n[DOIMTEXT] Không đọc được nội dung TEXT nào trong tập chọn."))
+          (prompt (TGIRR:STR "TXT_N_DOIMTEXT_KHONG_DOC_DUOC_NO")))
         (t
           (setq hDef (cdr (assoc 'height (car items))))
           (if (or (null hDef) (<= hDef 0.0)) (setq hDef (getvar "TEXTSIZE")))
@@ -640,11 +648,11 @@
           (if (or (null rot) (not (numberp rot))) (setq rot 0.0))
           (setq ptDef (polar (cdr (assoc 'pt item)) (+ rot (/ pi 2.0)) h))
 
-          (setq ptPick (getpoint ptDef "\nChọn điểm chèn MTEXT <Điểm gốc trên cùng>: "))
+          (setq ptPick (getpoint ptDef (TGIRR:STR "TXT_NCHON_DIEM_CHEN_MTEXT_DIEM_G")))
           (setq ptStart (if ptPick ptPick ptDef))
 
           (initget "Co Khong Yes No C K Y N")
-          (setq delOpt (getkword "\nXóa các TEXT gốc sau khi gộp? [Có / Không] <Có>: "))
+          (setq delOpt (getkword (TGIRR:STR "TXT_NXOA_CAC_TEXT_GOC_SAU_KHI_GO")))
           (if (or (null delOpt) (= (strcase delOpt) "CO") (= (strcase delOpt) "C")
                   (= (strcase delOpt) "YES") (= (strcase delOpt) "Y"))
             (setq delOpt "Co")
@@ -672,11 +680,11 @@
               (if (= delOpt "Co")
                 (foreach item sortedList
                   (entdel (cdr (assoc 'ent item)))))
-              (prompt (strcat "\n[DOIMTEXT] Hoàn tất! Đã gộp " (itoa (length sortedList))
-                              " TEXT thành 1 MTEXT " (itoa (length sortedList))
-                              " đoạn. Sửa MTEXT để Enter xuống dòng thêm.")))
+              (prompt (strcat (TGIRR:STR "TXT_N_DOIMTEXT_HOAN_TAT_DA_GOP") (itoa (length sortedList))
+                              (TGIRR:STR "TXT_TEXT_THANH_1_MTEXT") (itoa (length sortedList))
+                              (TGIRR:STR "TXT_DOAN_SUA_MTEXT_DE_ENTER_XUON"))))
             (t
-              (prompt "\n[DOIMTEXT] Không tạo được MTEXT (kiểm tra layer/text style của bản vẽ).")))
+              (prompt (TGIRR:STR "TXT_N_DOIMTEXT_KHONG_TAO_DUOC_MT"))))
         )
       )
     )
@@ -696,5 +704,5 @@
 (defun c:T2M () (c:DOIMTEXT))
 (defun c:TEXT2MTEXT () (c:DOIMTEXT))
 
-(prompt "\nTGIRR CAD LISP: Đã nạp lệnh DOITEXT (M2T, MTEXT2TEXT) và DOIMTEXT gộp TEXT thành MTEXT (T2M, TEXT2MTEXT).")
+(prompt (TGIRR:STR "TXT_NTGIRR_CAD_LISP_DA_NAP_LENH_"))
 (princ)

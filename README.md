@@ -17,12 +17,15 @@ Thư viện AutoLISP + .NET tiếng Việt gồm công cụ bố trí tưới, �
 - Icon vẽ từ một nguồn duy nhất [`src/shared/ToolIcons.cs`](src/shared/ToolIcons.cs);
   `scripts/gen-icons.ps1` rasterize chính bộ này ra BMP 16/32 cho toolbar native.
 - Palette có ô tìm lệnh (Ctrl+F), ★ để ghim vào **Quick Tools** (`TGIRRQUICK`).
+- **Không tự bật giao diện khi mở CAD**: tab Ribbon `TGIRR CAD LISP` chỉ được tạo (CAD giữ tab
+  đang dùng — gõ `TGIRRRIBBON` để nhảy về tab TGIRR); với ZWCAD/GstarCAD, palette chỉ mở khi gõ
+  `TGIRRPALETTE` (hoặc bấm nút trên menu/thanh công cụ).
 
 ## Bật/tắt nạp từng lệnh (tránh xung đột LISP khác)
 
 - Gõ **`TGIRRSETTINGS`** (hoặc nút ⚙ trên palette): bỏ dấu lệnh không muốn nạp —
   **lưu ngay mỗi lần tick**, đóng bằng X/Esc cũng không mất.
-- Danh sách gồm 11 lệnh AutoLISP (SBS/SBSE/SCH, HBD/JH/SP2PL, DOITEXT/DOIMTEXT, KHO/TENBV, TGIRRBAR)
+- Danh sách gồm 14 lệnh AutoLISP (SBS/SBSE/SCH, HBD/JH/SP2PL, DOITEXT/DOIMTEXT, KHO/TENBV, QLD/QLDX/QLDH, TGIRRBAR)
   và 8 lệnh .NET (CVPL, VDNG, TNET, TGL, TGLADD, TL, TGN, CPLUS).
 - Lệnh .NET đăng ký **tên nội bộ `TGIRR<CMD>`**; `TGIRRCOMMANDS.lsp` (sinh tự động) tạo lại tên
   quen thuộc `TL`, `TGL`… nên tắt `TL` là LISP `TL` của anh chạy được.
@@ -58,8 +61,11 @@ Thư viện AutoLISP + .NET tiếng Việt gồm công cụ bố trí tưới, �
 
 ## Cài đặt nhanh
 
-- Double-click `scripts\CAI_DAT_TGIRR.bat` (cài đặt / gỡ cài đặt), hoặc `build.bat` ở thư mục gốc
-  (menu: kiểm tra môi trường, build + đóng gói, build + cài từng CAD).
+- Double-click `scripts\CAI_DAT_TGIRR.bat` — **trung tâm cài đặt**: menu hiển thị trạng thái cài đặt và
+  chạy xong mỗi thao tác lại **quay về menu** (không phải mở lại file): cài/cập nhật AutoCAD (người dùng
+  hoặc mọi người), ZWCAD, GstarCAD, cả 3 CAD, chỉ đóng gói lại, đồng bộ bundle sang bản đã cài, gỡ cài
+  đặt, kiểm tra môi trường. Gõ tắt: `CAI_DAT_TGIRR.bat acad|zwcad|gscad|all|doctor`.
+  Ngoài ra `build.bat` ở thư mục gốc (menu: kiểm tra môi trường, build + đóng gói, build + cài từng CAD).
 - Kiểm tra trước khi build: `powershell -File scripts\doctor.ps1` — báo .NET SDK, DLL tham chiếu
   `Reference\`, bundle đã đóng gói, bản đã cài, `load-settings.txt` và CAD đang chạy.
 - Cài bằng dòng lệnh:

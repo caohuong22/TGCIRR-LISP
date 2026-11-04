@@ -105,19 +105,42 @@ namespace Tgirrr.CadLisp {
    ObjectId explodeId = id;
    if (keep) explodeId = CloneRegion(doc, id);
    if (explodeId.IsNull) return 0;
-   HashSet<ObjectId> before = SpaceIds(doc);
+   // Duong 1: nguon goc la region tam (keep) hoac region nguon (khong keep).
+   long rootHandle = RegionHandleOf(doc, explodeId);
+   // Duong 2: chi nhung thuc the xuat hien SAU khi goi EXPLODE moi duoc coi la san pham.
+   // Thuc the do tien trinh khac tao RA TRUOC lenh explode nam trong baseline nen KHONG BAO GIO bi
+   // erase, du sau do van hoan tat/xoa o vong lap guard.
+   HashSet<ObjectId> baseline = SpaceIds(doc);
+   HashSet<string> added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+   bool exploded = false;
    try {
     ed.Command("_.EXPLODE", explodeId);
+    exploded = true;
     int guard = 0;
     while (guard++ < 5 && CommandActive("EXPLODE")) ed.Command("");
    } catch (System.Exception ex) {
     ed.WriteMessage("\nCVPL: Không explode được REGION - " + ex.Message);
+   }
+   if (!exploded) {
     if (keep) EraseQuietly(doc, explodeId);
     return 0;
    }
-   HashSet<ObjectId> after = SpaceIds(doc);
-   List<ObjectId> pieces = after.Where(x => !before.Contains(x)).ToList();
-   if (pieces.Count == 0) {
+   // Quet lai toi da 5 lan (giu nguyen co che guard). Chi chot (freeze) tap san pham khi region goc
+   // DA BIEN MAT - do la bang chung EXPLODE da chay xong va chi con hai cach: region->duong bien
+   // (line/arc/ellipse/spline) hoac explode de quy (region con lai mang cung Handle goc).
+   // Neu duong khac dang-canh tranh ve them vao khong gian, chung chi roi vao mot vong sai lech
+   // KHONG duoc chot -> khong bi xoa.
+   List<ObjectId> final = null;
+   for (int pass = 0; pass < 5; pass++) {
+    foreach (ObjectId candidate in SpaceIds(doc)) {
+     if (!baseline.Contains(candidate)) added.Add(HandleOf(candidate));
+    }
+    final = ExplodeProductsOf(doc, added, rootHandle);
+    if (final.Count > 0 && !SourceAlive(doc, explodeId)) break;
+    ed.Command("");
+   }
+   final = ExplodeProductsOf(doc, added, rootHandle);
+   if (final == null || final.Count == 0) {
     ed.WriteMessage("\nCVPL: REGION không tạo được đường biên.");
     if (keep) EraseQuietly(doc, explodeId);
     return 0;
@@ -126,7 +149,7 @@ namespace Tgirrr.CadLisp {
    using (Transaction tr = doc.TransactionManager.StartTransaction()) {
     var space = (BlockTableRecord)tr.GetObject(doc.Database.CurrentSpaceId, OpenMode.ForWrite);
     var geometry = new List<PolyPiece>();
-    foreach (ObjectId pieceId in pieces) {
+    foreach (ObjectId pieceId in final) {
      Entity entity = tr.GetObject(pieceId, OpenMode.ForRead, false) as Entity;
      if (entity == null) continue;
      PolyPiece piece = PieceFrom(tr, entity);
@@ -140,7 +163,75 @@ namespace Tgirrr.CadLisp {
     }
     tr.Commit();
    }
+   // Don dep phong thu: nhanh keep=true explode mot BAN CLONE tam (explodeId chua duoc doi bao gio, chi
+   // duoc gan = CloneRegion(doc, id) o dau ham). Neu EXPLODE khong tu tieu thu nguon (edge case cua host),
+   // clone se song lai sau khi polyline da tao xong -> 2 region chong nhau. Chi xoa khi chinh clone con song;
+   // SourceAlive/EraseQuietly deu an toan khi clone da bi EXPLODE xoa.
+   if (keep && made > 0 && explodeId != id && SourceAlive(doc, explodeId)) EraseQuietly(doc, explodeId);
    return made;
+  }
+
+  // Snap handle cua mot doi tuong ve long; ObjectId.Null (handle rong) tra ve -1.
+  static long RegionHandleOf(Document doc, ObjectId id) {
+   string handle = HandleOf(id);
+   return handle.Length == 0 ? -1L : FromHex(handle);
+  }
+
+  static string HandleOf(ObjectId id) {
+   if (id.IsNull || id.IsErased) return string.Empty;
+   return id.Handle.Value.ToString();
+  }
+
+  static long FromHex(string value) {
+   long result = 0;
+   foreach (char c in value) {
+    int digit;
+    if (c >= '0' && c <= '9') digit = c - '0';
+    else if (c >= 'A' && c <= 'F') digit = c - 'A' + 10;
+    else if (c >= 'a' && c <= 'f') digit = c - 'a' + 10;
+    else return -1L;
+    if (result > (long.MaxValue >> 4)) return -1L;
+    result = (result << 4) | (uint)digit;
+   }
+   return result;
+  }
+
+  // Region nguon con song (dang duoc mo de doc) => EXPLODE chua hoan tat.
+  static bool SourceAlive(Document doc, ObjectId id) {
+   if (id.IsNull || id.IsErased) return false;
+   try {
+    if (!id.IsValid) return false;
+    using (Transaction tr = doc.TransactionManager.StartTransaction()) {
+     return tr.GetObject(id, OpenMode.ForRead, false) != null;
+    }
+   } catch (System.Exception) {
+    return false;
+   }
+  }
+
+  // Loc tap ung vien (handle moi xuat hien SAU lenh explode) ve dung san pham cua region:
+  //  - Line/Arc/Ellipse/Spline: bien cua region -> nhan.
+  //  - Region: chi nhan neu Handle CUNG goc (san pham explode de quy cua chinh no); neu Handle khac
+  //    thi do la region khac do tien trinh khac tao -> bo qua, khong gom, khong xoa.
+  //  - Loai khac: bo qua.
+  static List<ObjectId> ExplodeProductsOf(Document doc, HashSet<string> added, long handle) {
+   var result = new List<ObjectId>();
+   if (added.Count == 0) return result;
+   using (Transaction tr = doc.TransactionManager.StartTransaction()) {
+    var space = (BlockTableRecord)tr.GetObject(doc.Database.CurrentSpaceId, OpenMode.ForRead);
+    foreach (ObjectId candidate in space) {
+     if (candidate.IsErased) continue;
+     string handleText = HandleOf(candidate);
+     if (handleText.Length == 0 || !added.Contains(handleText)) continue;
+     if (FromHex(handleText) == handle) continue;
+     Entity entity = tr.GetObject(candidate, OpenMode.ForRead, false) as Entity;
+     if (entity == null) continue;
+     if (entity is Line || entity is Arc || entity is Ellipse || entity is Spline || entity is Region) {
+      result.Add(candidate);
+     }
+    }
+   }
+   return result;
   }
 
   ObjectId CloneRegion(Document doc, ObjectId id) {

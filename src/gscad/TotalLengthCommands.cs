@@ -23,6 +23,11 @@ namespace Tgirrr.CadLisp {
     };
     selection = doc.Editor.GetSelection(options);
    }
+   // Nguoi dung Esc: chi bao o dong lenh, khong bat hop thoai loi.
+   if (selection.Status == PromptStatus.Cancel) {
+    doc.Editor.WriteMessage("\nTL: Đã huỷ.\n");
+    return;
+   }
    if (selection.Status != PromptStatus.OK || selection.Value == null || selection.Value.Count == 0) {
     doc.Editor.WriteMessage("\n" + TotalLengthService.EmptyMessage + "\n");
     Application.ShowAlertDialog(TotalLengthService.EmptyMessage);

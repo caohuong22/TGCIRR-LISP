@@ -11,6 +11,14 @@
 ;;; va chi dung cac thu muc CO THAT, nen khong the hien loi roi kieu
 ;;; "undefined function - <duong dan>" khi duong dan khong hop le.
 (vl-load-com)
+;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
+(if (not (boundp '*TGIRR:STRINGS*))
+  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(if (not TGIRR:STR)
+  (defun TGIRR:STR (key / pair)
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+      (cdr pair)
+      key)))
 
 ;; Bo ky tu "\" o cuoi duong dan (vi du "C:\...\en-US\").
 (defun TGIRR:TRIM-SLASH (dir / n)
@@ -72,24 +80,24 @@
     (progn
       (setq result (vl-catch-all-apply 'load (list path)))
       (if (vl-catch-all-error-p result)
-        (prompt (strcat "\nTGIRR ZWCAD: LOAD lỗi " name " - " (vl-catch-all-error-message result)))
-        (prompt (strcat "\nTGIRR ZWCAD: Đã nạp " path))))
-    (prompt (strcat "\nTGIRR ZWCAD: Không tìm thấy " name))))
+        (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_LOAD_LOI") name " - " (vl-catch-all-error-message result)))
+        (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_DA_NAP") path))))
+    (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_KHONG_TIM_THAY") name))))
 
 (defun TGIRR:ZW-NETLOAD (name / path result)
   (setq path (TGIRR:ZW-FIND name))
   (if path
     (progn
-      ;; ZWCAD cần Enter kết thúc NETLOAD; nếu bỏ đối số rỗng, command stack
-      ;; vẫn còn mở và loader tiếp theo thường trả về "Function cancelled".
+      ;; ZWCAD can Enter ket thuc NETLOAD; neu bo doi so rong, command stack
+      ;; van con mo va loader tiep theo thuong tra ve "Function cancelled".
       (setq result (vl-catch-all-apply '(lambda () (command "_.NETLOAD" path ""))))
       (if (vl-catch-all-error-p result)
-        (prompt (strcat "\nTGIRR ZWCAD: NETLOAD lỗi " name " - " (vl-catch-all-error-message result)))
+        (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_NETLOAD_LOI") name " - " (vl-catch-all-error-message result)))
         (prompt (strcat "\nTGIRR ZWCAD: NETLOAD ok " path))))
-    (prompt (strcat "\nTGIRR ZWCAD: Không tìm thấy DLL " name))))
+    (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_KHONG_TIM_THAY_") name))))
 
-;; Xếp lệnh mở Palette sau khi TGIRRLOAD kết thúc hẳn. Không dùng COMMAND
-;; lồng trực tiếp vì ZWCAD còn đang ở command stack của NETLOAD.
+;; Xep lenh mo Palette sau khi TGIRRLOAD ket thuc han. Khong dung COMMAND
+;; long truc tiep vi ZWCAD con dang o command stack cua NETLOAD.
 (defun TGIRR:ZW-QUEUE-PALETTE (/ app doc result)
   (setq result
     (vl-catch-all-apply
@@ -98,7 +106,7 @@
                doc (vla-get-ActiveDocument app))
          (vla-SendCommand doc "TGIRRPALETTE "))))
   (if (vl-catch-all-error-p result)
-    (prompt "\nTGIRR ZWCAD: Hãy gõ TGIRRPALETTE để mở bảng công cụ.")))
+    (prompt (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_HAY_GO_TGIRRPAL"))))
 
 ;; Bat/tat nap tung goi LISP - doc %APPDATA%\TGIRR\load-settings.txt (lenh TGIRRSETTINGS).
 (defun TGIRR:SETTINGS-FILE (/ appdata)
@@ -166,7 +174,7 @@
   (setq *TGIRR:ZW-ROOT* root)
   (if (not root)
     (progn
-      (prompt "\nTGIRR ZWCAD: Chưa biết thư mục. Gõ TGIRRSETDIR để chọn file TGIRR.Zwcad.dll trước.")
+      (prompt (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_CHUA_BIET_THU_M"))
       (princ))
     (progn
       ;; Nap cac lenh AutoLISP (moi nhom duoc bao loi rieng).
@@ -185,25 +193,25 @@
       (TGIRR:WARN-IF-ALL-OFF)
       ;; Nap plugin .NET (CPLUS, VDNG, TNET, TL, TGL, CVPL, TGN, TGIRRPALETTE)
       (TGIRR:ZW-NETLOAD "TGIRR.Zwcad.dll")
-      ;; Không tự gọi command TGIRRPALETTE ngay trong lúc NETLOAD.
-      ;; Một số bản ZWCAD còn giữ command stack của NETLOAD; gọi command lồng
-      ;; tại đây sẽ khiến input bị chuyển thành "Needs a point or Last".
-      ;; DLL đã được nạp; xếp Palette chạy sau khi loader kết thúc.
-      (prompt "\nTGIRR ZWCAD: Đã nạp plugin, đang mở bảng công cụ...")
+      ;; Khong tu goi command TGIRRPALETTE ngay trong luc NETLOAD.
+      ;; Mot so ban ZWCAD con giu command stack cua NETLOAD; goi command long
+      ;; tai day se khien input bi chuyen thanh "Needs a point or Last".
+      ;; DLL da duoc nap; xep Palette chay sau khi loader ket thuc.
+      (prompt (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_DA_NAP_PLUGIN_D"))
       (TGIRR:ZW-QUEUE-PALETTE)
-      (prompt (strcat "\nTGIRR CAD cho ZWCAD: Thư mục gốc " root))
+      (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_CAD_CHO_ZWCAD_THU_MUC") root))
       (princ))))
 
 (defun c:TGIRRSETDIR (/ f d)
-  (setq f (getfiled "Chọn file TGIRR.Zwcad.dll để xác định thư mục" "" "dll" 0))
+  (setq f (getfiled (TGIRR:STR "LOAD_Z_CHON_FILE_TGIRR_ZWCAD_DLL_DE") "" "dll" 0))
   (if f
     (progn
       (setq d (vl-filename-directory f))
       (setenv "TGIRR_CAD_DIR_Z" d)
       (setq *TGIRR:ZW-ROOT* d)
-      (prompt (strcat "\nTGIRR ZWCAD: Đã đặt thư mục = " d "\n  Gõ TGIRRLOAD để nạp đầy đủ.")))
-    (prompt "\nTGIRR ZWCAD: Hủy chọn thư mục."))
+      (prompt (strcat (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_DA_DAT_THU_MUC") d (TGIRR:STR "LOAD_Z_N_GO_TGIRRLOAD_DE_NAP_DAY_DU"))))
+    (prompt (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_HUY_CHON_THU_MU")))
   (princ))
 
-(prompt "\nTGIRR ZWCAD: Gõ TGIRRSETDIR để chỉ thư mục (1 lần), rồi TGIRRLOAD để nạp lệnh.")
+(prompt (TGIRR:STR "LOAD_Z_NTGIRR_ZWCAD_GO_TGIRRSETDIR_"))
 (princ)
