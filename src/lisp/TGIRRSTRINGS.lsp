@@ -3,7 +3,6 @@
 ;;; Toan bo file viet bang ma 7-bit ASCII thuan nen KHONG BAO GIO bi mojibake.
 (vl-load-com)
 
-(defvar *TGIRR:STRINGS* nil)
 (setq *TGIRR:STRINGS*
   '(
     ("TL_TOTAL_LEN" . "T\\U+1ED5ng chi\\U+1EC1u d\\U+00E0i = ")
@@ -66,11 +65,11 @@
     ("SBS_N_SBSE_KHONG_TIM_THAY_DOI_TU" . "\n[SBSE] Kh\\U+00F4ng t\\U+00ECm th\\U+1EA5y \\U+0111\\U+1ED1i t\\U+01B0\\U+1EE3ng n\\U+00E0o tr\\U+00F9ng kh\\U+1EDBp ch\\U+00EDnh x\\U+00E1c.")
     ("SBS_N_SBSE_KHONG_TIM_THAY_DOI_TU_2" . "\n[SBSE] Kh\\U+00F4ng t\\U+00ECm th\\U+1EA5y \\U+0111\\U+1ED1i t\\U+01B0\\U+1EE3ng n\\U+00E0o ph\\U+00F9 h\\U+1EE3p lo\\U+1EA1i v\\U+00E0 layer m\\U+1EABu.")
     ("SBS_N_SCH_CHON_1_DOI_TUONG_HATCH" . "\n[SCH] Ch\\U+1ECDn 1 \\U+0111\\U+1ED1i t\\U+01B0\\U+1EE3ng HATCH l\\U+00E0m m\\U+1EABu: ")
-    ("SBS_N_SCH_MAU_LAYER" . "\n[SCH] M\\U+1EABu: Layer = \")
+    ("SBS_N_SCH_MAU_LAYER" . "\n[SCH] M\\U+1EABu: Layer = \"")
     ("SBS_N_SCH_QUET_CHON_VUNG_LOC_HAT" . "\n[SCH] Qu\\U+00E9t ch\\U+1ECDn v\\U+00F9ng l\\U+1ECDc Hatch (Enter \\U+0111\\U+1EC3 ch\\U+1ECDn to\\U+00E0n b\\U+1ED9 b\\U+1EA3n v\\U+1EBD): ")
     ("SBS_N_SCH_DANG_TIM_TAT_CA_HATCH_" . "\n[SCH] \\U+0110ang t\\U+00ECm t\\U+1EA5t c\\U+1EA3 Hatch trong kh\\U+00F4ng gian hi\\U+1EC7n h\\U+00E0nh...")
     ("SBS_N_SCH_DA_CHON" . "\n[SCH] \\U+0110\\U+00E3 ch\\U+1ECDn ")
-    ("SBS_HATCH_PHU_HOP_THEO_MAU_LAYER" . " Hatch ph\\U+00F9 h\\U+1EE3p theo m\\U+1EABu (Layer: \")
+    ("SBS_HATCH_PHU_HOP_THEO_MAU_LAYER" . " Hatch ph\\U+00F9 h\\U+1EE3p theo m\\U+1EABu (Layer: \"")
     ("SBS_MAU" . ", M\\U+00E0u: ")
     ("SBS_N_SCH_KHONG_TIM_THAY_HATCH_N" . "\n[SCH] Kh\\U+00F4ng t\\U+00ECm th\\U+1EA5y Hatch n\\U+00E0o ph\\U+00F9 h\\U+1EE3p v\\U+1EDBi m\\U+1EABu.")
     ("SBS_N_SCH_KHONG_TIM_THAY_DOI_TUO" . "\n[SCH] Kh\\U+00F4ng t\\U+00ECm th\\U+1EA5y \\U+0111\\U+1ED1i t\\U+01B0\\U+1EE3ng Hatch n\\U+00E0o.")

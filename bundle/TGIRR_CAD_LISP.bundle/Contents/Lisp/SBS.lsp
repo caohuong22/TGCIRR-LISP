@@ -752,7 +752,7 @@
             layMau  (cdr (assoc 8 edMau))
             colInfo (tgirr:get-color entMau))
       (prompt
-        (strcat (TGIRR:STR "SBS_N_SCH_MAU_LAYER")" layMau
+        (strcat (TGIRR:STR "SBS_N_SCH_MAU_LAYER") layMau
                 "\", Pattern = \"" (if (and patMau (/= patMau "")) patMau "SOLID")
                 "\", Mau = " (tgirr:format-color-str colInfo)))
       (prompt (TGIRR:STR "SBS_N_SCH_QUET_CHON_VUNG_LOC_HAT"))
@@ -799,7 +799,7 @@
             (progn
               (sssetfirst nil ssSel)
               (prompt
-                (strcat (TGIRR:STR "SBS_N_SCH_DA_CHON") (itoa (sslength ssSel)) (TGIRR:STR "SBS_HATCH_PHU_HOP_THEO_MAU_LAYER")" layMau "\(TGIRR:STR "SBS_MAU") (tgirr:format-color-str colInfo) ").")))
+                (strcat (TGIRR:STR "SBS_N_SCH_DA_CHON") (itoa (sslength ssSel)) (TGIRR:STR "SBS_HATCH_PHU_HOP_THEO_MAU_LAYER") layMau "\", " (TGIRR:STR "SBS_MAU") (tgirr:format-color-str colInfo) ").")))
             (prompt (TGIRR:STR "SBS_N_SCH_KHONG_TIM_THAY_HATCH_N"))))
         (prompt (TGIRR:STR "SBS_N_SCH_KHONG_TIM_THAY_DOI_TUO"))))
     (prompt (TGIRR:STR "SBS_N_SCH_DOI_TUONG_DUOC_CHON_KH")))

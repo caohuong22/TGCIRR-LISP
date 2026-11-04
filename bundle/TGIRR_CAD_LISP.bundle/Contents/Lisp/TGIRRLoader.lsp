@@ -160,6 +160,7 @@
       (TGIRR:SAFE '(TGIRR:LOAD-FILE TGIRR:LISP-DIR "HBD.lsp"))
       (TGIRR:SAFE '(TGIRR:LOAD-FILE TGIRR:LISP-DIR "DOITEXT.lsp"))
       (TGIRR:SAFE '(TGIRR:LOAD-FILE TGIRR:LISP-DIR "KHO.lsp"))
+      (TGIRR:SAFE '(TGIRR:LOAD-FILE TGIRR:LISP-DIR "QLDIM.lsp"))
       (TGIRR:SAFE '(TGIRR:LOAD-FILE TGIRR:LISP-DIR "TGIRRBAR.lsp"))
       (TGIRR:APPLY-SETTINGS)
       ;; Ten quen thuoc cua cac lenh .NET (TL, TGN, ...) - chi tao khi lenh con bat.
@@ -201,6 +202,7 @@
 ;; va tao ten lenh .NET. Neu loader khong chay, cac lenh LISP van hoat dong.
 (TGIRR:SAFE '(progn
   (setq TGIRR:LISP-DIR (TGIRR:LOADER-DIR))
+  (TGIRR:LOAD-FILE TGIRR:LISP-DIR "TGIRRSTRINGS.lsp")
   (TGIRR:APPLY-SETTINGS)
   (TGIRR:LOAD-FILE TGIRR:LISP-DIR "TGIRRCOMMANDS.lsp")
   (TGIRR:WARN-IF-ALL-OFF)))

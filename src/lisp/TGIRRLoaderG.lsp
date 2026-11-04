@@ -12,10 +12,19 @@
 ;;; "undefined function - <duong dan>" khi duong dan khong hop le.
 (vl-load-com)
 ;; Bao ve neu TGIRRSTRINGS.lsp chua duoc nap
-(if (not (boundp '*TGIRR:STRINGS*))
-  (vl-catch-all-apply 'load (list "TGIRRSTRINGS.lsp")))
+(defun TGIRR:ENSURE-STRINGS (/ f)
+  (if (or (not (boundp '*TGIRR:STRINGS*)) (null *TGIRR:STRINGS*))
+    (progn
+      (setq f (findfile "TGIRRSTRINGS.lsp"))
+      (if (not f)
+        (if (setq f (findfile "TGIRRLoaderG.lsp"))
+          (setq f (strcat (vl-filename-directory f) "\\TGIRRSTRINGS.lsp"))))
+      (if (and f (findfile f))
+        (vl-catch-all-apply 'load (list f))))))
+(TGIRR:ENSURE-STRINGS)
 (if (not TGIRR:STR)
   (defun TGIRR:STR (key / pair)
+    (TGIRR:ENSURE-STRINGS)
     (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
       (cdr pair)
       key)))
@@ -179,7 +188,8 @@
       ;; Luu lai vao registry de lan sau mo CAD tu dong nhan
       (vl-registry-write "HKEY_CURRENT_USER\\Software\\TGIRR" "GscadDir" root)
       (setenv "TGIRR_CAD_DIR_G" root)
-      ;; Nap cac lenh AutoLISP
+      ;; Nap bang tham chieu chuoi TRUOC TIEN
+      (TGIRR:SAFE '(TGIRR:G-LOAD-FILE "TGIRRSTRINGS.lsp"))
       ;; Nap cac lenh AutoLISP (moi nhom duoc bao loi rieng).
       (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "SBS.lsp" '("SBS" "SBSE" "SCH")
         '(("SBS" (setq C:SBS nil)) ("SBSE" (setq C:SBSE nil)) ("SCH" (setq C:SCH nil)))))
@@ -189,6 +199,8 @@
         '(("DOITEXT" (setq C:DOITEXT nil)) ("DOIMTEXT" (setq C:DOIMTEXT nil)))))
       (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "KHO.lsp" '("KHO" "TENBV")
         '(("KHO" (setq C:KHO nil)) ("TENBV" (setq C:TENBV nil)))))
+      (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "QLDIM.lsp" '("QLD" "QLDX" "QLDH")
+        '(("QLD" (setq C:QLD nil)) ("QLDX" (setq C:QLDX nil)) ("QLDH" (setq C:QLDH nil)))))
       (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "TGIRRBAR.lsp" '("TGIRRBAR")
         '(("TGIRRBAR" (setq C:TGIRRBAR nil)))))
       ;; Ten quen thuoc cua cac lenh .NET (TL, TGN, ...) - chi tao khi lenh con bat.
