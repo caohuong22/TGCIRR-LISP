@@ -209,6 +209,68 @@
    )
 )
 
+;; Chuyen ky tu hex sang so (0-15)
+(defun TGIRR:HEX-VAL (ch)
+  (cond
+    ((and (>= ch 48) (<= ch 57)) (- ch 48))
+    ((and (>= ch 65) (<= ch 70)) (- ch 55))
+    ((and (>= ch 97) (<= ch 102)) (- ch 87))
+    (t 0)))
+
+;; Chuyen 4 ky tu hex sang so nguyen
+(defun TGIRR:HEX4-INT (hexStr / a b c d)
+  (setq a (TGIRR:HEX-VAL (ascii (substr hexStr 1 1)))
+        b (TGIRR:HEX-VAL (ascii (substr hexStr 2 1)))
+        c (TGIRR:HEX-VAL (ascii (substr hexStr 3 1)))
+        d (TGIRR:HEX-VAL (ascii (substr hexStr 4 1))))
+  (+ (lsh a 12) (lsh b 8) (lsh c 4) d))
+
+;; Chuyen ma Unicode sang chuoi byte UTF-8
+(defun TGIRR:CP->UTF8 (cp)
+  (cond
+    ((< cp 128)
+     (chr cp))
+    ((< cp 2048)
+     (strcat (chr (logior 192 (lsh cp -6)))
+             (chr (logior 128 (logand cp 63)))))
+    (t
+     (strcat (chr (logior 224 (lsh cp -12)))
+             (chr (logior 128 (logand (lsh cp -6) 63)))
+             (chr (logior 128 (logand cp 63)))))))
+
+;; Giai ma \U+xxxx trong chuoi thanh ky tu UTF-8
+(defun TGIRR:DECODE-U (str / pos out hex cp)
+  (if (not str) ""
+    (progn
+      (setq out "")
+      (while (setq pos (vl-string-search "\\U+" str))
+        (setq out (strcat out (substr str 1 pos)))
+        (setq hex (substr str (+ pos 4) 4))
+        (setq cp (TGIRR:HEX4-INT hex))
+        (setq out (strcat out (TGIRR:CP->UTF8 cp)))
+        (setq str (substr str (+ pos 8))))
+      (strcat out str))))
+
+;; Kiem tra xem CAD hien tai co can giai ma \U+ sang UTF-8 khong
+;; AutoCAD 2020 tro ve truoc (khong co bien LISPSYS) tu hien thi \U+ qua nhan noi bo.
+;; GstarCAD, ZWCAD va AutoCAD doi moi (LISPSYS) dung chuoi UTF-8 thuan.
+(defun TGIRR:NEED-UTF8-P (/ prod lsys)
+  (setq prod (strcase (getvar "PRODUCT")))
+  (setq lsys (vl-catch-all-apply 'getvar (list "LISPSYS")))
+  (if (vl-catch-all-error-p lsys) (setq lsys nil))
+  (or
+    (vl-string-search "GSTAR" prod)
+    (vl-string-search "ZW" prod)
+    (and lsys (numberp lsys) (> lsys 0))))
+
+;; Tu dong chuyen doi sang UTF-8 neu CAD ho tro Unicode native
+(if (TGIRR:NEED-UTF8-P)
+  (setq *TGIRR:STRINGS*
+    (mapcar
+      '(lambda (pair)
+         (cons (car pair) (TGIRR:DECODE-U (cdr pair))))
+      *TGIRR:STRINGS*)))
+
 ;; Ham tra cuu chuoi theo Key (an toan: neu khong tim thay key thi tra ve chinh key do)
 (defun TGIRR:STR (key / pair)
   (if (setq pair (assoc key *TGIRR:STRINGS*))
