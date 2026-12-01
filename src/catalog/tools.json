@@ -986,18 +986,18 @@
       "runner": "command",
       "tip": {
         "title": "FIXLAYOUT — Làm sạch & khôi phục Layout",
-        "desc": "Tạo lại từng Layout sạch từ Layout cũ qua ActiveX: giữ nguyên đối tượng, trạng thái bật/tắt Viewport, TabOrder và khôi phục Page Setup chuẩn (DWG To PDF.pc3, A3, mm, monochrome.ctb, tự xoay 0/90°).",
-        "usage": "Gõ FIXLAYOUT hoặc bấm nút; chọn All (tất cả Layout, mặc định khi Enter) hoặc Current (Layout hiện hành). Tự mở khóa tạm layer khóa để bật lại Viewport rồi trả nguyên trạng thái cũ.",
+        "desc": "Khắc phục lỗi Layout/khổ giấy khi mở bản vẽ giữa AutoCAD, GstarCAD và ZWCAD: tái tạo Layout sạch qua ActiveX, tự nhận diện máy in PDF + khổ giấy (A0–A4, mặc định A3), giữ nguyên đối tượng, trạng thái Viewport và TabOrder.",
+        "usage": "Gõ FIXLAYOUT hoặc bấm nút; chọn All (tất cả Layout, mặc định khi Enter) hoặc Current (Layout hiện hành). Tự giữ trạng thái bật/khóa Viewport và hoàn tác nếu copy lỗi.",
         "command": "Lệnh: FIXLAYOUT"
       },
       "menu": {
         "tag": "FIXLAYOUT",
         "label": "Lam sach va khoi phuc Layout (&FIXLAYOUT)",
-        "help": "Tao lai Layout sach giu nguyen doi tuong, Viewport va khoi phuc Page Setup chuan"
+        "help": "Tao lai Layout sach giu nguyen doi tuong, Viewport va tu khop may in/kho giay giua AutoCAD va GstarCAD"
       },
       "docs": {
         "section": "IN ẤN",
-        "function": "Làm sạch Layout lỗi: tạo lại Layout sạch qua ActiveX, giữ đối tượng + trạng thái Viewport + TabOrder và khôi phục Page Setup chuẩn PDF A3"
+        "function": "Làm sạch Layout lỗi giữa AutoCAD / GstarCAD / ZWCAD: tái tạo Layout qua ActiveX, tự dò máy in PDF & khổ giấy (A0–A4), giữ đối tượng + trạng thái Viewport + TabOrder"
       }
     },
     {

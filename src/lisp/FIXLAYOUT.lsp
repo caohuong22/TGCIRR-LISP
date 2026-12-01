@@ -1,26 +1,41 @@
 ;;; ==========================================================================
 ;;; TGIRR CAD LISP - LAM SACH & KHOI PHUC LAYOUT (FIXLAYOUT)
 ;;;
-;;; Tao lai tung Layout sach tu Layout cu (copy doi tuong qua ActiveX, giu
-;;; trang thai bat/tat Viewport, thiet lap may in DWG To PDF.pc3, kho A3 mm,
-;;; net monochrome.ctb, tu xoay 0/90 do, giu vung in/ty le va TabOrder).
+;;; Tao lai tung Layout sach tu Layout cu qua ActiveX de khac phuc loi page
+;;; setup / kho giay khi chuyen ban ve giua AutoCAD, GstarCAD va ZWCAD:
+;;;   - Chong mat du lieu: chi xoa Layout cu khi CopyObjects thanh cong.
+;;;   - Tu do may in PDF co san tren tung CAD (AutoCAD/GstarCAD/ZWCAD).
+;;;   - Tu khop dung kho giay A0/A1/A2/A3/A4 theo Layout cu (mac dinh A3)
+;;;     tu danh sach CanonicalMediaNames cua chinh host CAD dang chay.
+;;;   - Giu trang thai bat/tat va khoa (DisplayLocked) cua tung Viewport,
+;;;     tu xoay 0/90 do, giu vung in, ty le va TabOrder.
 ;;; Tuong thich: AutoCAD, ZWCAD, GstarCAD (100% 7-bit ASCII).
 ;;; ==========================================================================
 (vl-load-com)
 
-(defun c:FIXLAYOUT (/ *error* _sa->list _list->sa2d _has-item _restore-env
+(defun c:FIXLAYOUT (/ *error* _sa->list _list->sa2d _find-item _pick-pdf-plotter
+                      _detect-paper-tag _pick-paper-media _restore-env
+                      _acInches _acMm _ac0 _ac90 _ac180 _acExtents _acWin _acLayout _acFit
                       acadObj doc layouts layers origEcho origRegen origTab lockedLayers
-                      undoStarted plotter paper ctb mode layPairs pair tabOrd layName oldLay newLay tmpName idx
-                      oldPlotType oldRot oldCenter oldOrigin oldUseStd oldStdScale oldUnits
+                      undoStarted ctb mode layPairs pair tabOrd layName oldLay newLay tmpName idx
+                      plotter paper oldPlotType oldRot oldCenter oldOrigin oldUseStd oldStdScale oldUnits
                       oldPlotLW oldScaleLW oldShowPS oldW oldH pt1 pt2 p1 p2 hasWin dx dy num den
-                      oldBlk newBlk ent d90 objList vpFlags sa copiedVar
+                      oldBlk newBlk ent d90 objList vpFlags vpLocks sa copiedVar
                       newW newH targetRot curPlotType fallbackExtents paperLand oldEffLand
-                      warnPlotter warnPaper warnCtb doneCount)
+                      paperTag targetDims warnPlotter warnPaper warnCtb doneCount skippedCount)
 
-  ;; --- Cau hinh in mac dinh ---
-  (setq plotter "DWG To PDF.pc3")
-  (setq paper   "ISO_full_bleed_A3_(420.00_x_297.00_MM)")
-  (setq ctb     "monochrome.ctb")
+  ;; Hang so ActiveX du phong cho GstarCAD/ZWCAD (tranh nil neu TLB chua nap het)
+  (setq _acInches  (if (numberp acInches) acInches 0)
+        _acMm      (if (numberp acMillimeters) acMillimeters 1)
+        _ac0       (if (numberp ac0degrees) ac0degrees 0)
+        _ac90      (if (numberp ac90degrees) ac90degrees 1)
+        _ac180     (if (numberp ac180degrees) ac180degrees 2)
+        _acExtents (if (numberp acExtents) acExtents 1)
+        _acWin     (if (numberp acWindow) acWindow 4)
+        _acLayout  (if (numberp acLayout) acLayout 5)
+        _acFit     (if (numberp acScaleToFit) acScaleToFit 0)
+        ctb        "monochrome.ctb"
+  )
 
   ;; --- Cac ham ho tro noi bo ---
   (defun _sa->list (val)
@@ -37,13 +52,121 @@
     arr
   )
 
-  (defun _has-item (name varArr / lst)
+  (defun _find-item (name varArr / lst hit)
+    (if (and name varArr (not (vl-catch-all-error-p varArr)))
+      (progn
+        (setq lst (_sa->list varArr))
+        (foreach x lst
+          (if (and (not hit) (= (strcase x) (strcase name)))
+            (setq hit x)
+          )
+        )
+      )
+    )
+    hit
+  )
+
+  ;; Tu do may in PDF co san tren may (uu tien chuan AutoCAD / GstarCAD / ZWCAD)
+  (defun _pick-pdf-plotter (varArr / lst cand hit)
     (if (and varArr (not (vl-catch-all-error-p varArr)))
       (progn
         (setq lst (_sa->list varArr))
-        (vl-some '(lambda (x) (= (strcase x) (strcase name))) lst)
+        (foreach cand '("DWG To PDF.pc3"
+                        "DWG To PDF.pc5"
+                        "GstarCAD PDF.pc5"
+                        "ZWCAD PDF.pc5"
+                        "AutoCAD PDF (General Documentation).pc3"
+                        "PDFCreator"
+                        "Microsoft Print to PDF")
+          (if (not hit)
+            (foreach x lst
+              (if (and (not hit) (= (strcase x) (strcase cand)))
+                (setq hit x)
+              )
+            )
+          )
+        )
+        (if (not hit)
+          (foreach x lst
+            (if (and (not hit) (wcmatch (strcase x) "*PDF*"))
+              (setq hit x)
+            )
+          )
+        )
       )
     )
+    hit
+  )
+
+  ;; Suy ra kho giay (A0..A4) tu kich thuoc mm cua Layout cu; mac dinh A3
+  (defun _detect-paper-tag (w h units / wm hm big small)
+    (if (and (numberp w) (numberp h) (> w 1.0) (> h 1.0))
+      (progn
+        (setq wm (if (= units _acInches) (* w 25.4) w)
+              hm (if (= units _acInches) (* h 25.4) h)
+              big (max wm hm)
+              small (min wm hm)
+        )
+        (cond
+          ((and (> big 1140.0) (< big 1240.0) (> small 800.0) (< small 880.0)) '("A0" "1189" "841"))
+          ((and (> big 800.0)  (< big 880.0)  (> small 560.0) (< small 630.0)) '("A1" "841"  "594"))
+          ((and (> big 560.0)  (< big 630.0)  (> small 390.0) (< small 450.0)) '("A2" "594"  "420"))
+          ((and (> big 390.0)  (< big 450.0)  (> small 270.0) (< small 325.0)) '("A3" "420"  "297"))
+          ((and (> big 270.0)  (< big 325.0)  (> small 190.0) (< small 235.0)) '("A4" "297"  "210"))
+          (T '("A3" "420" "297"))
+        )
+      )
+      '("A3" "420" "297")
+    )
+  )
+
+  ;; Tim ten kho giay trong GetCanonicalMediaNames khop dung kho (uu tien full bleed / ISO)
+  (defun _pick-paper-media (tag bigStr smallStr varArr / lst hit u hasDim)
+    (if (and varArr (not (vl-catch-all-error-p varArr)))
+      (progn
+        (setq lst (_sa->list varArr))
+        (foreach x lst
+          (setq u (strcase x))
+          (setq hasDim (and (wcmatch u (strcat "*" bigStr "*"))
+                            (wcmatch u (strcat "*" smallStr "*"))))
+          (if (and (not hit) hasDim (wcmatch u "*FULL*BLEED*") (wcmatch u (strcat "*" tag "*")))
+            (setq hit x)
+          )
+        )
+        (if (not hit)
+          (foreach x lst
+            (setq u (strcase x))
+            (setq hasDim (and (wcmatch u (strcat "*" bigStr "*"))
+                              (wcmatch u (strcat "*" smallStr "*"))))
+            (if (and (not hit) hasDim (wcmatch u "*ISO*"))
+              (setq hit x)
+            )
+          )
+        )
+        (if (not hit)
+          (foreach x lst
+            (setq u (strcase x))
+            (if (and (not hit)
+                     (wcmatch u (strcat "*" bigStr "*"))
+                     (wcmatch u (strcat "*" smallStr "*")))
+              (setq hit x)
+            )
+          )
+        )
+        (if (not hit)
+          (foreach x lst
+            (setq u (strcase x))
+            (if (and (not hit)
+                     (or (wcmatch u (strcat "*_" tag "_*"))
+                         (wcmatch u (strcat "* " tag " *"))
+                         (= u tag)))
+              (setq hit x)
+            )
+          )
+        )
+      )
+    )
+    hit
   )
 
   (defun _restore-env ()
@@ -68,15 +191,16 @@
   )
 
   ;; --- Khoi tao ---
-  (setq acadObj     (vlax-get-acad-object)
-        doc         (vla-get-ActiveDocument acadObj)
-        layouts     (vla-get-Layouts doc)
-        layers      (vla-get-Layers doc)
-        origEcho    (getvar "CMDECHO")
-        origRegen   (getvar "REGENMODE")
-        origTab     (getvar "CTAB")
-        undoStarted nil
-        doneCount   0
+  (setq acadObj      (vlax-get-acad-object)
+        doc          (vla-get-ActiveDocument acadObj)
+        layouts      (vla-get-Layouts doc)
+        layers       (vla-get-Layers doc)
+        origEcho     (getvar "CMDECHO")
+        origRegen    (getvar "REGENMODE")
+        origTab      (getvar "CTAB")
+        undoStarted  nil
+        doneCount    0
+        skippedCount 0
   )
 
   ;; Chon pham vi xu ly: Enter chay tat ca, C de test 1 layout hien hanh
@@ -154,8 +278,9 @@
     )
 
     (vl-catch-all-apply 'vla-GetPaperSize (list oldLay 'oldW 'oldH))
+    (setq targetDims (_detect-paper-tag oldW oldH oldUnits))
 
-    (if (= oldPlotType acWindow)
+    (if (= oldPlotType _acWin)
       (progn
         (vl-catch-all-apply 'vla-GetWindowToPlot (list oldLay 'pt1 'pt2))
         (setq p1 (_sa->list pt1)
@@ -196,10 +321,11 @@
       )
     )
 
-    ;; 3. Gom doi tuong tu Layout cu & ghi nhan trang thai bat/tat cua tung Viewport
+    ;; 3. Gom doi tuong tu Layout cu & ghi nhan trang thai Viewport (bat/tat + khoa)
     (setq oldBlk (vla-get-Block oldLay)
           objList nil
           vpFlags nil
+          vpLocks nil
     )
     (vlax-for obj oldBlk
       (setq ent (entget (vlax-vla-object->ename obj)))
@@ -215,177 +341,208 @@
               vpFlags
             )
           )
+          (setq vpLocks
+            (cons
+              (and (= (vla-get-ObjectName obj) "AcDbViewport")
+                   (eq (vl-catch-all-apply 'vla-get-DisplayLocked (list obj)) :vlax-true))
+              vpLocks
+            )
+          )
         )
       )
     )
 
-    ;; Copy toan bo doi tuong (ActiveX) va bat lai dung cac Viewport dang bat
+    ;; Copy toan bo doi tuong (ActiveX) - NEU LOI THI HOAN TAC, KHONG XOA LAYOUT CU
+    (setq copiedVar T)
     (if objList
       (progn
         (setq objList (reverse objList)
               vpFlags (reverse vpFlags)
+              vpLocks (reverse vpLocks)
               sa (vlax-make-safearray vlax-vbObject (cons 0 (1- (length objList))))
         )
         (vlax-safearray-fill sa objList)
         (setq copiedVar (vl-catch-all-apply 'vla-CopyObjects (list doc sa newBlk)))
         (if (not (vl-catch-all-error-p copiedVar))
           (mapcar
-            '(lambda (newObj isOn)
+            '(lambda (newObj isOn isLocked)
                (if isOn
                  (vl-catch-all-apply 'vla-put-ViewportOn (list newObj :vlax-true))
+               )
+               (if isLocked
+                 (vl-catch-all-apply 'vla-put-DisplayLocked (list newObj :vlax-true))
                )
              )
             (_sa->list copiedVar)
             vpFlags
+            vpLocks
           )
         )
       )
     )
 
-    ;; 4. Thiet lap may in, don vi mm, kho giay, CTB (kem kiem tra ton tai)
-    (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
-    (if (and (not warnPlotter)
-             (not (_has-item plotter (vl-catch-all-apply 'vla-GetPlotDeviceNames (list newLay)))))
+    (if (and objList (vl-catch-all-error-p copiedVar))
       (progn
-        (princ (strcat "\n[Canh bao] Khong tim thay may in: " plotter))
-        (setq warnPlotter T)
-      )
-    )
-    (vl-catch-all-apply 'vla-put-ConfigName (list newLay plotter))
-    (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
-
-    (vl-catch-all-apply 'vla-put-PaperUnits (list newLay acMillimeters))
-
-    (if (and (not warnPaper)
-             (not (_has-item paper (vl-catch-all-apply 'vla-GetCanonicalMediaNames (list newLay)))))
-      (progn
-        (princ (strcat "\n[Canh bao] Khong tim thay kho giay: " paper))
-        (setq warnPaper T)
-      )
-    )
-    (vl-catch-all-apply 'vla-put-CanonicalMediaName (list newLay paper))
-
-    (if (= (getvar "PSTYLEMODE") 1)
-      (progn
-        (if (and (not warnCtb)
-                 (not (_has-item ctb (vl-catch-all-apply 'vla-GetPlotStyleTableNames (list newLay)))))
-          (progn
-            (princ (strcat "\n[Canh bao] Khong tim thay file net in: " ctb))
-            (setq warnCtb T)
-          )
-        )
-        (vl-catch-all-apply 'vla-put-StyleSheet (list newLay ctb))
-      )
-    )
-
-    (vl-catch-all-apply 'vla-put-PlotWithPlotStyles (list newLay :vlax-true))
-    (if (not (vl-catch-all-error-p oldPlotLW))
-      (vl-catch-all-apply 'vla-put-PlotWithLineweights (list newLay oldPlotLW))
-    )
-    (if (not (vl-catch-all-error-p oldScaleLW))
-      (vl-catch-all-apply 'vla-put-ScaleLineweights (list newLay oldScaleLW))
-    )
-    (if (not (vl-catch-all-error-p oldShowPS))
-      (vl-catch-all-apply 'vla-put-ShowPlotStyles (list newLay oldShowPS))
-    )
-
-    ;; 5. Dat PlotType TRUOC CenterPlot va Scale
-    (setq fallbackExtents nil curPlotType nil)
-    (cond
-      ((and (= oldPlotType acWindow) hasWin)
-       (vl-catch-all-apply 'vla-SetWindowToPlot (list newLay (_list->sa2d p1) (_list->sa2d p2)))
-       (vl-catch-all-apply 'vla-put-PlotType (list newLay acWindow))
-       (setq curPlotType acWindow)
-      )
-      ((and (numberp oldPlotType) (/= oldPlotType acWindow))
-       (vl-catch-all-apply 'vla-put-PlotType (list newLay oldPlotType))
-       (setq curPlotType oldPlotType)
-      )
-      (T
-       ;; Layout cu la Window nhung toa do bi hong -> tu chuyen Extents + Fit
-       (vl-catch-all-apply 'vla-put-PlotType (list newLay acExtents))
-       (setq curPlotType acExtents fallbackExtents T)
-       (princ " (Window cu loi -> tam chuyen Extents/Fit)")
-      )
-    )
-
-    ;; 6. Tu dong dong bo huong giay (0 / 90 do) theo kho giay moi
-    (setq newW nil newH nil targetRot ac0degrees)
-    (vl-catch-all-apply 'vla-GetPaperSize (list newLay 'newW 'newH))
-    (if (and (numberp newW) (numberp newH) (> newW 0.0) (> newH 0.0))
-      (progn
-        (setq paperLand (> newW newH))
-        (cond
-          ((and hasWin (> dx 1e-4) (> dy 1e-4))
-           (setq targetRot (if (eq (> dx dy) paperLand) ac0degrees ac90degrees))
-          )
-          ((and (numberp oldW) (numberp oldH) (> oldW 0.0) (> oldH 0.0) (numberp oldRot))
-           (setq oldEffLand (if (member oldRot (list ac0degrees ac180degrees))
-                              (> oldW oldH)
-                              (> oldH oldW)))
-           (setq targetRot (if (eq oldEffLand paperLand) ac0degrees ac90degrees))
-          )
-          ((numberp oldRot) (setq targetRot oldRot))
-        )
-      )
-      (if (numberp oldRot) (setq targetRot oldRot))
-    )
-    (vl-catch-all-apply 'vla-put-PlotRotation (list newLay targetRot))
-
-    ;; 7. Khoi phuc can giua (CenterPlot / PlotOrigin) va ty le in (Scale)
-    (if fallbackExtents
-      (progn
-        (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-true))
-        (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-true))
-        (vl-catch-all-apply 'vla-put-StandardScale (list newLay acScaleToFit))
+        (princ (strcat " [BO QUA] CopyObjects loi: " (vl-catch-all-error-message copiedVar) " (giu nguyen Layout cu)."))
+        (vl-catch-all-apply 'vla-put-Name (list oldLay layName))
+        (vl-catch-all-apply 'vla-Delete (list newLay))
+        (setq skippedCount (1+ skippedCount))
       )
       (progn
-        (if (/= curPlotType acLayout)
-          (if (= oldCenter :vlax-true)
-            (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-true))
+        ;; 4. Tu do may in PDF, don vi mm, kho giay theo host CAD, CTB
+        (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
+        (setq plotter (_pick-pdf-plotter (vl-catch-all-apply 'vla-GetPlotDeviceNames (list newLay))))
+        (if plotter
+          (vl-catch-all-apply 'vla-put-ConfigName (list newLay plotter))
+          (if (not warnPlotter)
             (progn
-              (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-false))
+              (princ "\n[Canh bao] Khong tim thay may in PDF nao tren may.")
+              (setq warnPlotter T)
+            )
+          )
+        )
+        (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
+
+        (vl-catch-all-apply 'vla-put-PaperUnits (list newLay _acMm))
+
+        (setq paper (_pick-paper-media
+                      (car targetDims) (cadr targetDims) (caddr targetDims)
+                      (vl-catch-all-apply 'vla-GetCanonicalMediaNames (list newLay))))
+        (if paper
+          (vl-catch-all-apply 'vla-put-CanonicalMediaName (list newLay paper))
+          (if (not warnPaper)
+            (progn
+              (princ (strcat "\n[Canh bao] Khong tim thay kho giay " (car targetDims) " tren may in."))
+              (setq warnPaper T)
+            )
+          )
+        )
+
+        (if (= (getvar "PSTYLEMODE") 1)
+          (progn
+            (if (not (_find-item ctb (vl-catch-all-apply 'vla-GetPlotStyleTableNames (list newLay))))
+              (if (not warnCtb)
+                (progn
+                  (princ (strcat "\n[Canh bao] Khong tim thay file net in: " ctb))
+                  (setq warnCtb T)
+                )
+              )
+              (vl-catch-all-apply 'vla-put-StyleSheet (list newLay ctb))
+            )
+          )
+        )
+
+        (vl-catch-all-apply 'vla-put-PlotWithPlotStyles (list newLay :vlax-true))
+        (if (not (vl-catch-all-error-p oldPlotLW))
+          (vl-catch-all-apply 'vla-put-PlotWithLineweights (list newLay oldPlotLW))
+        )
+        (if (not (vl-catch-all-error-p oldScaleLW))
+          (vl-catch-all-apply 'vla-put-ScaleLineweights (list newLay oldScaleLW))
+        )
+        (if (not (vl-catch-all-error-p oldShowPS))
+          (vl-catch-all-apply 'vla-put-ShowPlotStyles (list newLay oldShowPS))
+        )
+
+        ;; 5. Dat PlotType TRUOC CenterPlot va Scale
+        (setq fallbackExtents nil curPlotType nil)
+        (cond
+          ((and (= oldPlotType _acWin) hasWin)
+           (vl-catch-all-apply 'vla-SetWindowToPlot (list newLay (_list->sa2d p1) (_list->sa2d p2)))
+           (vl-catch-all-apply 'vla-put-PlotType (list newLay _acWin))
+           (setq curPlotType _acWin)
+          )
+          ((and (numberp oldPlotType) (/= oldPlotType _acWin))
+           (vl-catch-all-apply 'vla-put-PlotType (list newLay oldPlotType))
+           (setq curPlotType oldPlotType)
+          )
+          (T
+           ;; Layout cu la Window nhung toa do bi hong -> tu chuyen Extents + Fit
+           (vl-catch-all-apply 'vla-put-PlotType (list newLay _acExtents))
+           (setq curPlotType _acExtents fallbackExtents T)
+           (princ " (Window cu loi -> tam chuyen Extents/Fit)")
+          )
+        )
+
+        ;; 6. Tu dong dong bo huong giay (0 / 90 do) theo kho giay moi
+        (setq newW nil newH nil targetRot _ac0)
+        (vl-catch-all-apply 'vla-GetPaperSize (list newLay 'newW 'newH))
+        (if (and (numberp newW) (numberp newH) (> newW 0.0) (> newH 0.0))
+          (progn
+            (setq paperLand (> newW newH))
+            (cond
+              ((and hasWin (> dx 1e-4) (> dy 1e-4))
+               (setq targetRot (if (eq (> dx dy) paperLand) _ac0 _ac90))
+              )
+              ((and (numberp oldW) (numberp oldH) (> oldW 0.0) (> oldH 0.0) (numberp oldRot))
+               (setq oldEffLand (if (member oldRot (list _ac0 _ac180))
+                                  (> oldW oldH)
+                                  (> oldH oldW)))
+               (setq targetRot (if (eq oldEffLand paperLand) _ac0 _ac90))
+              )
+              ((numberp oldRot) (setq targetRot oldRot))
+            )
+          )
+          (if (numberp oldRot) (setq targetRot oldRot))
+        )
+        (vl-catch-all-apply 'vla-put-PlotRotation (list newLay targetRot))
+
+        ;; 7. Khoi phuc can giua (CenterPlot / PlotOrigin) va ty le in (Scale)
+        (if fallbackExtents
+          (progn
+            (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-true))
+            (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-true))
+            (vl-catch-all-apply 'vla-put-StandardScale (list newLay _acFit))
+          )
+          (progn
+            (if (/= curPlotType _acLayout)
+              (if (= oldCenter :vlax-true)
+                (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-true))
+                (progn
+                  (vl-catch-all-apply 'vla-put-CenterPlot (list newLay :vlax-false))
+                  (if (and oldOrigin (not (vl-catch-all-error-p oldOrigin)))
+                    (vl-catch-all-apply 'vla-put-PlotOrigin (list newLay (_list->sa2d (_sa->list oldOrigin))))
+                  )
+                )
+              )
               (if (and oldOrigin (not (vl-catch-all-error-p oldOrigin)))
-                (vl-catch-all-apply 'vla-put-PlotOrigin (list newLay oldOrigin))
+                (vl-catch-all-apply 'vla-put-PlotOrigin (list newLay (_list->sa2d (_sa->list oldOrigin))))
+              )
+            )
+
+            (if (= oldUseStd :vlax-true)
+              (progn
+                (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-true))
+                (if (and (numberp oldStdScale)
+                         (not (and (= curPlotType _acLayout) (= oldStdScale _acFit))))
+                  (vl-catch-all-apply 'vla-put-StandardScale (list newLay oldStdScale))
+                )
+              )
+              (if (and (numberp num) (numberp den) (> num 0.0) (> den 0.0))
+                (progn
+                  ;; Quy doi ty le neu layout cu dung Inch
+                  (if (= oldUnits _acInches) (setq num (* num 25.4)))
+                  (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-false))
+                  (vl-catch-all-apply 'vla-SetCustomScale (list newLay num den))
+                )
               )
             )
           )
-          (if (and oldOrigin (not (vl-catch-all-error-p oldOrigin)))
-            (vl-catch-all-apply 'vla-put-PlotOrigin (list newLay oldOrigin))
-          )
         )
 
-        (if (= oldUseStd :vlax-true)
-          (progn
-            (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-true))
-            (if (and (numberp oldStdScale)
-                     (not (and (= curPlotType acLayout) (= oldStdScale acScaleToFit))))
-              (vl-catch-all-apply 'vla-put-StandardScale (list newLay oldStdScale))
-            )
-          )
-          (if (and (numberp num) (numberp den) (> num 0.0) (> den 0.0))
-            (progn
-              ;; Quy doi ty le neu layout cu dung Inch
-              (if (= oldUnits acInches) (setq num (* num 25.4)))
-              (vl-catch-all-apply 'vla-put-UseStandardScale (list newLay :vlax-false))
-              (vl-catch-all-apply 'vla-SetCustomScale (list newLay num den))
-            )
-          )
-        )
+        (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
+        (vl-catch-all-apply 'vla-ZoomExtents (list acadObj))
+
+        ;; 8. Xoa Layout cu bi loi va tra lai dung vi tri TabOrder goc
+        (vl-catch-all-apply 'vla-Delete (list oldLay))
+        (vl-catch-all-apply 'vla-put-TabOrder (list newLay tabOrd))
+        (setq doneCount (1+ doneCount))
       )
     )
-
-    (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list newLay))
-    (vl-catch-all-apply 'vla-ZoomExtents (list acadObj))
-
-    ;; 8. Xoa Layout cu bi loi va tra lai dung vi tri TabOrder goc
-    (vl-catch-all-apply 'vla-Delete (list oldLay))
-    (vl-catch-all-apply 'vla-put-TabOrder (list newLay tabOrd))
-    (setq doneCount (1+ doneCount))
   )
 
   (_restore-env)
-  (princ (strcat "\nHoan tat! Da lam sach " (itoa doneCount) " Layout."))
+  (princ (strcat "\nHoan tat! Da lam sach " (itoa doneCount) " Layout"
+                 (if (> skippedCount 0) (strcat " (bo qua " (itoa skippedCount) " Layout loi).") ".")))
   (princ)
 )
 

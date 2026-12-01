@@ -236,10 +236,10 @@ namespace Tgirrr.CadLisp {
          aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
          ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 23, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
-         tipTitle: "FIXLAYOUT \u2014 L\u00e0m s\u1ea1ch & kh\u00f4i ph\u1ee5c Layout", tipDesc: "T\u1ea1o l\u1ea1i t\u1eebng Layout s\u1ea1ch t\u1eeb Layout c\u0169 qua ActiveX: gi\u1eef nguy\u00ean \u0111\u1ed1i t\u01b0\u1ee3ng, tr\u1ea1ng th\u00e1i b\u1eadt/t\u1eaft Viewport, TabOrder v\u00e0 kh\u00f4i ph\u1ee5c Page Setup chu\u1ea9n (DWG To PDF.pc3, A3, mm, monochrome.ctb, t\u1ef1 xoay 0/90\u00b0).",
-         tipUsage: "G\u00f5 FIXLAYOUT ho\u1eb7c b\u1ea5m n\u00fat; ch\u1ecdn All (t\u1ea5t c\u1ea3 Layout, m\u1eb7c \u0111\u1ecbnh khi Enter) ho\u1eb7c Current (Layout hi\u1ec7n h\u00e0nh). T\u1ef1 m\u1edf kh\u00f3a t\u1ea1m layer kh\u00f3a \u0111\u1ec3 b\u1eadt l\u1ea1i Viewport r\u1ed3i tr\u1ea3 nguy\u00ean tr\u1ea1ng th\u00e1i c\u0169.", tipCommand: "L\u1ec7nh: FIXLAYOUT",
+         tipTitle: "FIXLAYOUT \u2014 L\u00e0m s\u1ea1ch & kh\u00f4i ph\u1ee5c Layout", tipDesc: "Kh\u1eafc ph\u1ee5c l\u1ed7i Layout/kh\u1ed5 gi\u1ea5y khi m\u1edf b\u1ea3n v\u1ebd gi\u1eefa AutoCAD, GstarCAD v\u00e0 ZWCAD: t\u00e1i t\u1ea1o Layout s\u1ea1ch qua ActiveX, t\u1ef1 nh\u1eadn di\u1ec7n m\u00e1y in PDF + kh\u1ed5 gi\u1ea5y (A0\u2013A4, m\u1eb7c \u0111\u1ecbnh A3), gi\u1eef nguy\u00ean \u0111\u1ed1i t\u01b0\u1ee3ng, tr\u1ea1ng th\u00e1i Viewport v\u00e0 TabOrder.",
+         tipUsage: "G\u00f5 FIXLAYOUT ho\u1eb7c b\u1ea5m n\u00fat; ch\u1ecdn All (t\u1ea5t c\u1ea3 Layout, m\u1eb7c \u0111\u1ecbnh khi Enter) ho\u1eb7c Current (Layout hi\u1ec7n h\u00e0nh). T\u1ef1 gi\u1eef tr\u1ea1ng th\u00e1i b\u1eadt/kh\u00f3a Viewport v\u00e0 ho\u00e0n t\u00e1c n\u1ebfu copy l\u1ed7i.", tipCommand: "L\u1ec7nh: FIXLAYOUT",
          menuTag: "FIXLAYOUT", menuLabel: "Lam sach va khoi phuc Layout (&FIXLAYOUT)",
-         menuHelp: "Tao lai Layout sach giu nguyen doi tuong, Viewport va khoi phuc Page Setup chuan"),
+         menuHelp: "Tao lai Layout sach giu nguyen doi tuong, Viewport va tu khop may in/kho giay giua AutoCAD va GstarCAD"),
        new TgToolInfo(
          id: "TGIRRPALETTE", cmd: "TGIRRPALETTE", label: "B\u1ea3ng c\u00f4ng c\u1ee5 Palette", icon: "palette",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
