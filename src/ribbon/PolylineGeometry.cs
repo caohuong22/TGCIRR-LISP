@@ -121,7 +121,8 @@ namespace Tgirrr.CadLisp {
    return Math.Abs(a.X - b.X) <= tolerance && Math.Abs(a.Y - b.Y) <= tolerance;
   }
 
-  /// <summary>Noi cac manh roi theo diem dau/cuoi; manh kin duoc giu nguyen thanh vong rieng.</summary>
+  /// <summary>Noi cac manh roi theo diem dau/cuoi o CA HAI PHIA (khong phu thuoc thu tu manh);
+  /// manh kin duoc giu nguyen thanh vong rieng.</summary>
   internal static List<PolyPiece> Join(IEnumerable<PolyPiece> pieces, double tolerance) {
    var output = new List<PolyPiece>();
    var open = new List<PolyPiece>();
@@ -132,6 +133,9 @@ namespace Tgirrr.CadLisp {
       output.Add(piece.Clone());
       continue;
      }
+     // Manh 2 dinh trung nhau (bulge 0): bo qua, tranh dinh trung trong polyline moi.
+     if (piece.Points.Count == 2 && Near(piece.Points[0], piece.Points[1], tolerance)
+      && (piece.Bulges.Count == 0 || Math.Abs(piece.Bulges[0]) < 1e-12)) continue;
      if (piece.Points.Count > 2 && Near(piece.Points[0], piece.Points[piece.Points.Count - 1], tolerance)) {
       var loop = piece.Clone();
       CloseLoop(loop);
@@ -148,6 +152,7 @@ namespace Tgirrr.CadLisp {
     while (!chain.Closed && progress) {
      progress = false;
      PolyVertex last = chain.Points[chain.Points.Count - 1];
+     PolyVertex first = chain.Points[0];
      for (int i = 0; i < open.Count; i++) {
       PolyPiece candidate = open[i];
       if (Near(last, candidate.Points[0], tolerance)) {
@@ -158,6 +163,18 @@ namespace Tgirrr.CadLisp {
       }
       if (Near(last, candidate.Points[candidate.Points.Count - 1], tolerance)) {
        Append(chain, Reverse(candidate));
+       open.RemoveAt(i);
+       progress = true;
+       break;
+      }
+      if (Near(first, candidate.Points[candidate.Points.Count - 1], tolerance)) {
+       Prepend(chain, candidate);
+       open.RemoveAt(i);
+       progress = true;
+       break;
+      }
+      if (Near(first, candidate.Points[0], tolerance)) {
+       Prepend(chain, Reverse(candidate));
        open.RemoveAt(i);
        progress = true;
        break;
@@ -174,6 +191,13 @@ namespace Tgirrr.CadLisp {
   static void Append(PolyPiece chain, PolyPiece next) {
    for (int i = 1; i < next.Points.Count; i++) chain.Points.Add(next.Points[i]);
    chain.Bulges.AddRange(next.Bulges);
+  }
+
+  /// <summary>Noi manh vao DAU chain: diem cuoi cua prev trung diem dau chain (bo diem trung).</summary>
+  static void Prepend(PolyPiece chain, PolyPiece prev) {
+   int count = prev.Points.Count - 1;
+   chain.Points.InsertRange(0, prev.Points.GetRange(0, count));
+   chain.Bulges.InsertRange(0, prev.Bulges.GetRange(0, Math.Min(count, prev.Bulges.Count)));
   }
 
   /// <summary>Diem cuoi trung diem dau: bo diem trung va giu bulge cua doan noi lam bulge dong kin.</summary>

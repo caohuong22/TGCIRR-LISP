@@ -11,7 +11,7 @@ namespace Tgirrr.CadLisp {
   readonly RadioButton regions = new RadioButton { Content = "Vùng tưới (Polyline kín / Circle)", Margin = new Thickness(0, 2, 0, 2) };
   readonly TextBox start, step, width, height, textHeight;
   readonly ComboBox order = new ComboBox { Margin = new Thickness(0, 2, 0, 0), Padding = new Thickness(5, 3, 5, 3) };
-  readonly TextBlock error = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(240, 120, 120)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+  readonly TextBlock error = new TextBlock { Foreground = PaletteTheme.Brush(PaletteTheme.ErrorText), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
   internal NumberSettings Settings;
 
   internal NumberingWindow(NumberSettings current) {
@@ -23,9 +23,7 @@ namespace Tgirrr.CadLisp {
    MinHeight = 460;
    WindowStartupLocation = WindowStartupLocation.CenterScreen;
    ResizeMode = ResizeMode.CanResizeWithGrip;
-   Background = new SolidColorBrush(Color.FromRgb(36, 45, 57));
-   Foreground = Brushes.White;
-   FontFamily = new FontFamily("Segoe UI");
+   PaletteTheme.ApplyDialogTheme(this);
 
    start = Box(value.Start.ToString(CultureInfo.InvariantCulture));
    step = Box(value.Step.ToString(CultureInfo.InvariantCulture));
@@ -36,13 +34,7 @@ namespace Tgirrr.CadLisp {
 
    var root = new StackPanel { Margin = new Thickness(16) };
    Content = root;
-   root.Children.Add(new TextBlock {
-    Text = "ĐÁNH SỐ ĐỐI TƯỢNG / VÙNG TƯỚI",
-    FontSize = 14,
-    FontWeight = FontWeights.SemiBold,
-    Foreground = new SolidColorBrush(Color.FromRgb(86, 190, 232)),
-    Margin = new Thickness(0, 0, 0, 8)
-   });
+   root.Children.Add(PaletteTheme.MakeTitle("ĐÁNH SỐ ĐỐI TƯỢNG / VÙNG TƯỚI", new Thickness(0, 0, 0, 8)));
    root.Children.Add(Header("PHẠM VI ĐÁNH SỐ"));
    root.Children.Add(objects);
    root.Children.Add(regions);
@@ -83,9 +75,13 @@ namespace Tgirrr.CadLisp {
    root.Children.Add(error);
 
    var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-   var accept = new Button { Content = "ĐÁNH SỐ", Width = 120, Padding = new Thickness(10, 7, 10, 7), FontWeight = FontWeights.SemiBold, Background = new SolidColorBrush(Color.FromRgb(58, 118, 162)), Foreground = Brushes.White, Margin = new Thickness(0, 0, 8, 0) };
+   var accept = PaletteTheme.MakeButton("ĐÁNH SỐ", true);
+   accept.Width = 120;
+   accept.IsDefault = true;
    accept.Click += delegate { if (Build(true)) { DialogResult = true; Close(); } };
-   var cancel = new Button { Content = "Hủy", Width = 90, Padding = new Thickness(10, 7, 10, 7) };
+   var cancel = PaletteTheme.MakeButton("Hủy", false);
+   cancel.Width = 90;
+   cancel.Margin = new Thickness(0);
    cancel.Click += delegate { DialogResult = false; Close(); };
    actions.Children.Add(accept);
    actions.Children.Add(cancel);
@@ -95,9 +91,7 @@ namespace Tgirrr.CadLisp {
 
   static string Format(double value) { return value.ToString("0.###", CultureInfo.CurrentCulture); }
 
-  static TextBlock Header(string text, double top = 4) {
-   return new TextBlock { Text = text, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(86, 190, 232)), Margin = new Thickness(0, top, 0, 4) };
-  }
+  static TextBlock Header(string text, double top = 4) => PaletteTheme.MakeSectionHeader(text, top);
 
   static TextBox Box(string text) {
    return new TextBox { Text = text, Margin = new Thickness(0, 1, 0, 4), Padding = new Thickness(5, 3, 5, 3) };

@@ -6,16 +6,11 @@ if (-not $AssetsPrepared) {
   & (Join-Path $PSScriptRoot 'prepare-package-assets.ps1')
 }
 
-# 1) Build the GstarCAD .NET plugin (net8.0)
+# 1) Kiem tra nguon dung chung va build GstarCAD .NET plugin (net8.0)
+& (Join-Path $PSScriptRoot 'port-verify.ps1')
 $gscadProject = Join-Path $root 'src\gscad\TGIRR.Gscad.csproj'
 dotnet build $gscadProject -c Release
 if ($LASTEXITCODE -ne 0) { throw "GstarCAD plugin build failed with exit code $LASTEXITCODE" }
-
-# Regenerate ported sources (namespace mapping) and rebuild once more to
-# guarantee sources & binary are in sync with src/ribbon.
-& (Join-Path $PSScriptRoot 'port-gscad.ps1')
-dotnet build $gscadProject -c Release
-if ($LASTEXITCODE -ne 0) { throw "GstarCAD plugin build failed after port sync" }
 
 $builtDll = Join-Path $root 'src\gscad\bin\Release\TGIRR.Gscad.dll'
 if (-not (Test-Path $builtDll)) { throw "Khong tim thay TGIRR.Gscad.dll da build" }

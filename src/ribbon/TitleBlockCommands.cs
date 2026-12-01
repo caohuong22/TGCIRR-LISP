@@ -2,12 +2,28 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.Colors;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -23,14 +39,14 @@ namespace Tgirrr.CadLisp {
 
   [CommandMethod("TGIRRTB")]
   public void Edit() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    try {
     if (!RequireLayout(doc, "TENBV")) return;
     TitleBlockProfile profile = TitleBlockStore.LoadCurrent();
     string hint = LayoutHint(doc);
     var window = new TitleBlockWindow(profile, hint);
-    if (Application.ShowModalWindow(window) != true) return;
+    if (CadApp.ShowModalWindow(window) != true) return;
     profile = window.Profile;
     bool calibrate = window.Calibrate;
     TitleBlockStore.SaveCurrent(profile);
@@ -44,7 +60,7 @@ namespace Tgirrr.CadLisp {
 
   [CommandMethod("TGIRRTBCAL")]
   public void CalibrateCommand() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    try {
     if (!RequireLayout(doc, "TENBVCAL")) return;

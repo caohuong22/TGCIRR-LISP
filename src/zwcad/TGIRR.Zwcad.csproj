@@ -4,6 +4,8 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>Tgirrr.CadLisp</RootNamespace>
     <AssemblyName>TGIRR.Zwcad</AssemblyName>
+    <DefineConstants>$(DefineConstants);ZWCAD</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -11,6 +13,11 @@
     <ZwcadDir Condition="'$(ZwcadDir)' == '' and Exists('C:\Program Files\ZWSOFT\ZWCAD 2026\')">C:\Program Files\ZWSOFT\ZWCAD 2026\</ZwcadDir>
     <ZwcadDir Condition="'$(ZwcadDir)' == ''">..\..\Reference\Zwcad\net47\</ZwcadDir>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ribbon\*.cs" Exclude="..\ribbon\Plugin.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="..\shared\*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="ZwManaged">
@@ -25,5 +32,8 @@
       <HintPath>$(ZwcadDir)ZwDatabaseMgdBrep.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\shared\HDPE.lin" LogicalName="TGIRR.HDPE.lin" />
   </ItemGroup>
 </Project>

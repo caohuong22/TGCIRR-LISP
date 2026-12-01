@@ -5,6 +5,7 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\src\ribbon\LinetypeFit.cs" Link="LinetypeFit.cs" />
     <Compile Include="..\..\src\ribbon\LinetypeFile.cs" Link="LinetypeFile.cs" />
   </ItemGroup>
 </Project>

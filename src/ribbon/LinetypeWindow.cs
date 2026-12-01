@@ -23,16 +23,16 @@ namespace Tgirrr.CadLisp
         readonly CheckBox assign = Check("Chuyển đối tượng dùng nét cũ sang nét mới");
         readonly CheckBox selectedOnly = Check("Chỉ chuyển các đối tượng đang chọn");
         readonly RadioButton version = Radio("TẠO MỚI / TẠO PHIÊN BẢN _V2", true);
-        readonly RadioButton overwrite = Radio("SỬA NÉT ĐANG CÓ (ghi lại file LIN)", false);
+        readonly RadioButton overwrite = Radio("CẬP NHẬT NÉT CÙNG TÊN", false);
         readonly Canvas preview = new Canvas
         {
             Height = 205,
-            Background = new SolidColorBrush(Color.FromRgb(20, 29, 39)),
+            Background = PaletteTheme.Brush(PaletteTheme.BoxBg),
             Margin = new Thickness(14, 8, 14, 14)
         };
         readonly TextBlock spacingNote = new TextBlock
         {
-            Foreground = new SolidColorBrush(Color.FromRgb(255, 202, 86)),
+            Foreground = PaletteTheme.Brush(PaletteTheme.WarnText),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 4, 0, 4)
         };
@@ -42,13 +42,14 @@ namespace Tgirrr.CadLisp
         double? measuredTextWidth;
 
         string path = LinetypeService.DefaultPath;
+        internal string SavedName { get; private set; }
         string originalName = "";
 
-        static readonly Brush WindowBrush = new SolidColorBrush(Color.FromRgb(27, 36, 48));
-        static readonly Brush CardBrush = new SolidColorBrush(Color.FromRgb(38, 49, 63));
-        static readonly Brush FieldBrush = new SolidColorBrush(Color.FromRgb(50, 63, 79));
-        static readonly Brush CyanBrush = new SolidColorBrush(Color.FromRgb(84, 196, 232));
-        static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(157, 174, 192));
+        static Brush WindowBrush => PaletteTheme.Brush(PaletteTheme.CardBg);
+        static Brush CardBrush => PaletteTheme.Brush(PaletteTheme.BgDark);
+        static Brush FieldBrush => PaletteTheme.Brush(PaletteTheme.BoxBg);
+        static Brush CyanBrush => PaletteTheme.Brush(PaletteTheme.Cyan);
+        static Brush MutedBrush => PaletteTheme.Brush(PaletteTheme.MutedText);
 
         public LinetypeWindow()
         {
@@ -58,8 +59,7 @@ namespace Tgirrr.CadLisp
             MinWidth = 760;
             MinHeight = 680;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            Background = WindowBrush;
-            Foreground = Brushes.White;
+            PaletteTheme.ApplyDialogTheme(this);
 
             var page = new StackPanel { Margin = new Thickness(20) };
             var scroll = new ScrollViewer
@@ -161,14 +161,16 @@ namespace Tgirrr.CadLisp
             syntax.Height = 62;
             syntax.TextWrapping = TextWrapping.Wrap;
             syntax.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-            syntax.Background = new SolidColorBrush(Color.FromRgb(20, 29, 39));
-            syntax.Foreground = Brushes.White;
-            syntax.BorderBrush = new SolidColorBrush(Color.FromRgb(65, 82, 100));
+            syntax.Background = PaletteTheme.Brush(PaletteTheme.BoxBg);
+            syntax.Foreground = PaletteTheme.Brush(PaletteTheme.MainText);
+            syntax.BorderBrush = PaletteTheme.Brush(PaletteTheme.BoxBorder);
             syntax.Padding = new Thickness(9);
             page.Children.Add(syntax);
 
             foreach (var box in new[] { name, description, dash, before, content, style, y, scale, after })
                 box.TextChanged += (s, e) => RefreshView();
+            autoBalance.IsChecked = true;
+            autoBalance.Checked += (s, e) => RefreshView();
             preview.SizeChanged += (s, e) => RefreshView();
             Loaded += (s, e) => RefreshView();
         }
@@ -181,9 +183,9 @@ namespace Tgirrr.CadLisp
                 Margin = new Thickness(0, 3, 0, 8),
                 Padding = new Thickness(8, 6, 8, 6),
                 Background = FieldBrush,
-                Foreground = Brushes.White,
-                BorderBrush = new SolidColorBrush(Color.FromRgb(72, 90, 108)),
-                CaretBrush = Brushes.White
+                Foreground = PaletteTheme.Brush(PaletteTheme.MainText),
+                BorderBrush = PaletteTheme.Brush(PaletteTheme.BoxBorder),
+                CaretBrush = PaletteTheme.Brush(PaletteTheme.MainText)
             };
         }
 
@@ -192,7 +194,6 @@ namespace Tgirrr.CadLisp
             return new CheckBox
             {
                 Content = text,
-                Foreground = Brushes.White,
                 Margin = new Thickness(0, 4, 10, 4)
             };
         }
@@ -203,7 +204,6 @@ namespace Tgirrr.CadLisp
             {
                 Content = text,
                 IsChecked = selected,
-                Foreground = Brushes.White,
                 Margin = new Thickness(0, 4, 10, 4)
             };
         }
@@ -231,7 +231,7 @@ namespace Tgirrr.CadLisp
             panel.Children.Add(new TextBlock
             {
                 Text = label,
-                Foreground = Brushes.White,
+                Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
                 FontWeight = FontWeights.SemiBold
             });
 
@@ -262,16 +262,9 @@ namespace Tgirrr.CadLisp
 
         static Button Button(string text, RoutedEventHandler handler, bool primary)
         {
-            var button = new Button
-            {
-                Content = text,
-                Margin = new Thickness(0, 5, 8, 2),
-                Padding = primary ? new Thickness(18, 9, 18, 9) : new Thickness(11, 7, 11, 7),
-                FontWeight = primary ? FontWeights.Bold : FontWeights.Normal,
-                Background = primary ? CyanBrush : new SolidColorBrush(Color.FromRgb(61, 75, 92)),
-                Foreground = primary ? new SolidColorBrush(Color.FromRgb(15, 31, 42)) : Brushes.White,
-                BorderThickness = new Thickness(0)
-            };
+            var button = PaletteTheme.MakeButton(text, primary);
+            button.Margin = new Thickness(0, 5, 8, 2);
+            button.Padding = primary ? new Thickness(18, 9, 18, 9) : new Thickness(11, 7, 11, 7);
             button.Click += handler;
             return button;
         }
@@ -302,13 +295,18 @@ namespace Tgirrr.CadLisp
                 var textScale = Math.Abs(N(scale, "Tỷ lệ chữ"));
                 var yOffset = N(y, "Độ lệch Y");
                 var displayTextForMeasure = content.Text ?? "";
-                measuredTextWidth = MeasureTextInCad(displayTextForMeasure, style.Text.Trim(), textScale);
+                double labelCenterY;
+                measuredTextWidth = MeasureTextInCad(displayTextForMeasure, style.Text.Trim(), textScale, out labelCenterY);
                 if (autoBalance.IsChecked == true && !string.IsNullOrWhiteSpace(displayTextForMeasure) && measuredTextWidth.HasValue)
                 {
                     // Trong file LIN phần tử chữ KHÔNG chiếm chiều dài chu kỳ: khoảng trống
                     // dành cho chữ chính là "khoảng trống sau chữ". Chữ cân giữa hai đoạn
                     // gạch khi: khoảng sau = khoảng trước + chiều dài vùng chữ.
                     var bal = (gapBefore + measuredTextWidth.Value).ToString("0.###", CultureInfo.InvariantCulture);
+                    var center = (-labelCenterY).ToString("0.###", CultureInfo.InvariantCulture);
+                    if (y.Text.Replace(',', '.') != center) y.Text = center;
+                    yOffset = -labelCenterY;
+                    gapAfter = gapBefore + measuredTextWidth.Value;
                     if (after.Text.Replace(',', '.') != bal) after.Text = bal;
                 }
                 var suggested = dashLength + 2 * gapBefore + (measuredTextWidth ?? 0.0);
@@ -355,10 +353,7 @@ namespace Tgirrr.CadLisp
                 if (fontPixels < 4) fontPixels = 4;
                 var textPreview = new FormattedText(displayText, CultureInfo.CurrentUICulture,
                     FlowDirection.LeftToRight, new Typeface("Segoe UI"), fontPixels, Brushes.White, 1.0);
-                var textWidth = string.IsNullOrWhiteSpace(displayText)
-                    ? 0.0
-                    : textPreview.WidthIncludingTrailingWhitespace;
-                var baselineY = centerY - textPreview.Height / 2.0 - yOffset * pixelsPerUnit;
+                var baselineY = centerY - textPreview.Baseline - yOffset * pixelsPerUnit;
 
                 var x = left;
                 for (var cycle = 0; cycle < visibleCycles && x < right; cycle++)
@@ -424,7 +419,8 @@ namespace Tgirrr.CadLisp
             {
                 var text = content.Text ?? "";
                 var textScale = Math.Abs(N(scale, "Tỷ lệ chữ"));
-                var width = MeasureTextInCad(text, style.Text.Trim(), textScale);
+                double centerY;
+                var width = MeasureTextInCad(text, style.Text.Trim(), textScale, out centerY);
                 if (!string.IsNullOrWhiteSpace(text) && !width.HasValue)
                 {
                     MessageBox.Show("Không đo được vùng chữ trong CAD. Kiểm tra Text Style và tỷ lệ chữ.", "Không thể căn khoảng cách");
@@ -433,7 +429,8 @@ namespace Tgirrr.CadLisp
                 // Trong file LIN chữ không chiếm chiều dài chu kỳ: khoảng trống cho chữ
                 // nằm trong "khoảng trống sau chữ". Chữ cân giữa hai đoạn gạch khi:
                 // khoảng sau = khoảng trước + chiều dài vùng chữ.
-                var gap = N(before, "Khoảng trước");
+                if (width.HasValue) y.Text = (-centerY).ToString("0.######", CultureInfo.InvariantCulture);
+                var gap = Math.Abs(N(before, "Khoảng trước"));
                 var newAfter = gap + (width ?? 0.0);
                 after.Text = newAfter.ToString("0.###", CultureInfo.InvariantCulture);
                 if (width.HasValue)
@@ -451,23 +448,29 @@ namespace Tgirrr.CadLisp
         /// Dùng DBText tạm trong transaction bị hủy nên không để lại đối tượng và không vào undo.</summary>
         static double? MeasureTextInCad(string text, string styleName, double scale)
         {
+            double centerY;
+            return MeasureTextInCad(text, styleName, scale, out centerY);
+        }
+
+        static double? MeasureTextInCad(string text, string styleName, double scale, out double centerY)
+        {
+            centerY = 0;
             if (string.IsNullOrWhiteSpace(text) || scale <= 0) return null;
             try
             {
-                var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+                var doc = CadApp.DocumentManager.MdiActiveDocument;
                 if (doc == null) return null;
                 using (doc.LockDocument())
                 using (var tr = doc.TransactionManager.StartTransaction())
                 {
                     var db = doc.Database;
-                    var table = (Autodesk.AutoCAD.DatabaseServices.TextStyleTable)tr.GetObject(db.TextStyleTableId, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead);
-                    var styleId = table.Has(styleName) ? table[styleName] : db.Textstyle;
-                    var temp = new Autodesk.AutoCAD.DatabaseServices.DBText { TextString = text, Height = scale, TextStyleId = styleId };
-                    var ext = temp.GeometricExtents;
-                    var width = ext.MaxPoint.X - ext.MinPoint.X;
-                    temp.Dispose();
-                    // Không commit: DBText tạm biến mất, undo không bị bẩn.
-                    return width;
+                    var table = (CadDb.TextStyleTable)tr.GetObject(db.TextStyleTableId, CadDb.OpenMode.ForRead);
+                    if (!table.Has(styleName)) return null;
+                    var styleId = table[styleName];
+                    var record = (CadDb.TextStyleTableRecord)tr.GetObject(styleId, CadDb.OpenMode.ForRead);
+                    var ext = LinetypeService.MeasureLabel(record, text, scale);
+                    centerY = (ext.MaxPoint.Y + ext.MinPoint.Y) * 0.5;
+                    return ext.MaxPoint.X - ext.MinPoint.X;
                 }
             }
             catch
@@ -480,7 +483,7 @@ namespace Tgirrr.CadLisp
         {
             try
             {
-                var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+                var doc = CadApp.DocumentManager.MdiActiveDocument;
                 var requested = name.Text.Trim();
                 if (string.IsNullOrWhiteSpace(requested))
                     throw new InvalidOperationException("Anh hãy nhập Tên nét trước khi tạo và nạp vào CAD.");
@@ -491,49 +494,32 @@ namespace Tgirrr.CadLisp
 
                 if (overwriteMode)
                 {
-                    if (MessageBox.Show(
-                        "AutoCAD không cho nạp đè trực tiếp Linetype đang tồn tại.\n\nTool sẽ:\n" +
-                        "1. Ghi đè định nghĩa tên gốc trong file LIN.\n" +
-                        "2. Tạo một phiên bản mới trong bản vẽ hiện tại.\n" +
-                        "3. Chuyển đối tượng nếu anh đã chọn tùy chọn chuyển.\n\nTiếp tục?",
-                        "TGIRR", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-                        return;
-
-                    var originalDefinition = LinetypeService.Definition(
-                        old, description.Text.Trim(), N(dash, "Đoạn gạch"), N(before, "Khoảng trước"),
-                        content.Text, style.Text.Trim(), N(y, "Độ lệch Y"),
-                        N(scale, "Tỷ lệ chữ"), N(after, "Khoảng sau"));
-                    LinetypeService.Save(path, old, originalDefinition);
-                    final = LinetypeService.NextName(doc, old);
+                    final = old;
                     name.Text = final;
-                    LinetypeService.Save(path, final, Def());
+                    var affected = LinetypeService.AffectedLayers(doc, final);
+                    if (MessageBox.Show(this, "Cập nhật nét " + final + " trong DWG và file LIN?\nLayer đang dùng: " +
+                        (affected.Count == 0 ? "(không có)" : string.Join(", ", affected)) +
+                        "\nCác đối tượng gán trực tiếp cũng sẽ dùng mẫu mới.", "TNET",
+                        MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+                    LinetypeService.Update(doc, path, final, Def(), style.Text.Trim(), !string.IsNullOrWhiteSpace(content.Text), autoBalance.IsChecked == true);
                 }
                 else
                 {
-                    if (LinetypeService.DrawingNamesAll(doc).Any(n =>
-                        string.Equals(n, requested, StringComparison.OrdinalIgnoreCase)))
-                        final = LinetypeService.NextName(doc, requested);
+                    final = LinetypeService.NextName(doc, requested, path);
                     name.Text = final;
-                    LinetypeService.Save(path, final, Def());
+                    LinetypeService.Update(doc, path, final, Def(), style.Text.Trim(), !string.IsNullOrWhiteSpace(content.Text), autoBalance.IsChecked == true);
+                    if (assign.IsChecked == true && !string.Equals(old, final, StringComparison.OrdinalIgnoreCase))
+                        LinetypeService.ReplaceAssignments(doc, final, old, selectedOnly.IsChecked == true);
                 }
-
-                // Khi sửa nét đang có, luôn chuyển đối tượng cũ sang phiên bản mới.
-                // AutoCAD/ZWCAD không cho thay nóng record cùng tên; nếu không chuyển
-                // đối tượng thì người dùng vẫn nhìn thấy nét cũ và tưởng thao tác thất bại.
-                var shouldAssign = overwriteMode || assign.IsChecked == true;
-                var moved = LinetypeService.LoadAndReplace(
-                    path, final, old, shouldAssign, selectedOnly.IsChecked == true);
-                MessageBox.Show(
-                    "Đã nạp nét mới '" + final + "'.\n" +
-                    "Định nghĩa gốc trong file: '" + old + "'.\n" +
-                    "Đã chuyển " + moved + " đối tượng.\n\n" +
-                    "Bản vẽ hiện tại dùng phiên bản '" + final + "' để bảo đảm nét đã sửa hiển thị đúng.",
-                    "TGIRR", MessageBoxButton.OK, MessageBoxImage.Information);
+                SavedName = final;
+                doc.Editor.Regen();
+                MessageBox.Show(this, "Đã lưu và nạp nét " + final + ".", "TNET");
                 originalName = final;
+                Close();
             }
-            catch (Autodesk.AutoCAD.Runtime.Exception ex)
+            catch (CadRt.Exception ex)
             {
-                MessageBox.Show("Lỗi AutoCAD: " + ex.ErrorStatus + "\n" + ex.Message,
+                MessageBox.Show("Lỗi " + CadHost.Name + ": " + ex.ErrorStatus + "\n" + ex.Message,
                     "Không thể chỉnh sửa nét", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (Exception ex)
@@ -543,7 +529,7 @@ namespace Tgirrr.CadLisp
             }
         }
 
-        void ApplyDef(LinetypeDefinition definition)
+        internal void ApplyDef(LinetypeDefinition definition)
         {
             originalName = definition.Name;
             path = definition.SourcePath;
@@ -572,43 +558,38 @@ namespace Tgirrr.CadLisp
 
         void LoadDrawing(object sender, RoutedEventArgs e)
         {
-            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+            var doc = CadApp.DocumentManager.MdiActiveDocument;
             string typeName = null;
-            Hide();
-            try
+            using (doc.Editor.StartUserInteraction(new System.Windows.Interop.WindowInteropHelper(this).Handle))
             {
-                var options = new Autodesk.AutoCAD.EditorInput.PromptEntityOptions(
+                var options = new CadEd.PromptEntityOptions(
                     "\nChọn Pline hoặc đối tượng có nét cần chỉnh sửa: ");
                 var picked = doc.Editor.GetEntity(options);
-                if (picked.Status != Autodesk.AutoCAD.EditorInput.PromptStatus.OK) return;
+                if (picked.Status != CadEd.PromptStatus.OK) return;
 
                 using (doc.LockDocument())
                 using (var transaction = doc.Database.TransactionManager.StartTransaction())
                 {
                     var entity = transaction.GetObject(picked.ObjectId,
-                        Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead) as
-                        Autodesk.AutoCAD.DatabaseServices.Entity;
+                        CadDb.OpenMode.ForRead) as
+                        CadDb.Entity;
                     if (entity != null)
                     {
                         typeName = entity.Linetype;
                         if (typeName.Equals("ByLayer", StringComparison.OrdinalIgnoreCase))
                         {
-                            var layers = (Autodesk.AutoCAD.DatabaseServices.LayerTable)transaction.GetObject(
-                                doc.Database.LayerTableId, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead);
-                            var layer = (Autodesk.AutoCAD.DatabaseServices.LayerTableRecord)transaction.GetObject(
-                                layers[entity.Layer], Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead);
-                            var record = (Autodesk.AutoCAD.DatabaseServices.LinetypeTableRecord)transaction.GetObject(
-                                layer.LinetypeObjectId, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead);
+                            var layers = (CadDb.LayerTable)transaction.GetObject(
+                                doc.Database.LayerTableId, CadDb.OpenMode.ForRead);
+                            var layer = (CadDb.LayerTableRecord)transaction.GetObject(
+                                layers[entity.Layer], CadDb.OpenMode.ForRead);
+                            var record = (CadDb.LinetypeTableRecord)transaction.GetObject(
+                                layer.LinetypeObjectId, CadDb.OpenMode.ForRead);
                             typeName = record.Name;
                         }
                     }
                 }
             }
-            finally
-            {
-                Show();
-                Activate();
-            }
+
 
             if (string.IsNullOrWhiteSpace(typeName) ||
                 typeName.Equals("ByBlock", StringComparison.OrdinalIgnoreCase) ||
@@ -651,10 +632,10 @@ namespace Tgirrr.CadLisp
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
+            PaletteTheme.ApplyDialogTheme(picker);
             var list = new ListBox
             {
                 ItemsSource = definitions,
-                DisplayMemberPath = "Name",
                 Margin = new Thickness(10)
             };
             list.MouseDoubleClick += (s, e) =>

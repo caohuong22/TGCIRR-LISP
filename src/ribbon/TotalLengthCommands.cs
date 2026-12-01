@@ -1,9 +1,21 @@
 using System;
 using System.Collections.Generic;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -14,7 +26,7 @@ namespace Tgirrr.CadLisp {
  public sealed class TotalLengthCommands {
   [CommandMethod("TGIRRTL")]
   public void Run() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    PromptSelectionResult selection = doc.Editor.SelectImplied();
    if (selection.Status != PromptStatus.OK || selection.Value == null || selection.Value.Count == 0) {
@@ -39,7 +51,7 @@ namespace Tgirrr.CadLisp {
      Curve curve = tr.GetObject(id, OpenMode.ForRead, false) as Curve;
      if (curve == null) continue;
      try { lengths.Add(curve.GetDistanceAtParameter(curve.EndParam)); }
-     catch (Autodesk.AutoCAD.Runtime.Exception) { }
+     catch (CadRt.Exception) { }
     }
    }
    string message = TotalLengthService.Message(TotalLengthService.Sum(lengths));

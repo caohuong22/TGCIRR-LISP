@@ -6,16 +6,11 @@ if (-not $AssetsPrepared) {
   & (Join-Path $PSScriptRoot 'prepare-package-assets.ps1')
 }
 
-# 1) Build the ZWCAD .NET plugin (net48)
+# 1) Kiem tra nguon dung chung va build ZWCAD .NET plugin (net48)
+& (Join-Path $PSScriptRoot 'port-verify.ps1')
 $zwProject = Join-Path $root 'src\zwcad\TGIRR.Zwcad.csproj'
 dotnet build $zwProject -c Release
 if ($LASTEXITCODE -ne 0) { throw "ZWCAD plugin build failed with exit code $LASTEXITCODE" }
-
-# Regenerate ported sources (namespace mapping + ctor patches) and rebuild once
-# more to guarantee sources & binary are in sync with src/ribbon.
-& (Join-Path $PSScriptRoot 'port-zwcad.ps1')
-dotnet build $zwProject -c Release
-if ($LASTEXITCODE -ne 0) { throw "ZWCAD plugin build failed after port sync" }
 
 $builtDll = Join-Path $root 'src\zwcad\bin\Release\TGIRR.Zwcad.dll'
 if (-not (Test-Path $builtDll)) { throw "Khong tim thay TGIRR.Zwcad.dll da build" }

@@ -1,10 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -44,7 +56,7 @@ namespace Tgirrr.CadLisp {
 
   [CommandMethod("TGIRRIN")]
   public void Run() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    Editor ed = doc.Editor;
    try {
@@ -70,7 +82,7 @@ namespace Tgirrr.CadLisp {
      window.ApplyLayoutEdit = delegate(PrintProfileWindow.LayoutEditRequest request) {
       return ApplyInlineEdit(doc, request);
      };
-     if (Application.ShowModalWindow(window) != true) return;
+     if (CadApp.ShowModalWindow(window) != true) return;
      if (window.ProfilesSaved) SaveProfiles(window.Profiles);
      if (!window.ApplyRequested) return;
      ApplyCommand(doc, window);
@@ -93,8 +105,11 @@ namespace Tgirrr.CadLisp {
     var btr = tr.GetObject(btrId, OpenMode.ForRead, false) as BlockTableRecord;
     if (btr == null || btr.LayoutId.IsNull) continue;
     if (btr.IsAnonymous || btr.IsFromExternalReference) continue;
-    string name = SafeName(btr);
-    if (name.Length == 0 || string.Equals(name, ModelSpaceName, StringComparison.OrdinalIgnoreCase)) continue;
+    if (string.Equals(SafeName(btr), ModelSpaceName, StringComparison.OrdinalIgnoreCase)) continue;
+    var layout = tr.GetObject(btr.LayoutId, OpenMode.ForRead, false) as Layout;
+    if (layout == null) continue;
+    string name = layout.LayoutName;
+    if (string.IsNullOrEmpty(name)) continue;
     var row = new PrintLayoutRow(name);
     row.TabOrder = LayoutTabOrder(tr, btr.LayoutId);
     ReadSetup(tr, btr.LayoutId, row);
@@ -211,7 +226,7 @@ namespace Tgirrr.CadLisp {
        continue;
       }
       string error;
-      if (ApplyToLayout(validator, target, profile, out error)) applied++;
+      if (ApplyAtomically(validator, target, profile, true, out error)) applied++;
       else {
        failed++;
        lastError = "\"" + layoutName + "\": " + error;
@@ -316,9 +331,9 @@ namespace Tgirrr.CadLisp {
    bool hasScale = PrintProfileService.TryParseRatio(profile.StdScaleRatio, out scale) && scale > 0.0;
    try {
     // SetStdScale nhan so CHIA: 0.01 = 1:100, 2 = 2:1. Ty le chuan thi dat UseStandardScale truoc.
-    if (profile.UseStandardScale) validator.SetUseStandardScale(settings, true);
-    if (hasScale) validator.SetStdScale(settings, scale);
-    if (!profile.UseStandardScale) validator.SetUseStandardScale(settings, false);
+    validator.SetUseStandardScale(settings, profile.UseStandardScale);
+    if (hasScale && profile.UseStandardScale) validator.SetStdScale(settings, scale);
+    if (hasScale && !profile.UseStandardScale) validator.SetCustomPrintScale(settings, new CustomScale(scale, 1.0));
    } catch (System.Exception ex) {
     error = "không đặt được tỷ lệ " + (profile.StdScaleRatio ?? "") + " (" + ex.Message
      + ") — bật \"dùng tỷ lệ chuẩn\" hoặc chọn tỷ lệ trong bảng chuẩn của CAD.";
@@ -345,6 +360,16 @@ namespace Tgirrr.CadLisp {
     return false;
    }
    return true;
+  }
+
+  static bool ApplyAtomically(PlotSettingsValidator validator, Layout target, PrintProfile profile,
+   bool applyPlotType, out string error) {
+   using (var candidate = new PlotSettings(false)) {
+    candidate.CopyFrom(target);
+    if (!ApplyToLayout(validator, candidate, profile, applyPlotType, out error)) return false;
+    target.CopyFrom(candidate);
+    return true;
+   }
   }
 
   /// <summary>Don vi giay in cua profile -> PlotPaperUnit cua CAD (0 = inch, 1 = mm).</summary>
@@ -393,7 +418,7 @@ namespace Tgirrr.CadLisp {
       return result;
      }
      string error;
-     if (!ApplyToLayout(Validator(), target, profile, !keepPlotType, out error)) {
+     if (!ApplyAtomically(Validator(), target, profile, !keepPlotType, out error)) {
       result.Message = error + " Dòng giữ nguyên giá trị cũ.";
       return result;
      }
@@ -420,8 +445,10 @@ namespace Tgirrr.CadLisp {
    foreach (ObjectId btrId in table) {
     var btr = tr.GetObject(btrId, OpenMode.ForRead, false) as BlockTableRecord;
     if (btr == null || btr.LayoutId.IsNull) continue;
-    if (!string.Equals(SafeName(btr), layoutName, StringComparison.OrdinalIgnoreCase)) continue;
-    return tr.GetObject(btr.LayoutId, OpenMode.ForWrite, false) as Layout;
+    var layout = tr.GetObject(btr.LayoutId, OpenMode.ForRead, false) as Layout;
+    if (layout == null || !string.Equals(layout.LayoutName, layoutName, StringComparison.OrdinalIgnoreCase)) continue;
+    layout.UpgradeOpen();
+    return layout;
    }
    return null;
   }
@@ -443,7 +470,7 @@ namespace Tgirrr.CadLisp {
    try {
     PrintProfileService.SaveToFile(PrintProfileService.DefaultStorePath(), profiles);
    } catch (System.Exception ex) {
-    Application.DocumentManager.MdiActiveDocument.Editor.WriteMessage(
+    CadApp.DocumentManager.MdiActiveDocument.Editor.WriteMessage(
      "\n[TGIRR] Không lưu được kho profile in (" + ex.Message + ") — page setup vừa áp vẫn giữ nguyên.");
    }
   }

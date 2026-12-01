@@ -201,7 +201,7 @@
 
 ;; So sanh 2 mau sac co tuong dong khong
 ;; - Giong nhau chinh xac (cung loai + cung gia tri) -> khop
-;; - Neu khong, qui doi ca 2 ve RGB that su de so sanh (dung sai nho 5/255)
+;; - Neu khong, qui doi ca 2 ve RGB that su de so sanh
 ;;   => TrueColor va ACI cung mau hien thi se khop dung, khong con so sanh doan mo
 (defun HBD:colors-match-p (c1 c2 / rgb1 rgb2)
   (cond
@@ -210,10 +210,18 @@
     (T
      (setq rgb1 (HBD:colorinfo-rgb c1)
            rgb2 (HBD:colorinfo-rgb c2))
-     (and rgb1 rgb2
-          (<= (abs (- (car rgb1)    (car rgb2)))    5)
-          (<= (abs (- (cadr rgb1)   (cadr rgb2)))   5)
-          (<= (abs (- (caddr rgb1)  (caddr rgb2)))  5)))))
+     (and rgb1 rgb2 (equal rgb1 rgb2)))))
+
+;; Identity of a sample hatch. Group 41 and 52 apply to patterned fills.
+(defun HBD:sample-key (ent / ed)
+  (setq ed (entget ent))
+  (list (strcase (cdr (assoc 8 ed))) (strcase (cdr (assoc 2 ed)))
+        (cdr (assoc 70 ed)) (cdr (assoc 41 ed)) (cdr (assoc 52 ed))
+        (cdr (assoc 470 ed)) (HBD:get-color-info ent)))
+
+(defun HBD:sample-match-p (a b)
+  (and (equal (cdr (reverse a)) (cdr (reverse b)) 1e-10)
+       (HBD:colors-match-p (last a) (last b))))
 
 ;; Dinh dang chuoi mo ta mau sac cho thong bao nguoi dung
 (defun HBD:format-color-str (colInfo / typ val rgb)
@@ -263,7 +271,7 @@
             pEnd     (vlax-curve-getEndPoint obj)
             isClosed (or (equal (vl-catch-all-apply 'vla-get-Closed (list obj)) :vlax-true)
                          (vlax-curve-isClosed obj)
-                         (< (distance pStart pEnd) 0.05))
+                         (< (distance pStart pEnd) 1e-8))
             totalLen (vlax-curve-getDistAtParam obj (vlax-curve-getEndParam obj)))
       (if (and totalLen (> totalLen 1e-4))
         (progn
@@ -327,8 +335,8 @@
                pStart pEnd)
         (progn
           (setq dist (distance pStart pEnd))
-          ;; Dung sai 0.05m (5cm) ~ hai dau da giap nhau -> an toan de dong kin thanh Polygon
-          (if (or (< dist 0.05) (= (vla-get-Closed obj) :vlax-true))
+          ;; Chi dong khi hai dau trung nhau trong sai so tinh toan.
+          (if (or (< dist 1e-8) (= (vla-get-Closed obj) :vlax-true))
             (vl-catch-all-apply 'vla-put-Closed (list obj :vlax-true))))))
   ent))
 
@@ -393,7 +401,7 @@
           (HBD:setvar-safe "PEDITACCEPT" 1)
           (vl-catch-all-apply
             '(lambda ()
-               (command "_.PEDIT" "_M" ss "" "_J" 0.05 "")
+               (command "_.PEDIT" "_M" ss "" "_J" 0.0 "")
                (while (wcmatch (getvar "CMDNAMES") "*PEDIT*")
                  (command ""))))
           ;; Fallback cho GstarCAD neu hoi Convert Lines to Polylines [Y/N] (khi PEDITACCEPT chua ho tro)
@@ -402,7 +410,7 @@
                   (vl-some '(lambda (e) (member (cdr (assoc 0 (entget e))) '("LINE" "ARC"))) resEnts))
             (vl-catch-all-apply
               '(lambda ()
-                 (command "_.PEDIT" "_M" ss "" "_Y" "_J" 0.05 "")
+                 (command "_.PEDIT" "_M" ss "" "_Y" "_J" 0.0 "")
                  (while (wcmatch (getvar "CMDNAMES") "*PEDIT*")
                    (command "")))))
           (if oldPedit (HBD:setvar-safe "PEDITACCEPT" oldPedit))))
@@ -515,14 +523,14 @@
                                             pMajor ratio deg rat per numK numC kList cList vlist
                                             dxf38 dxf210 targetLay
                                             revPts revBlg ePts eBlg sPt ePt midPt sweep sw blg k idx n dir
-                                            ax ay bx by t0 tt)
+                                            ax ay bx by t0 tt complete connected)
   (setq ed (entget hatch-ent))
   (if (and ed (= (cdr (assoc 0 ed)) "HATCH"))
     (progn
       (setq targetLay (if (and *HBD:target-layer* (/= *HBD:target-layer* "")) *HBD:target-layer* "0"))
       (if (not (tblsearch "LAYER" targetLay))
         (HBD:ensure-layer targetLay 7 "Continuous"))
-      (setq dxf38  (assoc 38 ed))
+      (setq dxf38 (cons 38 (cadddr (assoc 10 ed))) complete T)
       (setq dxf210 (assoc 210 ed))
       (setq cur (member (assoc 91 ed) ed))
       (if cur
@@ -565,7 +573,7 @@
                         (setq cur (cdr cur))))
                     (setq pts (reverse pts)
                           bulges (reverse bulges))
-                    (if (>= (length pts) 2)
+                    (if (and (= numVerts 0) (/= isClosed 0) (>= (length pts) 2))
                       (progn
                         (setq vlist '())
                         (setq i 0)
@@ -600,7 +608,7 @@
                       (if (= (caar cur) 93) (setq numEdges (cdar cur)))
                       (setq cur (cdr cur)))
                     ;; revPts / revBlg: dinh va bulge cua segment bat dau tai dinh do (luu dang dao)
-                    (setq revPts '() revBlg '())
+                    (setq revPts '() revBlg '() connected T)
                     (while (and cur (> numEdges 0) (= (caar cur) 72))
                       (setq eType (cdar cur)
                             cur (cdr cur)
@@ -640,8 +648,9 @@
                                  (setq midPt (polar (list (car pCenter) (cadr pCenter))
                                                     (+ angStart pi) radius))
                                  (setq ePts (list (list (car sPt)  (cadr sPt))
-                                                  (list (car midPt) (cadr midPt))))
-                                 (setq eBlg (list 1.0 1.0)))
+                                                  (list (car midPt) (cadr midPt))
+                                                  (list (car sPt) (cadr sPt))))
+                                 (setq b (if (= isCcw 0) -1.0 1.0) eBlg (list b b 0.0)))
                                ;; Cung thong thuong -> 1 segment voi bulge = tan(sweep/4)
                                (progn
                                  ;; AutoLISP khong co ham tan -> dung CVPL:tan neu co, khong thi sin/cos
@@ -731,11 +740,13 @@
                            (setq cur (cdr cur))))
                       )
                       ;; Noi cac dinh cua edge nay vao danh sach (chong trung dinh dau/cuoi)
+                      (if (or (not ePts) (and revPts (not (equal (car revPts) (car ePts) 1e-8))))
+                        (setq connected nil))
                       (setq k 0)
                       (foreach p ePts
                         (setq b (nth k eBlg))
                         (if (not b) (setq b 0.0))
-                        (if (and revPts (< (distance p (car revPts)) 1e-4))
+                        (if (and revPts (equal p (car revPts) 1e-8))
                           (if (= k 0)
                             (setq revBlg (cons b (cdr revBlg))))
                           (progn
@@ -746,11 +757,12 @@
                     ;; Tao LWPOLYLINE khep kin tu danh sach dinh (co bulge cho cung tron)
                     (setq pts (reverse revPts)
                           bulges (reverse revBlg))
-                    (if (and (> (length pts) 2)
-                             (< (distance (car pts) (last pts)) 1e-4))
+                    (if (and connected (= numEdges 0) (> (length pts) 2)
+                             (equal (car pts) (last pts) 1e-8))
                       (progn
                         (setq pts (reverse (cdr (reverse pts))))
-                        (setq bulges (reverse (cdr (reverse bulges))))))
+                        (setq bulges (reverse (cdr (reverse bulges)))))
+                      (setq pts nil complete nil))
                     (if (>= (length pts) 2)
                       (progn
                         (setq vlist '() idx 0)
@@ -784,7 +796,7 @@
               (setq totalLoops (1- totalLoops))))
           ;; NEU KHONG DOC HET SO LOOP -> DU LIEU DXF BI TRUNCATE (VOI HATCH QUA LON / ENTGET BI GIOI HAN)
           ;; -> XOA CAC MANH DA TAO VA TRA VE NIL DE CHAY FALLBACK HATCHGENERATEBOUNDARY
-          (if (> totalLoops 0)
+          (if (or (not complete) (> totalLoops 0) (/= (length outList) (cdr (assoc 91 ed))))
             (progn
               (foreach e outList (if e (vl-catch-all-apply 'entdel (list e))))
               (setq outList nil)))
@@ -888,11 +900,11 @@
     (list (vlax-safearray->list pmin) (vlax-safearray->list pmax))
     nil))
 
-;; Kiem tra 2 Bounding Box co giao/cham nhau khong (voi sai so fuzz = 0.05m)
+;; Kiem tra 2 Bounding Box co giao/cham nhau khong (voi sai so fuzz = 1e-8)
 (defun HBD:bbox-overlap-p (bb1 bb2 / fuzz mn1 mx1 mn2 mx2)
   (if (and bb1 bb2)
     (progn
-      (setq fuzz 0.05
+      (setq fuzz 1e-8
             mn1 (car bb1)  mx1 (cadr bb1)
             mn2 (car bb2)  mx2 (cadr bb2))
       (and (<= (- (car mn1) fuzz) (car mx2))
@@ -927,7 +939,7 @@
 
 ;; Hop nhat 1 nhom nho cac Polyline cham/chong lan nhau
 (defun HBD:union-single-cluster (polyList / cleanIn oldDelobj entBeforeUnion ssPoly createdRegs regList
-                                            ssUnion survivingNew remRegs finalPolys r resExp e)
+                                            ssUnion survivingNew remRegs finalPolys r resExp e expected actual p)
   (setq cleanIn (HBD:clean-all-to-polylines polyList))
   (if (or (not cleanIn) (<= (length cleanIn) 1))
     cleanIn
@@ -956,7 +968,7 @@
           '(lambda (e) (and (entget e) (= (cdr (assoc 0 (entget e))) "REGION")))
           createdRegs))
 
-      (if (< (length regList) 2)
+      (if (/= (length regList) (length cleanIn))
         ;; Khong tao duoc du 2 region -> xoa cac region tam va giu nguyen cac polyline ban dau
         (progn
           (foreach r regList (if (entget r) (vl-catch-all-apply 'entdel (list r))))
@@ -978,8 +990,9 @@
               survivingNew))
 
           ;; 3. Convert cac Region thanh LWPOLYLINE
-          (setq finalPolys '())
+          (setq expected 0.0 finalPolys '())
           (foreach r remRegs
+            (setq expected (+ expected (vla-get-Area (vlax-ename->vla-object r))))
             (setq resExp (HBD:region-to-polyline r))
             (if resExp
               (setq finalPolys (append finalPolys resExp))))
@@ -989,14 +1002,20 @@
             (if (and (entget e) (member (cdr (assoc 0 (entget e))) '("REGION" "SPLINE")))
               (vl-catch-all-apply 'entdel (list e))))
 
-          (if (> (length finalPolys) 0)
+          (setq actual (apply '+ (mapcar 'HBD:get-area finalPolys)))
+          (if (and finalPolys (> expected 0.0)
+                   (equal actual expected (* 1e-8 expected))
+                   (vl-every '(lambda (p) (= 1 (logand 1 (cdr (assoc 70 (entget p)))))) finalPolys))
             (progn
               ;; Union thanh cong -> xoa cac polyline ban dau trong cum nay
               (foreach p cleanIn
                 (if (and p (entget p)) (vl-catch-all-apply 'entdel (list p))))
               (HBD:clean-all-to-polylines finalPolys))
             ;; Union that bai -> GIU NGUYEN CAC POLYLINE BAN DAU TRONG CUM
-            cleanIn))))))
+            (progn
+              (foreach e (HBD:get-new-entities entBeforeUnion)
+                (if (entget e) (entdel e)))
+              cleanIn)))))))
 
 ;; Hop nhat cac Polyline giap nhau hoac chong lan thanh cac Polyline chung duy nhat (Region Union)
 ;; Su dung thuat toan phan cum thong minh (Clustering):
@@ -1022,7 +1041,7 @@
             clusters  (cadr clustered))
 
       ;; 1. Cac duong bao doc lap (khong cham ai) -> GIU NGUYEN 100%, KHONG DUNG REGION
-      (setq resList singles)
+      (setq resList (append singles (mapcar 'car (vl-remove-if 'cadr entBBoxes))))
 
       ;; 2. Cac cum co tiep xuc / chong lan -> chi union trong tung cum nho
       (foreach c clusters
@@ -1116,12 +1135,284 @@
 ;;; ==========================================================================
 ;;; LENH HBD: Ve duong bao Boundary cho Hatch co
 ;;; ==========================================================================
+;; V scans coplanar linework. Each directed edge stores its id, twin id,
+;; endpoints and bulge. At a junction follow the face on the left.
+(defun HBD:edges-of (e / ed kind pts bs i end a b p q out)
+  (setq ed (entget e) kind (cdr (assoc 0 ed)))
+  (if (or (= kind "LINE") (equal (cdr (assoc 210 ed)) '(0.0 0.0 1.0) 1e-10))
+    (cond
+      ((= kind "LINE")
+       (setq p (cdr (assoc 10 ed)) q (cdr (assoc 11 ed)))
+       (if (equal (caddr p) (caddr q) 1e-8) (list (list p q 0.0))))
+      ((= kind "CIRCLE")
+       (setq p (vlax-curve-getStartPoint e)
+             q (vlax-curve-getPointAtParam e pi))
+       (list (list p q 1.0) (list q p 1.0)))
+      ((= kind "ARC")
+       (setq a (cdr (assoc 50 ed)) b (cdr (assoc 51 ed)))
+       (if (< b a) (setq b (+ b (* 2 pi))))
+       (list (list (vlax-curve-getStartPoint e) (vlax-curve-getEndPoint e)
+                   (/ (sin (/ (- b a) 4)) (cos (/ (- b a) 4))))))
+      ((= kind "LWPOLYLINE")
+       (setq i 0 end (fix (vlax-curve-getEndParam e)))
+       (while (< i end)
+         (setq p (vlax-curve-getPointAtParam e i)
+               q (vlax-curve-getPointAtParam e (1+ i))
+               b (vla-GetBulge (vlax-ename->vla-object e) i)
+               out (cons (list p q b) out) i (1+ i)))
+       (reverse out)))))
+
+;; Split straight segments at crossings and T-junctions before tracing faces.
+(defun HBD:line-station (pt a b / v w t0)
+  (setq v (mapcar '- b a) w (mapcar '- pt a)
+        t0 (/ (apply '+ (mapcar '* v w)) (apply '+ (mapcar '* v v))))
+  (if (and (> t0 0.0) (< t0 1.0)
+           (equal pt (mapcar '+ a (mapcar '(lambda (n) (* t0 n)) v)) 1e-8))
+    t0))
+
+(defun HBD:split-lines (segments / rows active output seg a b row other c d pt stations old
+                                   t0 id pts v low high x y)
+  (setq id 0)
+  (foreach seg segments
+    (setq a (car seg) b (cadr seg))
+    (cond ((equal a b 1e-8))
+          ((/= 0.0 (caddr seg)) (setq output (cons seg output)))
+          (T (setq rows (cons (list (min (car a) (car b)) (max (car a) (car b))
+                                    id a b (min (cadr a) (cadr b)) (max (cadr a) (cadr b))) rows)
+                   id (1+ id)))))
+  (setq rows (vl-sort rows '(lambda (x y)
+    (if (= (car x) (car y)) (< (nth 2 x) (nth 2 y)) (< (car x) (car y))))))
+  (foreach row rows
+    (setq active (vl-remove-if '(lambda (x) (< (cadr x) (- (car row) 1e-8))) active)
+          a (nth 3 row) b (nth 4 row))
+    (foreach other active
+      (if (and (<= (nth 5 row) (+ (nth 6 other) 1e-8)) (<= (nth 5 other) (+ (nth 6 row) 1e-8))
+               (equal (caddr a) (caddr (nth 3 other)) 1e-8))
+        (progn
+          (setq c (nth 3 other) d (nth 4 other) pt (inters a b c d T))
+          (foreach x (list row other)
+            (setq low (nth 3 x) high (nth 4 x) old (assoc (nth 2 x) stations)
+                  pts (cdr old))
+            (foreach y (if pt (list pt) (if (= (nth 2 x) (nth 2 row)) (list c d) (list a b)))
+              (if (setq t0 (HBD:line-station y low high))
+                (setq pts (cons t0 pts))))
+            (if pts (if old (setq stations (subst (cons (car old) pts) old stations))
+                      (setq stations (cons (cons (nth 2 x) pts) stations))))))))
+    (setq active (cons row active)))
+  (foreach row rows
+    (setq a (nth 3 row) b (nth 4 row) v (mapcar '- b a) low a)
+    (foreach t0 (vl-sort (cons 1.0 (cdr (assoc (nth 2 row) stations))) '<)
+      (setq high (mapcar '+ a (mapcar '(lambda (n) (* t0 n)) v)))
+      (if (not (equal low high 1e-8)) (setq output (cons (list low high 0.0) output)))
+      (setq low high)))
+  output)
+
+(defun HBD:node-at (p / n)
+  (if (setq n (vl-some '(lambda (v) (if (equal p v 1e-8) v)) nodes))
+    n (progn (setq nodes (cons p nodes)) p)))
+
+(defun HBD:tangent (edge)
+  (- (angle (nth 2 edge) (nth 3 edge)) (* 2 (atan (nth 4 edge)))))
+
+(defun HBD:next-edge (edge / fan rest)
+  (setq fan (cdr (assoc (nth 3 edge) fans))
+        rest (member (assoc (cadr edge) fan) fan))
+  (if (cdr rest) (cadr rest) (car fan)))
+
+(defun HBD:face-area (edges / origin sum p q chord bulge theta edge)
+  (setq origin (nth 2 (car edges)) sum 0.0)
+  (foreach edge edges
+    (setq p (mapcar '- (nth 2 edge) origin) q (mapcar '- (nth 3 edge) origin)
+          bulge (nth 4 edge)
+          sum (+ sum (/ (- (* (car p) (cadr q)) (* (cadr p) (car q))) 2.0)))
+    (if (> (abs bulge) 1e-8)
+      (progn
+        (setq chord (distance p q) theta (* 4 (atan bulge)))
+        (setq sum (+ sum (* 0.5 (expt (/ chord (* 2 (sin (/ theta 2)))) 2)
+                                   (- theta (sin theta))))))))
+  sum)
+
+(defun HBD:preview-poly (edges / data pl p edge)
+  (foreach edge edges
+    (setq p (nth 2 edge)
+          data (cons (cons 42 (nth 4 edge)) (cons (list 10 (car p) (cadr p)) data))))
+  (setq pl (entmakex (append (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity")
+                   '(8 . "0") '(62 . 3) '(100 . "AcDbPolyline")
+                   (cons 90 (length edges)) '(70 . 1) (cons 38 (caddr (nth 2 (car edges)))))
+                   (reverse data))))
+  (if pl (setq previewTemp (cons pl previewTemp)))
+  pl)
+
+(defun HBD:scan-loops (ss / nodes fans edges visited id tails leaf opposite p q bulge forward backward item
+                          fan candidates edge walk verts pl result e raw skipped seg first segments)
+  (setq id 0 skipped 0)
+  (foreach e (HBD:ss-to-list ss)
+    (setq raw (HBD:edges-of e))
+    (if (null raw) (setq skipped (1+ skipped)))
+    (setq segments (append raw segments)))
+  (foreach seg (HBD:split-lines segments)
+      (setq p (HBD:node-at (car seg)) q (HBD:node-at (cadr seg)) bulge (caddr seg))
+      (if (and (not (equal p q)) (not (vl-some '(lambda (ed)
+               (and (equal (nth 3 ed) q) (equal (nth 4 ed) bulge 1e-10))) (cdr (assoc p fans)))))
+        (progn
+          (setq forward (list id (1+ id) p q bulge)
+                backward (list (1+ id) id q p (- bulge)) id (+ id 2)
+                edges (cons forward (cons backward edges)))
+          (foreach edge (list forward backward)
+            (setq item (assoc (nth 2 edge) fans))
+            (if item (setq fans (subst (cons (car item) (cons edge (cdr item))) item fans))
+              (setq fans (cons (list (nth 2 edge) edge) fans)))))))
+  (setq fans (mapcar '(lambda (fan)
+    (cons (car fan) (vl-sort (cdr fan) '(lambda (a b / ta tb)
+      (setq ta (rem (+ (HBD:tangent a) (* 4 pi)) (* 2 pi))
+            tb (rem (+ (HBD:tangent b) (* 4 pi)) (* 2 pi)))
+      (if (= ta tb) (< (car a) (car b)) (> ta tb)))))) fans))
+  (foreach fan fans
+    (if (= (length fan) 2) (setq previewGaps (cons (car fan) previewGaps))))
+  ;; Peel dangling branches before walking faces so a spur inside a room
+  ;; does not invalidate the closed perimeter it touches.
+  (setq tails (vl-remove-if-not '(lambda (f) (= (length f) 2)) fans))
+  (while tails
+    (setq leaf (assoc (caar tails) fans) tails (cdr tails))
+    (if (= (length leaf) 2)
+      (progn
+        (setq edge (cadr leaf) visited (cons (car edge) (cons (cadr edge) visited))
+              opposite (assoc (nth 3 edge) fans)
+              item (cons (car opposite) (vl-remove (assoc (cadr edge) (cdr opposite)) (cdr opposite)))
+              fans (subst item opposite (vl-remove leaf fans)))
+        (if (= (length item) 2) (setq tails (cons item tails))))))
+  (foreach first edges
+    (if (not (member (car first) visited))
+      (progn
+        (setq edge first walk nil verts nil)
+        (while (not (member (car edge) visited))
+          (setq visited (cons (car edge) visited) walk (cons edge walk)
+                edge (HBD:next-edge edge)))
+        (setq walk (reverse walk))
+        (if (and (= (car edge) (car first)) (> (HBD:face-area walk) 1e-12)
+                 (vl-every '(lambda (x / p) (setq p (nth 2 x))
+                   (if (not (member p verts)) (setq verts (cons p verts)))) walk)
+                 (setq pl (HBD:preview-poly walk)))
+          (setq result (cons pl result))))))
+  (if (> skipped 0) (prompt (strcat "\nBo qua " (itoa skipped) " doi tuong khac mat phang XY.")))
+  result)
+
+(defun HBD:preview-clean (/ e)
+  (foreach e previewLit (if (entget e) (redraw e 4)))
+  (foreach e previewTemp (if (entget e) (entdel e)))
+  (setq previewLit nil previewTemp nil previewGaps nil)
+  (redraw))
+
+(defun HBD:gap-marks (/ r p w)
+  (setq r (* (getvar "VIEWSIZE") 0.006))
+  (foreach w previewGaps
+    (setq p (trans w 0 1))
+    (grdraw (polar p (* 0.25 pi) r) (polar p (* 1.25 pi) r) 1)
+    (grdraw (polar p (* 0.75 pi) r) (polar p (* 1.75 pi) r) 1)))
+
+;; Each group contains its shell followed by its holes. Clicking either toggles both.
+(defun HBD:review (groups / kept group hit e pick dist nearest best limit done)
+  (setq kept groups)
+  (setq previewLit (apply 'append groups))
+  (while (not done)
+    (foreach group groups
+      (foreach e group
+        (if previewTemp (vla-put-Color (vlax-ename->vla-object e) (if (member group kept) 3 8)))
+        (redraw e (if (member group kept) 3 4))))
+    (HBD:gap-marks)
+    (setvar "ERRNO" 0)
+    (setq pick (entsel (strcat "\nDang giu " (itoa (length kept)) "/" (itoa (length groups))
+                          " vung. Bam vao vien de bo/giu, Enter de tao, Esc de huy: ")))
+    (cond
+      ((null pick) (if (/= (getvar "ERRNO") 7) (setq done T)))
+      (T
+       (setq hit (vl-some '(lambda (g) (if (member (car pick) g) g)) groups))
+       ;; The original curve can lie exactly over the preview outline.
+       (if (and (not hit) previewTemp)
+         (progn
+           (setq best nil limit (* (/ (getvar "VIEWSIZE") (cadr (getvar "SCREENSIZE")))
+                                      (+ 2 (getvar "PICKBOX"))))
+           (foreach group groups
+             (foreach e group
+               (setq nearest (vlax-curve-getClosestPointTo e (trans (cadr pick) 1 0))
+                     dist (distance nearest (trans (cadr pick) 1 0)))
+               (if (and (<= dist limit) (or (not best) (< dist best)))
+                 (setq hit group best dist))))))
+       (if hit (setq kept (if (member hit kept) (vl-remove hit kept) (cons hit kept)))))))
+  (foreach e previewLit (redraw e 4))
+  (setq previewLit nil)
+  (apply 'append kept))
+
+;; Choose the smallest enclosing shell for each loop. Intersecting loops are peers.
+(defun HBD:loop-groups (loops / groups parents e parent p area best obj sorted shell other)
+  (setq sorted (mapcar '(lambda (i) (nth i loops))
+    (vl-sort-i loops '(lambda (a b) (> (HBD:get-area a) (HBD:get-area b))))))
+  (foreach e sorted
+    (setq parent nil best nil p (vlax-curve-getStartPoint e))
+    (foreach other parents
+      (setq obj (car other) area (HBD:get-area obj))
+      (if (and (> area (HBD:get-area e)) (or (not best) (< area best))
+               (equal (caddr p) (caddr (vlax-curve-getStartPoint obj)) 1e-8)
+               (null (vlax-invoke (vlax-ename->vla-object e) 'IntersectWith
+                                  (vlax-ename->vla-object obj) 0))
+               (HBD:inside-loop p obj))
+        (setq parent other best area)))
+    (if (and parent (cdr parent))
+      (progn
+        (setq shell (assoc (car parent) groups)
+              groups (subst (append shell (list e)) shell groups))
+        (setq parents (cons (cons e nil) parents)))
+      (setq groups (cons (list e) groups) parents (cons (cons e T) parents))))
+  groups)
+
+(defun HBD:inside-loop (p e / ed a b ray hits result end)
+  (setq ed (vlax-ename->vla-object e))
+  (vla-GetBoundingBox ed 'a 'b)
+  (setq a (vlax-safearray->list a) b (vlax-safearray->list b))
+  (if (and (< (car a) (car p) (car b)) (< (cadr a) (cadr p) (cadr b)))
+    (progn
+      (setq end (polar p 0.317 (+ 1.0 (* 2 (distance a b))))
+            ray (entmakex (list '(0 . "LINE") '(8 . "0") (cons 10 p) (cons 11 end))))
+      (if ray
+        (progn
+          (setq previewTemp (cons ray previewTemp)
+                hits (vlax-invoke ed 'IntersectWith (vlax-ename->vla-object ray) 0)
+                result (= 1 (rem (/ (length hits) 3) 2)))
+          (entdel ray)
+          (setq previewTemp (cdr previewTemp)))))
+  )
+  result)
+
+(defun HBD:scan-review (/ ss loops kept groups ed outputs copy e)
+  (prompt "\nQuet chon LINE, ARC, CIRCLE va LWPOLYLINE de tim vung kin: ")
+  (if (setq ss (ssget '((0 . "LINE,ARC,CIRCLE,LWPOLYLINE"))))
+    (progn
+      (setq loops (HBD:scan-loops ss))
+      (if previewGaps
+        (prompt (strcat "\nDau net ho: " (itoa (length previewGaps)) " (dau X do).")))
+      (if loops
+        (progn
+          (setq groups (HBD:loop-groups loops) kept (HBD:review groups))
+          (if kept
+            (progn
+              (HBD:ensure-layer *HBD:target-layer* 7 "Continuous")
+              (foreach e kept
+                (setq ed (entget e)
+                      ed (vl-remove-if '(lambda (v) (member (car v) '(-1 5 330 62))) ed)
+                      copy (entmakex (subst (cons 8 *HBD:target-layer*) (assoc 8 ed) ed)))
+                (if copy (setq outputs (cons copy outputs) previewTemp (cons copy previewTemp))
+                  (exit)))
+              (foreach e outputs (setq previewTemp (vl-remove e previewTemp)))
+              (prompt (strcat "\nDa tao " (itoa (length outputs)) " duong bao tren " *HBD:target-layer* ".")))))
+        (progn (HBD:gap-marks) (getstring "\nChua tim thay vung kin. Enter de ket thuc.")))))
+  (HBD:preview-clean))
+
 (defun c:HBD (/ oldCmdecho oldOsmode oldClayer oldHp *error* doc undoStarted entInitial
                 ssSel preSel selRes optKey hEntClick opt entMau edMau patMau layMau colInfoMau
                 ssMau sampleList s matched
-                ssCandidates idx cand edC bbMau bbC sameNear loop
+                ssCandidates idx cand edC loop
                 hatchList totalHatches totalBounds i hEnt
-                createdEnts allCreated finalBounds e bEnt)
+                createdEnts allCreated finalBounds e bEnt preserveLoops previewTemp previewGaps previewLit scanMode reviewed)
 
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
   (setq oldCmdecho (HBD:getvar-safe "CMDECHO"))
@@ -1133,6 +1424,7 @@
 
   ;; Ham xu ly khi co loi hoac nguoi dung huy lenh (ESC)
   (defun *error* (msg)
+    (HBD:preview-clean)
     (if undoStarted
       (progn
         ;; Quet don sach se bat ky Region hoac Spline rac nao truoc khi ket thuc
@@ -1162,11 +1454,11 @@
       ;; Menu lua chon linh hoat: Click truc tiep 1 Hatch, nhap Option M/T/J/D/L, hoac an Enter de quet chon
       (setq loop T)
       (while loop
-        (initget 128 "M T J D L m t j d l")
+        (initget 128 "M V T J D L m v t j d l")
         (setq selRes
           (entsel
             (strcat
-              (TGIRR:STR "HBD_N_HBD_CLICK_CHON_1_HATCH_HOA")
+              "\n[V = Quet vung kin] " (TGIRR:STR "HBD_N_HBD_CLICK_CHON_1_HATCH_HOA")
               (if *HBD:union-bounds* (TGIRR:STR "HBD_BAT") (TGIRR:STR "HBD_TAT"))
               (TGIRR:STR "HBD_J_DAO")
               (if *HBD:outer-only* (TGIRR:STR "HBD_CHI_NGOAI") (TGIRR:STR "HBD_CA_DAO"))
@@ -1221,6 +1513,7 @@
           ;; 6. Tuy chon M: Chon theo hatch mau (Layer, Pattern va Mau sac)
           ;;    Cho phep CLICK 1 hatch hoac QUET CHON (window/crossing) NHIEU hatch mau.
           ;;    Dung ssget thay cho entsel vi entsel KHONG ho tro quet chon nhieu doi tuong.
+          ((= optKey "V") (setq scanMode T loop nil))
           ((= optKey "M")
             (prompt (TGIRR:STR "HBD_NCHON_HATCH_MAU_CLICK_1_CAI_"))
             (setq ssMau (ssget '((0 . "HATCH"))))
@@ -1233,12 +1526,7 @@
                   (setq entMau (ssname ssMau idx)
                         edMau  (entget entMau))
                   (setq sampleList
-                    (cons (list entMau
-                                (cdr (assoc 8 edMau))
-                                (cdr (assoc 2 edMau))
-                                (HBD:get-color-info entMau)
-                                (HBD:get-bbox entMau))
-                          sampleList))
+                    (cons (cons entMau (HBD:sample-key entMau)) sampleList))
                   (setq idx (1+ idx)))
                 (setq sampleList (reverse sampleList))
                 (prompt
@@ -1252,55 +1540,26 @@
                       (ssget "_X"
                         (list
                           '(0 . "HATCH")
-                          (cons 410 (getvar "CTAB")))))
-                    (if (not ssCandidates)
-                      (setq ssCandidates (ssget "_X" '((0 . "HATCH")))))))
+                          (cons 410 (getvar "CTAB")))))))
 
                 (setq ssSel (ssadd))
-                ;; Luon giu lai tat ca hatch mau da chon
-                (foreach s sampleList
-                  (if (and (car s) (entget (car s)))
-                    (ssadd (car s) ssSel)))
-
                 (if ssCandidates
                   (progn
                     (setq idx 0)
                     (while (< idx (sslength ssCandidates))
                       (setq cand (ssname ssCandidates idx)
-                            edC  (entget cand)
-                            layC (cdr (assoc 8 edC))
-                            patC (cdr (assoc 2 edC))
-                            colC (HBD:get-color-info cand)
-                            bbC  (HBD:get-bbox cand)
-                            matched nil)
-                      ;; So khop voi BAT KY hatch mau nao da chon
-                      (foreach s sampleList
-                        (if (not matched)
-                          (progn
-                            (setq layMau     (cadr s)
-                                  patMau     (caddr s)
-                                  colInfoMau (cadddr s)
-                                  bbMau      (nth 4 s)
-                                  sameLay (= (strcase layC) (strcase layMau))
-                                  samePat (HBD:pattern-match-p patC patMau)
-                                  sameCol (HBD:colors-match-p colC colInfoMau)
-                                  sameNear (and sameCol bbMau bbC
-                                                 (HBD:bbox-overlap-p bbMau bbC))
-                                  isGenericLay (or (= (strcase layMau) "0")
-                                                   (= (strcase layMau) "DEFPOINTS")
-                                                   (= (strcase layMau) "HATCH")))
-                            (if (or
-                                  (and sameCol samePat)
-                                  sameNear
-                                  (and sameLay (not isGenericLay) samePat)
-                                  (and sameLay (not isGenericLay) sameCol))
-                              (setq matched T)))))
+                            edC (HBD:sample-key cand)
+                            matched (vl-some '(lambda (s) (HBD:sample-match-p edC (cdr s))) sampleList))
                       (if matched (ssadd cand ssSel))
                       (setq idx (1+ idx)))))
 
                 (prompt
                   (strcat (TGIRR:STR "HBD_NTGIRR_HBD_DA_CHON") (itoa (sslength ssSel))
                           (TGIRR:STR "HBD_HATCH_PHU_HOP_VOI") (itoa (length sampleList)) (TGIRR:STR "HBD_MAU")))
+                (if (> (sslength ssSel) 0)
+                  (progn
+                    (setq reviewed (HBD:review (mapcar 'list (HBD:ss-to-list ssSel))))
+                    (setq ssSel (HBD:list-to-ss reviewed))))
                 (setq loop nil))
               (prompt (TGIRR:STR "HBD_NCHUA_CHON_HATCH_MAU_NAO"))))
 
@@ -1321,6 +1580,14 @@
             (setq loop nil))))))
 
   ;; Kiem tra ket qua tap chon
+  (if scanMode
+    (progn
+      (vla-StartUndoMark doc)
+      (setq undoStarted T)
+      (HBD:scan-review)
+      (vla-EndUndoMark doc)
+      (setq undoStarted nil)
+      (HBD:setvar-safe "CMDECHO" oldCmdecho))
   (if (or (not ssSel) (= (sslength ssSel) 0))
     (progn
       (prompt (TGIRR:STR "HBD_NKHONG_CO_DOI_TUONG_HATCH_NA"))
@@ -1350,17 +1617,19 @@
       (setq allCreated '())
       (foreach hEnt hatchList
         (setq createdEnts (HBD:generate-boundary-single hEnt))
+        (if (and (not *HBD:outer-only*) (> (length createdEnts) 1))
+          (setq preserveLoops T))
+        (if (and *HBD:outer-only* (> (length createdEnts) 1))
+          (setq createdEnts (HBD:filter-outer-only createdEnts)))
         (if createdEnts
           (setq allCreated (append allCreated createdEnts))))
 
       ;; Neu nguoi dung bat hop nhat (UNION) va co nhieu hon 1 duong bao
-      (if (and *HBD:union-bounds* (> (length allCreated) 1))
+      (if (and *HBD:union-bounds* preserveLoops)
+        (prompt "\nHBD: Giu cac vong bien rieng vi tap chon co Hatch nhieu vong. Khong UNION de tranh lap lo."))
+      (if (and *HBD:union-bounds* (not preserveLoops) (> (length allCreated) 1))
         (setq finalBounds (HBD:union-polylines allCreated))
         (setq finalBounds (HBD:clean-all-to-polylines allCreated)))
-
-      ;; Neu chon Outer-only (chi loai bo lo dao khoet ben trong, giu nguyen cac mang co doc lap)
-      (if (and *HBD:outer-only* (> (length finalBounds) 1))
-        (setq finalBounds (HBD:filter-outer-only finalBounds)))
 
       ;; Gan Layer dich va mau ByLayer cho cac duong bao sinh ra
       ;; Chi giu 100% LWPOLYLINE / POLYLINE khep kin
@@ -1412,7 +1681,7 @@
           (TGIRR:STR "HBD_N_CHE_DO_BAO") (if *HBD:outer-only* (TGIRR:STR "HBD_CHI_LAY_BAO_NGOAI_BO_LO_DAO") (TGIRR:STR "HBD_GIU_CA_BAO_NGOAI_VA_DAO"))
           (TGIRR:STR "HBD_N_DINH_DANG_KET_QUA_100_LWPO")
           "\n======================================================="))
-      (princ))))
+      (princ)))))
 
 ;;; ==========================================================================
 ;;; LENH JH (JOIN HATCH): Gop cac Hatch phan manh giap nhau thanh 1 Hatch duy nhat

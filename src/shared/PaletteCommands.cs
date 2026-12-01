@@ -1,21 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Windows.Threading;
-using Autodesk.AutoCAD.Windows;
 
 namespace Tgirrr.CadLisp {
- /// <summary>
- /// AutoCAD dung truc tiep file nay; scripts\port-config.ps1 thay host name khi
- /// sinh src\zwcad va src\gscad.
- /// KHONG sua tay hai ban da port - chung la dau ra cua file nguon nay.
- /// </summary>
- internal static class CadHost {
-  internal const string Name = "AutoCAD";
-
-  /// <summary>Lenh nap lai toan bo Lisp + plugin .NET cua TGIRR.</summary>
-  internal const string ReloadCommand = "TGIRRLOAD";
- }
-
  /// <summary>
  /// Gui lenh xuong command line cua CAD tu palette.
  /// keepSelection = true giu pickset dang co (lenh kieu "chon truoc roi bam nut");
@@ -24,7 +10,7 @@ namespace Tgirrr.CadLisp {
  internal static class ToolRunner {
   internal static bool Run(string cmd, bool keepSelection) {
    try {
-    var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+    var doc = CadApp.DocumentManager.MdiActiveDocument;
     if (doc == null) return false;
     doc.SendStringToExecute((keepSelection ? "" : "\x1b\x1b") + cmd + " ", true, false, false);
     return true;
@@ -34,66 +20,9 @@ namespace Tgirrr.CadLisp {
   /// <summary>In dong bao ra command line thay vi im lang khi loi (F8).</summary>
   internal static void Notify(string message) {
    try {
-    var ed = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument?.Editor;
+    var ed = CadApp.DocumentManager.MdiActiveDocument?.Editor;
     if (ed != null) ed.WriteMessage("\n[TGIRR] " + message + "\n");
    } catch { }
-  }
- }
-
- /// <summary>
- /// Danh sach lenh da ghim ★ - mot nguon that cho palette chinh va palette Quick Tools.
- /// Moi thay doi deu bao cho ca hai view nen ★ khong the lech nhau (F3).
- /// Lenh bi doi ten/xa se bi prune ngay luc doc (F8).
- /// </summary>
- internal static class PinService {
-  static readonly List<string> Pins = LoadPins();
-
-  internal static event Action Changed = delegate { };
-
-  static Func<string, bool> Known {
-   get { return delegate(string id) { return TgToolCatalog.Find(id) != null; }; }
-  }
-
-  static List<string> LoadPins() {
-   try {
-    List<string> pins = PinStore.Load();
-    List<string> pruned = PinStore.Pruned(pins, Known);
-    if (pruned.Count != pins.Count) {
-     PinStore.Save(pruned);
-     return pruned;
-    }
-    return pins;
-   } catch (Exception ex) {
-    ToolRunner.Notify("Loi doc danh sach lenh da ghim: " + ex.Message);
-    return new List<string>();
-   }
-  }
-
-  internal static int Count { get { lock (Pins) return Pins.Count; } }
-
-  internal static bool Contains(string id) { lock (Pins) return Pins.Contains(id); }
-
-  /// <summary>Lenh da ghim, con ton tai va duoc host dang chay ho tro, theo thu tu ghim.</summary>
-  internal static List<TgToolInfo> PinnedTools() {
-   var list = new List<TgToolInfo>();
-   lock (Pins) {
-    foreach (string id in Pins) {
-     TgToolInfo t = TgToolCatalog.Find(id);
-     if (t != null && t.Supports(CadHost.Name) && LoadSettingsStore.IsEnabled(t.Id)) list.Add(t);
-    }
-   }
-   return list;
-  }
-
-  internal static bool Toggle(string id) {
-   bool now;
-   lock (Pins) {
-    if (Pins.Contains(id)) { Pins.Remove(id); now = false; }
-    else { Pins.Add(id); now = true; }
-    PinStore.Save(Pins);
-   }
-   Changed();
-   return now;
   }
  }
 
@@ -106,7 +35,7 @@ namespace Tgirrr.CadLisp {
  internal sealed class PaletteGeometryKeeper {
   const int MaxSize = 4000;
 
-  readonly PaletteSet ps;
+  readonly CadWin.PaletteSet ps;
   readonly string fileName;
   readonly int defW, defH, minW, minH;
   readonly Dispatcher ui;
@@ -117,7 +46,7 @@ namespace Tgirrr.CadLisp {
   int echoW, echoH;
   DispatcherTimer settle, debounce;
 
-  internal PaletteGeometryKeeper(PaletteSet paletteSet, string file,
+  internal PaletteGeometryKeeper(CadWin.PaletteSet paletteSet, string file,
    int defaultW, int defaultHeight, int minimumW, int minimumH) {
    ps = paletteSet;
    fileName = file;
@@ -133,9 +62,9 @@ namespace Tgirrr.CadLisp {
   internal void ApplyAndAttach() {
    bool docked = false;
    if (hadSaved && !saved.IsFloating) {
-    try { ps.Dock = (DockSides)saved.Dock; docked = true; } catch { }
+    try { ps.Dock = (CadWin.DockSides)saved.Dock; docked = true; } catch { }
    }
-   if (!docked) { try { ps.Dock = DockSides.None; } catch { } }
+   if (!docked) { try { ps.Dock = CadWin.DockSides.None; } catch { } }
    SetSizeClamped(saved.Width, saved.Height);
    if (hadSaved && saved.IsFloating && IsOnScreen(saved.X, saved.Y)) {
     try { ps.Location = new System.Drawing.Point(saved.X, saved.Y); } catch { }
@@ -146,7 +75,7 @@ namespace Tgirrr.CadLisp {
    ps.PaletteSetMoved += (s, e) => QueuePersist();
    ps.Saving += (s, e) => QueuePersist();
    ps.StateChanged += (s, e) => {
-    if (e.NewState == StateEventIndex.Hide) QueuePersist();
+    if (e.NewState == CadWin.StateEventIndex.Hide) QueuePersist();
    };
   }
 
@@ -268,98 +197,29 @@ namespace Tgirrr.CadLisp {
  }
 
  /// <summary>
- /// Lenh TGIRRQUICK + palette Quick Tools RIENG (PaletteSet dockable doc lap),
- /// chua cac nut da ghim ★: tu mo khi co nut ghim, tu an khi bo ghim het.
- /// Geometry nho rieng %APPDATA%\TGIRR\quick-palette-state.txt.
- /// </summary>
- public sealed class QuickPalette {
-  static PaletteSet _qp;
-  static PaletteGeometryKeeper _keeper;
-  static readonly Guid QuickId = new Guid("1145a3fb-7c83-4b0c-b912-bf702981fc3b");
-
-  static QuickPalette() {
-   // Ghi/bo ghi tu dau nao (palette chinh hay Quick Tools) cung chay qua day.
-   PinService.Changed += OnPinsChanged;
-  }
-
-  [Autodesk.AutoCAD.Runtime.CommandMethod("TGIRRQUICK")]
-  public void Toggle() {
-   try {
-    if (PinService.Count == 0) {
-     ToolRunner.Notify("Quick Tools dang trong - mo palette TGIRR CAD (TGIRRPALETTE) roi bam ★ o nut cong cu de ghim vao day.");
-    }
-    if (_qp == null) { Create(); return; }
-    if (_qp.Visible) _keeper.PersistNow();
-    _qp.Visible = !_qp.Visible;
-   } catch (Exception ex) {
-    ToolRunner.Notify("Loi bat/tat Quick Tools: " + ex.Message);
-   }
-  }
-
-  /// <summary>Goi khi palette chinh mo: da co nut ghim thi mo Quick Tools theo.</summary>
-  internal static void EnsureSynced() {
-   try {
-    if (PinService.Count > 0 && _qp == null) Create();
-   } catch (Exception ex) {
-    ToolRunner.Notify("Loi dong bo Quick Tools: " + ex.Message);
-   }
-  }
-
-  static void Create() {
-   _qp = new PaletteSet("TGIRR QUICK TOOLS", QuickId);
-   _qp.Style = PaletteSetStyles.ShowAutoHideButton |
-               PaletteSetStyles.ShowCloseButton |
-               PaletteSetStyles.ShowPropertiesMenu |
-               PaletteSetStyles.Snappable;
-   _qp.DockEnabled = DockSides.Left | DockSides.Right | DockSides.Top | DockSides.Bottom;
-   _qp.MinimumSize = new System.Drawing.Size(150, 64);
-   _keeper = new PaletteGeometryKeeper(_qp, "quick-palette-state.txt", 300, 130, 150, 64);
-   _keeper.ApplyAndAttach();
-   _qp.AddVisual("Quick Tools", new QuickToolsContent());
-   _qp.Visible = true;
-   _keeper.PostShow();
-  }
-
-  static void OnPinsChanged() {
-   try {
-    if (PinService.Count == 0) {
-     if (_qp != null) _qp.Visible = false;
-     return;
-    }
-    if (_qp == null) Create();
-    else _qp.Visible = true;
-   } catch (Exception ex) {
-    ToolRunner.Notify("Loi cap nhat Quick Tools: " + ex.Message);
-   }
-  }
- }
-
- /// <summary>
  /// Lenh TGIRRPALETTE: bat/tat bang cong cu TGIRR CAD (palette chinh).
  /// </summary>
  public sealed class PaletteCommands {
-  static PaletteSet _ps;
+  static CadWin.PaletteSet _ps;
   static PaletteGeometryKeeper _keeper;
   static readonly Guid PaletteId = new Guid("2f042a7d-9d46-4a97-9d93-41cdf4f74085");
 
-  [Autodesk.AutoCAD.Runtime.CommandMethod("TGIRRPALETTE")]
+  [CadRt.CommandMethod("TGIRRPALETTE")]
   public void Show() {
    try {
     if (_ps == null) {
-     _ps = new PaletteSet("TGIRR CAD", PaletteId);
-     _ps.Style = PaletteSetStyles.ShowAutoHideButton |
-                 PaletteSetStyles.ShowCloseButton |
-                 PaletteSetStyles.ShowPropertiesMenu |
-                 PaletteSetStyles.Snappable;
-     _ps.DockEnabled = DockSides.Left | DockSides.Right | DockSides.Top | DockSides.Bottom;
+     _ps = new CadWin.PaletteSet("TGIRR CAD", PaletteId);
+     _ps.Style = CadWin.PaletteSetStyles.ShowAutoHideButton |
+                 CadWin.PaletteSetStyles.ShowCloseButton |
+                 CadWin.PaletteSetStyles.ShowPropertiesMenu |
+                 CadWin.PaletteSetStyles.Snappable;
+     _ps.DockEnabled = CadWin.DockSides.Left | CadWin.DockSides.Right | CadWin.DockSides.Top | CadWin.DockSides.Bottom;
      _ps.MinimumSize = new System.Drawing.Size(260, 300);
      _keeper = new PaletteGeometryKeeper(_ps, "palette-state.txt", 320, 520, 260, 300);
      _keeper.ApplyAndAttach();
      _ps.AddVisual("TGIRR CAD", new PaletteContent());
      _ps.Visible = true;
      _keeper.PostShow();
-     // Quick Tools (palette doc lap): tu mo neu phien truoc da co nut ghim.
-     QuickPalette.EnsureSynced();
     } else {
      if (_ps.Visible) _keeper.PersistNow();
      _ps.Visible = !_ps.Visible;
@@ -376,11 +236,11 @@ namespace Tgirrr.CadLisp {
  /// Cau hinh luu o %APPDATA%\TGIRR\load-settings.txt; TGIRRLoader*.lsp doc file nay.
  /// </summary>
  public sealed class SettingsCommands {
-  [Autodesk.AutoCAD.Runtime.CommandMethod("TGIRRSETTINGS")]
+  [CadRt.CommandMethod("TGIRRSETTINGS")]
   public void Show() {
    try {
     var window = new LoadSettingsWindow();
-    if (Autodesk.AutoCAD.ApplicationServices.Application.ShowModalWindow(window) != true) return;
+    if (CadApp.ShowModalWindow(window) != true) return;
     ToolRunner.Notify("Cai dat nap lenh da duoc luu. Go TGIRRLOAD (hoac khoi dong lai CAD) de ap dung.");
    } catch (Exception ex) {
     ToolRunner.Notify("Loi mo cai dat nap LISP: " + ex.Message);

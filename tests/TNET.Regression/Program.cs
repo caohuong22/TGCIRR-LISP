@@ -54,6 +54,10 @@ class Tests {
    Check("roundtrip numbers", Math.Abs(read.Dash - 2.5) < 1e-9 && Math.Abs(read.Before - 1.25) < 1e-9 && Math.Abs(read.Y - 0.5) < 1e-9 && Math.Abs(read.Scale - 0.8) < 1e-9 && Math.Abs(read.After - 3) < 1e-9);
    Check("roundtrip source path", read.SourcePath == roundtrip);
 
+   Check("fit exact cycles", LinetypeFit.Propose(30, 5, 2) == 2);
+   Check("fit nearest cycle", Math.Abs(LinetypeFit.Propose(28, 5, 2).Value - 28.0 / 15) < 1e-10);
+   Check("fit short line", !LinetypeFit.Propose(9, 5, 2).HasValue);
+   Check("fit continuous", !LinetypeFit.Propose(30, 0, 2).HasValue);
    Console.WriteLine($"TNET regression: {passed} tests passed.");
   } finally {
    try { Directory.Delete(dir, true); } catch (Exception) { }

@@ -8,19 +8,19 @@
 (vl-load-com)
 ;; Tu dong tim va nap TGIRRSTRINGS.lsp neu chua co
 (defun TGIRR:ENSURE-STRINGS (/ f)
-  (if (or (not (boundp '*TGIRR:STRINGS*')) (null *TGIRR:STRINGS*))
+  (if (or (not (boundp '*TGIRR:STRINGS*)) (null *TGIRR:STRINGS*))
     (progn
       (setq f (findfile "TGIRRSTRINGS.lsp"))
       (if (not f)
         (if (setq f (findfile "TGIRRCOMMANDS.lsp"))
-          (setq f (strcat (vl-filename-directory f) "\TGIRRSTRINGS.lsp"))))
+          (setq f (strcat (vl-filename-directory f) "\\TGIRRSTRINGS.lsp"))))
       (if (and f (findfile f))
         (vl-catch-all-apply 'load (list f))))))
 (TGIRR:ENSURE-STRINGS)
 (if (not TGIRR:STR)
   (defun TGIRR:STR (key / pair)
     (TGIRR:ENSURE-STRINGS)
-    (if (and (boundp '*TGIRR:STRINGS*') *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
+    (if (and (boundp '*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))
       (cdr pair)
       key)))
 

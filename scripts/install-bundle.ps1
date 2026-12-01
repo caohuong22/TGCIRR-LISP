@@ -208,7 +208,7 @@ foreach ($spec in @(
     Write-Host ("CAI DAT {0} THANH CONG" -f $spec.Label) -ForegroundColor Green
     Write-Host ("  Thu muc: {0}" -f $target) -ForegroundColor White
     Write-Host ("  1. Mo {0}, go APPLOAD va them {1} vao Startup Suite (1 lan)." -f $spec.Label, $spec.Loader) -ForegroundColor White
-    Write-Host '  2. Go TGIRRLOAD de nap day du - bang Palette TGIRRPALETTE tu mo.' -ForegroundColor White
+    Write-Host '  2. Go TGIRRLOAD de nap day du, sau do go TGIRRPALETTE de mo bang cong cu.' -ForegroundColor White
     Write-Host '  3. Tuy chon: MENULOAD file TGIRR_CAD.mnu de co menu keo xuong.' -ForegroundColor White
     Write-Host ''
 }

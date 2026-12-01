@@ -15,6 +15,11 @@ class Tests {
   Check("standard colors are ACI", LayerSetService.Standard.All(x => { int aci; return int.TryParse(x.Color, out aci) && aci >= 1 && aci <= 255; }));
   Check("standard linetypes", LayerSetService.Standard.All(x => x.Linetype == "Continuous"));
 
+  Check("empty library shows all standard templates", LayerSetService.LibraryTemplates(new LayerEntry[0]).SequenceEqual(LayerSetService.Standard));
+  var personal = new LayerEntry("tg-drip", "2", "DASHED");
+  var catalog = LayerSetService.LibraryTemplates(new[]{personal, new LayerEntry("MY-PIPE","3","Continuous")});
+  Check("personal override and extra template visible", catalog.Count == 25 && catalog.Contains(personal) && catalog.Any(x => x.Name == "MY-PIPE"));
+
   // --- Mau ACI ---
   Check("color 34", LayerSetService.NormalizeColor("34") == "34");
   Check("color trims", LayerSetService.NormalizeColor(" 42 ") == "42");
@@ -40,6 +45,11 @@ class Tests {
   Check("format/parse roundtrip", back.Count == 2 && back[1].Name == "CO NGOAC \"X\"" && back[1].Color == "2");
   Check("format skips empty names", LayerSetService.Format(new[] { new LayerEntry("", "7", "Continuous"), new LayerEntry("OK", "7", "Continuous") }) == "(\"OK\" \"7\" \"Continuous\")");
   Check("format null", LayerSetService.Format(null) == "");
+
+  var custom = new LayerEntry("Ống", "#12ABF0", "PIPE", @"D:\Thư viện\ống.lin");
+  var restored = LayerSetService.Parse(LayerSetService.Format(new[]{custom})).Single();
+  Check("custom source and RGB survive roundtrip", restored.Source == custom.Source && restored.Color == custom.Color);
+  Check("legacy entry has no source", one[0].Source == "");
 
   // --- Total length ---
   Check("sum empty", TotalLengthService.Sum(new double[0]) == 0);

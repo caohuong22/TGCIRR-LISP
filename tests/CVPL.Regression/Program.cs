@@ -79,6 +79,46 @@ class Tests {
   Check("join outside tolerance", PolylineGeometry.Join(new[] { gap, PolylineGeometry.Line(P(10.001, 0), P(20, 0)) }, 1e-6).Count == 2);
 
   Check("join ignores short pieces", PolylineGeometry.Join(new[] { PolylineGeometry.Line(P(0, 0), P(0, 0)), a }, 1e-6).Count == 1);
+  var zeroJoin = PolylineGeometry.Join(new[] { PolylineGeometry.Line(P(0, 0), P(0, 0)), a }, 1e-6);
+  Check("join drops zero-length piece", zeroJoin.Count == 1 && zeroJoin[0].Points.Count == 2);
+
+  // --- Join hai phia: khong phu thuoc thu tu manh (REGION explode co the tra manh xao tron) ---
+  var shuffledSquare = new[] {
+   PolylineGeometry.Line(P(10, 10), P(0, 10)),
+   PolylineGeometry.Line(P(0, 0), P(10, 0)),
+   PolylineGeometry.Line(P(0, 10), P(0, 0)),
+   PolylineGeometry.Line(P(10, 0), P(10, 10))
+  };
+  var shuffledClosed = PolylineGeometry.Join(shuffledSquare, 1e-6);
+  Check("join shuffled order closes loop", shuffledClosed.Count == 1 && shuffledClosed[0].Closed && shuffledClosed[0].Points.Count == 4);
+
+  var scrambledOpen = PolylineGeometry.Join(new[] {
+   PolylineGeometry.Line(P(20, 0), P(30, 0)),
+   PolylineGeometry.Line(P(0, 0), P(10, 0)),
+   PolylineGeometry.Line(P(10, 0), P(20, 0)) }, 1e-6);
+  Check("join scrambled open chain", scrambledOpen.Count == 1 && scrambledOpen[0].Points.Count == 4
+   && Near(scrambledOpen[0].Points[0].X, 0) && Near(scrambledOpen[0].Points[3].X, 30));
+
+  // Manh dau tien nam giua chuoi: phai noi nguoc ve dau (prepend).
+  var mid = PolylineGeometry.Line(P(10, 0), P(20, 0));
+  var prepended = PolylineGeometry.Join(new[] { mid, PolylineGeometry.Line(P(0, 0), P(10, 0)) }, 1e-6);
+  Check("join prepends head piece", prepended.Count == 1 && prepended[0].Points.Count == 3
+   && Near(prepended[0].Points[0].X, 0) && Near(prepended[0].Points[2].X, 20));
+
+  var prependedRev = PolylineGeometry.Join(new[] { mid, PolylineGeometry.Line(P(10, 0), P(0, 0)) }, 1e-6);
+  Check("join prepends reversed piece", prependedRev.Count == 1 && prependedRev[0].Points.Count == 3
+   && Near(prependedRev[0].Points[0].X, 0) && Near(prependedRev[0].Points[2].X, 20));
+
+  // Bulge giu dung dau khi noi vao dau chuoi.
+  var arcHead = PolylineGeometry.FromVertices(new[] { P(0, 0), P(10, 0) }, new[] { 0.5 }, false, 0);
+  var arcPrepend = PolylineGeometry.Join(new[] { mid, arcHead }, 1e-6);
+  Check("prepend keeps bulge sign", arcPrepend.Count == 1 && arcPrepend[0].Bulges.Count == 2
+   && Math.Abs(arcPrepend[0].Bulges[0] - 0.5) < 1e-9 && Math.Abs(arcPrepend[0].Bulges[1]) < 1e-9);
+
+  var arcHeadRev = PolylineGeometry.FromVertices(new[] { P(10, 0), P(0, 0) }, new[] { 0.5 }, false, 0);
+  var arcPrependRev = PolylineGeometry.Join(new[] { mid, arcHeadRev }, 1e-6);
+  Check("prepend reversed flips bulge", arcPrependRev.Count == 1 && arcPrependRev[0].Bulges.Count == 2
+   && Math.Abs(arcPrependRev[0].Bulges[0] + 0.5) < 1e-9 && Math.Abs(arcPrependRev[0].Bulges[1]) < 1e-9);
 
   // --- FromVertices padding ---
   var padded = PolylineGeometry.FromVertices(new[] { P(0, 0), P(1, 1) }, null, false, 0);

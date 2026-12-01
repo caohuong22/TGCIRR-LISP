@@ -7,8 +7,6 @@ namespace Tgirrr.CadLisp {
  /// <summary>
  /// Toan bo trang thai giao dien TGIRR nam trong %APPDATA%\TGIRR\:
  ///   palette-state.txt        geometry palette chinh  ("v1 dock x y w h")
- ///   quick-palette-state.txt  geometry palette Quick   ("v1 dock x y w h")
- ///   quick-tools.txt          danh sach lenh da ghim   ("v1 CMD|CMD")
  ///   palette-layout.txt       nhom dang thu gon       ("v1 collapsed=KEY,KEY")
  /// File duoc ghi atomic (temp + replace) nen khong bao gio roi trang thai doi.
  /// Chi dung System.* -> dung chung cho moi host va test duoc khong can CAD.
@@ -94,41 +92,6 @@ namespace Tgirrr.CadLisp {
 
   internal void AssignFrom(PaletteGeometry other) {
    Dock = other.Dock; X = other.X; Y = other.Y; Width = other.Width; Height = other.Height;
-  }
- }
-
- /// <summary>Cac lenh da ghim len palette Quick Tools (thu tu = thu tu ghim).</summary>
- internal static class PinStore {
-  internal const string FileName = "quick-tools.txt";
-
-  internal static List<string> Load() {
-   var list = new List<string>();
-   string raw = PaletteStorage.ReadText(FileName);
-   if (raw == null) return list;
-   try {
-    if (!raw.StartsWith("v1 ")) return list;
-    foreach (string s in raw.Substring(3).Split('|')) {
-     string t = s.Trim();
-     if (t.Length > 0 && !list.Contains(t)) list.Add(t);
-    }
-   } catch { }
-   return list;
-  }
-
-  /// <summary>Loai bo lenh khong con trong catalog (rung khi command bi doi/xa), khong doi thu tu.</summary>
-  internal static List<string> Pruned(List<string> pins, Func<string, bool> stillExists) {
-   var list = new List<string>();
-   if (pins == null) return list;
-   foreach (string cmd in pins) {
-    if (cmd == null || cmd.Length == 0) continue;
-    if (!list.Contains(cmd) && stillExists(cmd)) list.Add(cmd);
-   }
-   return list;
-  }
-
-  internal static bool Save(IEnumerable<string> pins) {
-   var list = new List<string>(pins);
-   return PaletteStorage.TryWriteText(FileName, "v1 " + string.Join("|", list.ToArray()));
   }
  }
 

@@ -1,8 +1,22 @@
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  public sealed class CopySequenceCommands {
@@ -12,7 +26,7 @@ namespace Tgirrr.CadLisp {
   // hết các bản đã đặt trong lần chạy, dù người dùng thoát bằng Enter hay Esc.
   [CommandMethod("TGIRRCPLUS")]
   public void CPlus() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    Editor ed = doc.Editor;
 
@@ -44,7 +58,7 @@ namespace Tgirrr.CadLisp {
 
    // Bước 2: hộp thoại quy luật tăng.
    var window = new CopySequenceWindow(target.Original, target.Kind);
-   if (Application.ShowModalWindow(window) != true) return;
+   if (CadApp.ShowModalWindow(window) != true) return;
    SequenceSettings settings = window.Settings;
    if (settings == null) return;
 

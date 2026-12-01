@@ -1,7 +1,15 @@
 using System;
 using System.Collections.Generic;
+#if AUTOCAD
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+#elif ZWCAD
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+#elif GSTARCAD
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.Geometry;
+#endif
 
 namespace Tgirrr.CadLisp {
   /// <summary>

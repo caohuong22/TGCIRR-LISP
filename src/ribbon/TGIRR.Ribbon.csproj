@@ -4,6 +4,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>Tgirrr.CadLisp</RootNamespace>
     <AssemblyName>TGIRR.Ribbon</AssemblyName>
+    <DefineConstants>$(DefineConstants);AUTOCAD</DefineConstants>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
@@ -32,19 +33,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\shared\CadCompat.cs" Link="CadCompat.cs" />
     <!-- Danh muc lenh sinh tu src/catalog/tools.json (scripts/gen-catalog.ps1).
          Namespace cua no la Tgirrr.CadLisp nen Ribbon dung chung metadata tooltip/nut. -->
     <Compile Include="..\shared\ToolCatalog.generated.cs" Link="ToolCatalog.generated.cs" />
-    <!-- Bo icon vector dung chung cho Ribbon, palette va Quick Tools. -->
+    <!-- Bo icon vector dung chung cho Ribbon, palette. -->
     <Compile Include="..\shared\ToolIcons.cs" Link="ToolIcons.cs" />
     <!-- Hop thoai bat/tat nap tung LISP (TGIRRSETTINGS). -->
     <Compile Include="..\shared\LoadSettingsWindow.cs" Link="LoadSettingsWindow.cs" />
-    <!-- AutoCAD cung dung Palette chinh + Quick Tools tu bo ma nguon chung. -->
+    <!-- AutoCAD cung dung Palette chinh tu bo ma nguon chung. -->
     <Compile Include="..\shared\PaletteCommands.cs" Link="PaletteCommands.cs" />
     <Compile Include="..\shared\PaletteTheme.cs" Link="PaletteTheme.cs" />
     <Compile Include="..\shared\ToolChip.cs" Link="ToolChip.cs" />
     <Compile Include="..\shared\PaletteContent.cs" Link="PaletteContent.cs" />
-    <Compile Include="..\shared\QuickToolsContent.cs" Link="QuickToolsContent.cs" />
     <Compile Include="..\shared\PaletteState.cs" Link="PaletteState.cs" />
     <!-- Khung ten: du lieu ho so du an + hop thoai nhap (TENBV). -->
     <Compile Include="..\shared\TitleBlockData.cs" Link="TitleBlockData.cs" />
@@ -56,6 +57,8 @@
          PrintProfileRows.cs nam trong src\ribbon vi la namespace Tgirrr.CadLisp (dung chung 3 host). -->
     <Compile Include="..\shared\PrintProfileService.cs" Link="PrintProfileService.cs" />
     <Compile Include="..\shared\PrintProfileWindow.cs" Link="PrintProfileWindow.cs" />
+    <Compile Include="..\shared\PrintProfileWindow.Grid.cs" Link="PrintProfileWindow.Grid.cs" />
+    <Compile Include="..\shared\PrintProfileWindow.Editor.cs" Link="PrintProfileWindow.Editor.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -78,5 +81,8 @@
       <HintPath>$(AutoCADDir)AdWindows.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\shared\HDPE.lin" LogicalName="TGIRR.HDPE.lin" />
   </ItemGroup>
 </Project>

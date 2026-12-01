@@ -20,11 +20,10 @@ Bản port chạy trên **GstarCAD 2027** (API .NET `Gssoft.Gscad.*`, runtime **
    - Gõ `TGIRRPALETTE` để mở/đóng bảng công cụ **TGIRR CAD**. Palette **không tự mở** khi nạp
      (giữ màn hình gọn) — chỉ mở khi gõ lệnh hoặc bấm nút trên menu/thanh công cụ.
    - Palette **tự nhớ vị trí, kích thước và trạng thái neo (dock)** giữa các lần mở CAD (lưu tại `%APPDATA%\TGIRR\palette-state.txt` — host không tự lưu nên plugin tự ghi khi di chuyển/thay đổi kích thước/ẩn).
-   - **Quick Tools (palette riêng)**: mỗi nút đều có ★ ở góc phải (đang hiện mờ khi chưa ghim, rõ khi đã ghim) — bấm ★ để **ghim nút đó vào palette "TGIRR QUICK TOOLS" riêng biệt** (dockable, dock/kéo thả độc lập với palette chính; bấm ★ lần nữa để bỏ ghim). Gõ `TGIRRQUICK` để ẩn/hiện palette Quick Tools. Quick Tools **tự mở khi có nút ghim và tự ẩn khi bỏ ghim hết**; ★ được đồng bộ hai chiều giữa hai palette.
    - **Tìm nhanh lệnh**: gõ vào ô *Tìm lệnh* ở đầu palette (phím tắt `Ctrl+F`, `Enter` chạy lệnh khớp đầu tiên, `Esc` xoá lọc). Tìm được cả theo mã lệnh, tên nút và biệt danh (`BH`, `M2T`, `CVPLG`...).
    - **Thu gọn nhóm**: bấm vào tiêu đề nhóm (RANH GIỚI & BIÊN DẠNG / THIẾT KẾ & HỆ THỐNG / GHI CHÚ & TIỆN ÍCH) để đóng/mở; trạng thái thu gọn được nhớ (`%APPDATA%\TGIRR\palette-layout.txt`).
-   - Danh sách ghim (`%APPDATA%\TGIRR\quick-tools.txt`), vị trí/kích thước/dock từng palette (`palette-state.txt`, `quick-palette-state.txt`) đều được nhớ giữa các phiên CAD; ghi file theo kiểu atomic nên không hỏng dữ liệu khi CAD bị crash. Lệnh bị xoá/đổi tên sẽ tự được gỡ khỏi danh sách ghim.
-   - Đầu palette có ba nút: **⚡ Quick** (ẩn/hiện Quick Tools), **⚙** (bật/tắt nạp từng LISP — `TGIRRSETTINGS`) và **⟳ Nạp lại** (chạy `TGIRRLOAD`).
+   - Palette nhớ vị trí, kích thước và trạng thái neo giữa các phiên CAD (`palette-state.txt`).
+   - Đầu palette có hai nút: **⚙** (bật/tắt nạp từng LISP — `TGIRRSETTINGS`) và **⟳ Nạp lại** (chạy `TGIRRLOAD`).
    - Ngoài ra vẫn có menu kéo xuống `TGIRR_CAD.mnu` (dùng `MENULOAD`) và các **lệnh** gõ trực tiếp:
    - `SBS`, `HBD`, `DOITEXT` — lệnh AutoLISP; `TL`, `TGL`, `CVPL`, `TGN` — lệnh .NET (native)
    - `CPLUS`, `VDNG`, `TNET` — lệnh .NET (`[CommandMethod]`)
@@ -54,7 +53,8 @@ Bản port chạy trên **GstarCAD 2027** (API .NET `Gssoft.Gscad.*`, runtime **
 
 - DLL `TGIRR.Gscad.dll` build cho **net8.0-windows** — phù hợp runtime .NET 8 của GstarCAD 2027.
 - Nếu GstarCAD chặn `NETLOAD` vì bảo mật, thêm thư mục chứa DLL vào danh sách tin cậy (Trusted paths).
-- Nguồn port: `src/gscad/` — được sinh tự động từ `src/ribbon/` qua `scripts/port-gscad.ps1` (map namespace `Autodesk.AutoCAD.*` → `Gssoft.Gscad.*`).
+- Nguồn biên dịch: `src/gscad/TGIRR.Gscad.csproj` — biên dịch trực tiếp từ `src/ribbon/` + `src/shared/` với ký hiệu `#if GSTARCAD` và `src/shared/CadCompat.cs` (không nhân bản file `.cs`).
+- Kiểm tra cấu hình dùng chung: `scripts/port-verify.ps1`.
 
 ## Khác biệt API đã xử lý khi port
 

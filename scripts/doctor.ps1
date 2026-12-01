@@ -110,8 +110,6 @@ if (Test-Path $cfgDir) {
     } else {
         Ok 'Chua co load-settings.txt (mac dinh: bat tat ca)'
     }
-    $pins = Join-Path $cfgDir 'quick-tools.txt'
-    if (Test-Path $pins) { Ok ('Quick Tools: ' + ([IO.File]::ReadAllText($pins)).Trim()) }
 } else {
     Ok 'Chua co %APPDATA%\TGIRR (se tao o lan chay dau)'
 }

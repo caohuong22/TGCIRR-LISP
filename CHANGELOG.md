@@ -36,6 +36,42 @@ Phiên bản bundle AutoCAD đọc ở `bundle/TGIRR_CAD_LISP.bundle/PackageCont
 
 ### Sửa lỗi
 
+- **`CVPL` (Convert sang Polyline) — 5 lỗi chuyển đổi**:
+  (1) `POLYLINE` 3D bị **mất cao độ Z** (LWPOLYLINE mới luôn nằm ở Z=0) — nay giữ Z của đỉnh đầu tiên;
+  (2) `REGION` tròn explode ra `CIRCLE` bị bỏ sót (không chuyển đổi, để lại đối tượng thừa) — nay nhận
+  cả CIRCLE và chuyển chính xác bằng bulge;
+  (3) thuật toán nối đường biên REGION chỉ nối một chiều, phụ thuộc thứ tự mảnh explode — nay nối
+  **hai phía** (prepend/append, tự đảo chiều), mảnh rời luôn được ghép tối đa;
+  (4) `POLYLINE` 2D có bề rộng nét (`ConstantWidth`) bị mất bề rộng — nay giữ lại;
+  (5) ARC đầy đủ 360° sinh bulge tan(π/2) khổng lồ — nay chuyển thành vòng tròn 4 điểm như CIRCLE.
+  Đồng thời bỏ mảnh degenerate 2 đỉnh trùng nhau khi nối. Thêm 7 test hồi quy (48 test CVPL).
+- **ZWCAD/GstarCAD tự mở palette khi nạp loader** (trái tài liệu "palette chỉ mở khi gõ
+  `TGIRRPALETTE`"): bỏ `TGIRR:ZW-QUEUE-PALETTE` trong `TGIRRLoaderZ.lsp` và lời gọi
+  `(command "TGIRRPALETTE")` trong `TGIRRLoaderG.lsp`; thay bằng dòng hướng dẫn gõ lệnh.
+  Hai test regression palette tương ứng đã xanh lại.
+- **Bảng lệnh trong `docs/COMMANDS.md` bị mojibake** (`NhÃ³m`, `CÃ³`…): `scripts/gen-catalog.ps1`
+  là UTF-8 **không BOM** nên Windows PowerShell 5.1 đọc sai các literal tiếng Việt khi sinh bảng
+  (CI dùng `pwsh` thì đúng → lệch nhau). Đã thêm BOM cho script và sinh lại bảng đúng tiếng Việt.
+- **Tài liệu `CVPL` lỗi thời** trong `docs/COMMANDS.md`: bỏ biến LISP `*CVPL:samples*` không còn tồn
+  tại (bản .NET dùng hằng số `SampleCount = 128`), sửa mô tả REGION (explode + join trong
+  `PolylineGeometry.cs`, không dùng `HBD.lsp`), ghi rõ chiếu phẳng POLYLINE 3D và giữ ConstantWidth.
+- **`TL`, `TGL`, `TGN`, `CVPL`, `CPLUS`, `VDNG`, `TNET`, `TDL`… mất hẳn sau khi cài bản mới**: file
+  sinh `TGIRRCOMMANDS.lsp` có **dấu nháy đơn thừa** trong `(boundp '*TGIRR:STRINGS*')`, làm cả file
+  không nạp được trên GstarCAD (`LOAD failed`) nên toàn bộ tên lệnh `c:<CMD>` không được tạo — chỉ các
+  lệnh AutoLISP nạp riêng (`SBS`, `HBD`, `DOITEXT`…) còn chạy. Đã sửa trong
+  `scripts/gen-catalog.ps1` và sinh lại `TGIRRCOMMANDS.lsp`. Script sinh nay **kiểm tra LISP**
+  (100% ASCII, cân bằng ngoặc, chặn dấu nháy đơn thừa trước `)`) nên build/CI dừng ngay nếu tái phát.
+- **Tiếng Việt bị vỡ (dạng `Tá»•ng chiá»u dÃ i`) trên GstarCAD/ZWCAD**: bản cũ luôn ghép `\U+xxxx`
+  thành 3 byte UTF-8, nhưng engine AutoLISP của GstarCAD/ZWCAD dùng **Unicode code point**
+  (`(chr 787)` = "ổ"), nên bị mã hoá hai lần. Nay `TGIRR:DECODE-U` tự dò engine: Unicode thì dùng
+  `(chr mã)`, engine ANSI cũ mới ghép byte UTF-8; `TGIRR:STR` được định nghĩa **trước** bước giải mã
+  nên lỗi giải mã không thể làm mất phần tra cứu chuỗi.
+- **Đường dẫn dự phòng sai** trong `TGIRR:ENSURE-STRINGS`: `"\TGIRRSTRINGS.lsp"` (thiếu `\`) → đổi
+  thành `"\\TGIRRSTRINGS.lsp"`.
+- **`QLD`/`QLDX`/`QLDH` hiện tên khoá thô** (`QLD_NCHUA_CO_LAYER`…): bổ sung 30 chuỗi tiếng Việt còn
+  thiếu vào `TGIRRSTRINGS.lsp`.
+- **`TGIRRBAR` và `TGIRR_CAD.mnl` gọi `TGIRRLOAD` lồng trong lúc đang chạy lệnh/MENULOAD** nên
+  `NETLOAD` và palette có thể thất bại: bỏ lần gọi trùng (loader đã tự chạy `TGIRRLOAD` ở cuối file).
 - **Khắc phục triệt để lỗi Mojibake (vỡ font tiếng Việt) trên AutoCAD 2020 và các bản CAD cũ**: tập hợp
   toàn bộ 229 chuỗi tiếng Việt có dấu vào file tài nguyên trung tâm `TGIRRSTRINGS.lsp` sử dụng chuẩn mã hoá
   Unicode escape (`\U+xxxx`). Toàn bộ 38 file AutoLISP trong dự án và các bundle đạt 100% 7-bit ASCII,

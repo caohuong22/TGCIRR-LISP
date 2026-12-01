@@ -5,7 +5,7 @@
 namespace Tgirrr.CadLisp {
  internal enum TgToolAccent { Cyan, Green, Amber }
 
- /// <summary>Mot cong cu trong catalog, dung chung cho palette, Quick Tools, menu va docs.</summary>
+ /// <summary>Mot cong cu trong catalog, dung chung cho palette, menu va docs.</summary>
  internal sealed class TgToolInfo {
   internal readonly string Id, Cmd, Label, Icon, GroupKey, GroupTitle, RibbonPanel, Runner;
   internal readonly string TipTitle, TipDesc, TipUsage, TipCommand, MenuTag, MenuLabel, MenuHelp;
@@ -200,10 +200,10 @@ namespace Tgirrr.CadLisp {
          aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
          ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 19, isTool: true,
          keepSelection: false, requiresSelection: false, runner: "command", managed: false,
-         tipTitle: "KHO \u2014 Ch\u00e8n khung b\u1ea3n v\u1ebd tr\u1ed1ng", tipDesc: "Ch\u00e8n khung b\u1ea3n v\u1ebd tr\u1ed1ng TGIRR_TB_A2 (ch\u1ec9 n\u00e9t khung + c\u00e1c \u00f4, kh\u00f4ng logo/ch\u1eef) v\u00e0o Layout, t\u1ef1 scale theo kh\u1ed5 A1/A2/A3/A4. Thi\u1ebfu file m\u1eabu s\u1ebd d\u00f9ng khung \u0111\u01a1n gi\u1ea3n 180x70 mm.",
-         tipUsage: "Ch\u1ea1y trong Layout, ch\u1ecdn kh\u1ed5 gi\u1ea5y (m\u1eb7c \u0111\u1ecbnh l\u1ea5y kh\u1ed5 \u0111\u00e3 ch\u1ecdn trong h\u1ed9p tho\u1ea1i TENBV). KHO ch\u00e8n khung tr\u1ed1ng v\u00e0 t\u1ef1 \u0111\u1eb7t Page Setup: \u0111\u00fang kh\u1ed5 gi\u1ea5y, v\u00f9ng in = Layout, t\u1ef7 l\u1ec7 1:1. \u0110i\u1ec1n th\u00f4ng tin b\u1eb1ng TENBV.", tipCommand: "L\u1ec7nh: KHO",
-         menuTag: "KHO", menuLabel: "Chen khung ban ve trong (&KHO)",
-         menuHelp: "Chen khung ban ve trong TGIRR_TB_A2 (A1/A2/A3/A4), chi co net khung va cac o"),
+         tipTitle: "KHO \u2014 Ch\u1ecdn khung in ho\u1eb7c ch\u00e8n khung", tipDesc: "Ch\u1ecdn block ho\u1eb7c \u0111\u01b0\u1eddng bao k\u00edn c\u1ee7a khung \u0111\u1ec3 \u0111\u1eb7t v\u00f9ng in Window, c\u0103n gi\u1eefa v\u00e0 Fit theo kh\u1ed5 gi\u1ea5y hi\u1ec7n h\u00e0nh; ho\u1eb7c ch\u00e8n khung tr\u1ed1ng v\u00e0o Layout theo kh\u1ed5 A1/A2/A3/A4.",
+         tipUsage: "G\u00f5 KHO, Enter ch\u1ecdn khung c\u00f3 s\u1eb5n r\u1ed3i b\u1ea5m block ho\u1eb7c \u0111\u01b0\u1eddng bao k\u00edn; l\u1ec7nh \u0111\u1eb7t Window, Center v\u00e0 Fit cho tab hi\u1ec7n h\u00e0nh. Ch\u1ecdn Chen \u0111\u1ec3 ch\u00e8n khung m\u1edbi v\u00e0o Layout. Ch\u1ecdn m\u00e1y in, kh\u1ed5 gi\u1ea5y v\u00e0 ki\u1ec3m tra Preview tr\u01b0\u1edbc khi in.", tipCommand: "L\u1ec7nh: KHO",
+         menuTag: "KHO", menuLabel: "Chon khung in hoac chen khung (&KHO)",
+         menuHelp: "Chon khung dat vung in Window hoac chen khung moi vao Layout"),
        new TgToolInfo(
          id: "TENBV", cmd: "TENBV", label: "\u0110i\u1ec1n khung t\u00ean", icon: "title-sync",
          aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
@@ -241,18 +241,9 @@ namespace Tgirrr.CadLisp {
          menuTag: "PALETTE", menuLabel: "Bang cong cu Palette (&PALETTE)",
          menuHelp: "Bat hoac tat bang cong cu TGIRR CAD Palette"),
        new TgToolInfo(
-         id: "TGIRRQUICK", cmd: "TGIRRQUICK", label: "Palette Quick Tools", icon: "quick",
-         aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 24, isTool: false,
-         keepSelection: false, requiresSelection: false, runner: "", managed: false,
-         tipTitle: "TGIRRQUICK \u2014 Palette Quick Tools ri\u00eang", tipDesc: "B\u1eadt/t\u1eaft palette Quick Tools dockable ri\u00eang ch\u1ee9a c\u00e1c n\u00fat \u0111\u00e3 ghim \u2605.",
-         tipUsage: "B\u1ea5m \u2605 \u1edf m\u1ed9t n\u00fat tr\u00ean palette TGIRR CAD \u0111\u1ec3 ghim v\u00e0o Quick Tools. Quick Tools t\u1ef1 m\u1edf khi c\u00f3 n\u00fat ghim v\u00e0 t\u1ef1 \u1ea9n khi b\u1ecf ghim h\u1ebft.", tipCommand: "L\u1ec7nh: TGIRRQUICK",
-         menuTag: "QUICK", menuLabel: "Palette Quick Tools da ghim (&QUICK)",
-         menuHelp: "Bat hoac tat palette Quick Tools rieng (cac nut da ghim vao Quick Tools)"),
-       new TgToolInfo(
          id: "TGIRRSETTINGS", cmd: "TGIRRSETTINGS", label: "C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", icon: "settings",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 25, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 24, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRSETTINGS \u2014 C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", tipDesc: "B\u1eadt/t\u1eaft n\u1ea1p t\u1eebng file AutoLISP c\u1ee7a TGIRR \u0111\u1ec3 tr\u00e1nh xung \u0111\u1ed9t v\u1edbi LISP kh\u00e1c.",
          tipUsage: "M\u1edf h\u1ed9p tho\u1ea1i, b\u1ecf d\u1ea5u c\u00e1c LISP kh\u00f4ng mu\u1ed1n n\u1ea1p r\u1ed3i b\u1ea5m L\u01b0u. LISP \u0111\u00e3 n\u1ea1p trong phi\u00ean hi\u1ec7n t\u1ea1i kh\u00f4ng g\u1ee1 \u0111\u01b0\u1ee3c, n\u00ean thay \u0111\u1ed5i \u00e1p d\u1ee5ng t\u1eeb l\u1ea7n kh\u1edfi \u0111\u1ed9ng CAD sau.", tipCommand: "L\u1ec7nh: TGIRRSETTINGS",
@@ -261,7 +252,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRBAR", cmd: "TGIRRBAR", label: "Thanh c\u00f4ng c\u1ee5 icon", icon: "toolbar",
          aliases: new[] { "TGIRRTB" }, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 26, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 25, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRBAR \u2014 Thanh c\u00f4ng c\u1ee5 icon native", tipDesc: "B\u1eadt thanh c\u00f4ng c\u1ee5 icon native (dock/k\u00e9o th\u1ea3 nh\u01b0 toolbar CAD) ch\u1ee9a to\u00e0n b\u1ed9 l\u1ec7nh TGIRR, icon 16x16 v\u00e0 32x32.",
          tipUsage: "G\u00f5 TGIRRBAR: l\u1ec7nh t\u1ef1 th\u00eam th\u01b0 m\u1ee5c ch\u1ee9a icon v\u00e0o Support File Search Path, n\u1ea1p TGIRR_CAD.mnu v\u00e0 b\u1eadt thanh TGIRR CAD. B\u1ea5m chu\u1ed9t ph\u1ea3i l\u00ean thanh \u0111\u1ec3 dock tr\u00e1i/ph\u1ea3i/tr\u00ean ho\u1eb7c \u0111\u1ed5i sang icon l\u1edbn.", tipCommand: "L\u1ec7nh: TGIRRBAR (ho\u1eb7c TGIRRTB)",
@@ -306,7 +297,7 @@ namespace Tgirrr.CadLisp {
     new TgRibbonPanel("LAYER", new TgToolInfo[] { Find("TGL"), Find("TGLADD") }),
     new TgRibbonPanel("N\u00c9T V\u1ebc", new TgToolInfo[] { Find("TNET"), Find("VDNG") }),
     new TgRibbonPanel("KHUNG T\u00caN", new TgToolInfo[] { Find("KHO"), Find("TENBV"), Find("DANHMUC"), Find("IN") }),
-    new TgRibbonPanel("GIAO DI\u1ec6N", new TgToolInfo[] { Find("TGIRRPALETTE"), Find("TGIRRQUICK"), Find("TGIRRSETTINGS") })
+    new TgRibbonPanel("GIAO DI\u1ec6N", new TgToolInfo[] { Find("TGIRRPALETTE"), Find("TGIRRSETTINGS") })
   };
 
   /// <summary>Mot file LISP cung cac lenh no dinh nghia (nguon: loadUnits trong tools.json).</summary>
@@ -380,7 +371,6 @@ namespace Tgirrr.CadLisp {
       if (id == "DANHMUC") return "title-index";
       if (id == "IN") return "print-profile";
       if (id == "TGIRRPALETTE") return "palette";
-      if (id == "TGIRRQUICK") return "quick";
       if (id == "TGIRRSETTINGS") return "settings";
       if (id == "TGIRRBAR") return "toolbar";
     return "crosshair";

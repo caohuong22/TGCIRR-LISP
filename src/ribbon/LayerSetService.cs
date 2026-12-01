@@ -2,13 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Linq;
 
 namespace Tgirrr.CadLisp {
  /// <summary>Mot mau Layer trong bo chuan hoac trong kho Layer tu them.</summary>
  internal sealed class LayerEntry {
-  internal string Name, Color, Linetype;
+  public string Name { get; private set; }
+  public string Color { get; private set; }
+  public string Linetype { get; private set; }
+  public string Source { get; internal set; }
 
-  internal LayerEntry(string name, string color, string linetype) {
+  internal LayerEntry(string name, string color, string linetype, string source = "") {
+   Source = source;
    Name = name;
    Color = color;
    Linetype = linetype;
@@ -51,8 +56,14 @@ namespace Tgirrr.CadLisp {
    new LayerEntry("TG-number", "7", "Continuous")
   };
 
+  internal static List<LayerEntry> LibraryTemplates(IEnumerable<LayerEntry> personal) {
+   return Standard.Concat(personal).GroupBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+       .Select(group => group.Last()).ToList();
+  }
+
   /// <summary>Mau ACI hop le (1-255); gia tri loi quay ve mau 7 nhu ban LISP.</summary>
   internal static string NormalizeColor(string value) {
+   if (value != null && System.Text.RegularExpressions.Regex.IsMatch(value.Trim(), "^#[0-9A-Fa-f]{6}$")) return value.Trim().ToUpperInvariant();
    int aci;
    if (int.TryParse((value ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out aci) && aci >= 1 && aci <= 255)
     return aci.ToString(CultureInfo.InvariantCulture);
@@ -87,8 +98,8 @@ namespace Tgirrr.CadLisp {
      }
     }
     if (i < raw.Length && raw[i] == ')') i++;
-    if (parts.Count == 3 && !string.IsNullOrWhiteSpace(parts[0]))
-     result.Add(new LayerEntry(parts[0].Trim(), NormalizeColor(parts[1]), string.IsNullOrWhiteSpace(parts[2]) ? DefaultLinetype : parts[2].Trim()));
+    if ((parts.Count == 3 || parts.Count == 4) && !string.IsNullOrWhiteSpace(parts[0]))
+     result.Add(new LayerEntry(parts[0].Trim(), NormalizeColor(parts[1]), string.IsNullOrWhiteSpace(parts[2]) ? DefaultLinetype : parts[2].Trim(), parts.Count == 4 ? parts[3] : ""));
    }
    return result;
   }
@@ -101,7 +112,9 @@ namespace Tgirrr.CadLisp {
     if (entry == null || string.IsNullOrWhiteSpace(entry.Name)) continue;
     text.Append("(\"").Append(Escape(entry.Name)).Append("\" \"")
         .Append(Escape(entry.Color)).Append("\" \"")
-        .Append(Escape(entry.Linetype)).Append("\")");
+        .Append(Escape(entry.Linetype)).Append('"');
+    if (!string.IsNullOrEmpty(entry.Source)) text.Append(" \"").Append(Escape(entry.Source)).Append('"');
+    text.Append(')');
    }
    return text.ToString();
   }

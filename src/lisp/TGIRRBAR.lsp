@@ -113,20 +113,6 @@
             (prompt (TGIRR:STR "BAR_N_TGIRRBAR_DA_BAT_THANH_CONG")))))
     )
   )
-  ;; Dam bao toan bo lenh TGIRR da duoc nap sau khi bat toolbar
-  (if (null c:TL)
-    (cond
-      ((findfile "TGIRRLoaderG.lsp")
-       (load "TGIRRLoaderG.lsp")
-       (if c:TGIRRLOAD (c:TGIRRLOAD)))
-      ((findfile "TGIRRLoaderZ.lsp")
-       (load "TGIRRLoaderZ.lsp")
-       (if c:TGIRRLOAD (c:TGIRRLOAD)))
-      ((findfile "TGIRRLoader.lsp")
-       (load "TGIRRLoader.lsp")
-       (if c:TGIRRLOAD (c:TGIRRLOAD)))
-      ((findfile "TGIRRCOMMANDS.lsp")
-       (load "TGIRRCOMMANDS.lsp"))))
   (princ)
 )
 

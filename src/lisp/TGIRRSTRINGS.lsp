@@ -133,6 +133,14 @@
     ("TB_KIEM_TRA_2" . "Ki\\U+1EC3m tra")
     ("TB_CHU_TRI_2" . "Ch\\U+1EE7 tr\\U+00EC")
     ("TB_SO_TO_2" . "S\\U+1ED1 t\\U+1EDD")
+    ("TB_WINDOW_MODE" . "\nKHO [Chon khung co san/Chen khung moi] <Chon>: ")
+    ("TB_WINDOW_PICK" . "\nCh?n block khung ho?c ???ng bao k?n: ")
+    ("TB_WINDOW_INVALID" . "\nKh?ng ??c ???c khung. H?y ch?n block khung ho?c ???ng bao k?n trong tab hi?n t?i.")
+    ("TB_WINDOW_PAPERSPACE" . "\nH?y tho?t kh?i viewport v? paper space tr??c khi ch?n khung tr?n layout.")
+    ("TB_WINDOW_SUCCESS" . "\n?? ??t v?ng in Window theo khung, c?n gi?a v? v?a kh? gi?y hi?n t?i (Fit). Ki?m tra Preview tr??c khi in.")
+    ("TB_WINDOW_FAILED" . "\nKh?ng ??t ???c ??y ?? v?ng in Window. Ki?m tra m?y in v? Page Setup, r?i th? l?i.")
+    ("TB_PAGESETUP_SUCCESS" . ", v?ng in Layout, t? l? 1:1.")
+    ("TB_PAGESETUP_FAILED" . "\nKhung ?? ch?n, nh?ng ch?a ??t ???c Page Setup. H?y ch?n m?y in v? kh? gi?y ph? h?p trong Page Setup, r?i ??t v?ng in Layout v? t? l? 1:1.")
     ("TB_NCHUA_TIM_THAY_KHO_IN" . "\nCh\\U+01B0a t\\U+00ECm th\\U+1EA5y kh\\U+1ED5 in ")
     ("TB_TRONG_MAY_IN_HIEN_TAI_HAY_CH" . " trong m\\U+00E1y in hi\\U+1EC7n t\\U+1EA1i - h\\U+00E3y ch\\U+1ECDn kh\\U+1ED5 trong Page Setup.")
     ("TB_NLAYOUT_DA_CO_KHUNG_TEN_THAY" . "\nLayout \\U+0111\\U+00E3 c\\U+00F3 khung t\\U+00EAn. Thay th\\U+1EBF (gi\\U+1EEF th\\U+00F4ng tin \\U+0111\\U+00E3 \\U+0111i\\U+1EC1n)? [Y/n] <Y>: ")
@@ -206,6 +214,36 @@
     ("HBD_NTGIRR_SP2PL_DA_CHUYEN_DOI_T" . "\nTGIRR [SP2PL]: \\U+0110\\U+00E3 chuy\\U+1EC3n \\U+0111\\U+1ED5i th\\U+00E0nh c\\U+00F4ng ")
     ("HBD_DOI_TUONG_SANG_LWPOLYLINE_KH" . " \\U+0111\\U+1ED1i t\\U+01B0\\U+1EE3ng sang LWPOLYLINE kh\\U+00E9p k\\U+00EDn.")
     ("HBD_NTGIRR_CAD_LISP_DA_NAP_LENH_" . "\nTGIRR CAD LISP: \\U+0110\\U+00E3 n\\U+1EA1p l\\U+1EC7nh HBD (Bound hatch), JH (G\\U+1ED9p hatch) v\\U+00E0 SP2PL (Convert Spline/Region sang Polyline).")
+    ("QLD_NTGIRR_DA_NAP_QLD_QUAN_LY_DI" . "\nTGIRR: \\U+0110\\U+00E3 n\\U+1EA1p QLD - qu\\U+1EA3n l\\U+00FD dim c\\U+1EE7a TGIRR (g\\U+00F5 QLD \\U+0111\\U+1EC3 m\\U+1EDF b\\U+1EA3ng).")
+    ("QLD_NCHUA_CO_LAYER" . "\nCh\\U+01B0a c\\U+00F3 layer ")
+    ("QLD_CHAY_TDL_DE_TAO_DIM_TRUOC" . " - ch\\U+1EA1y TDL \\U+0111\\U+1EC3 t\\U+1EA1o dim tr\\U+01B0\\U+1EDBc.")
+    ("QLD_NKHONG_DOI_DUOC_TRANG_THAI_L" . "\nKh\\U+00F4ng \\U+0111\\U+1ED5i \\U+0111\\U+01B0\\U+1EE3c tr\\U+1EA1ng th\\U+00E1i layer ")
+    ("QLD_DA_BAT" . " \\U+0111\\U+00E3 b\\U+1EADt.")
+    ("QLD_DA_TAT" . " \\U+0111\\U+00E3 t\\U+1EAFt.")
+    ("QLD_NDA_XOA" . "\n\\U+0110\\U+00E3 xo\\U+00E1 ")
+    ("QLD_DIM_CUA_TGIRR" . " dim c\\U+1EE7a TGIRR.")
+    ("QLD_NCHUA_CO_DIM_NAO_CUA_TGIRR_T" . "\nCh\\U+01B0a c\\U+00F3 dim n\\U+00E0o c\\U+1EE7a TGIRR trong b\\U+1EA3n v\\U+1EBD.")
+    ("QLD_TUYEN_TONG_SO_DO" . " tuy\\U+1EBFn, t\\U+1ED5ng s\\U+1ED1 \\U+0111o: ")
+    ("QLD_N_TUYEN" . "\n- Tuy\\U+1EBFn ")
+    ("QLD_TUYEN_DA_BI_XOA" . " (tuy\\U+1EBFn \\U+0111\\U+00E3 b\\U+1ECB xo\\U+00E1)")
+    ("QLD_DA_XOA" . " (\\U+0111\\U+00E3 xo\\U+00E1)")
+    ("QLD_DIM_TONG" . " dim, t\\U+1ED5ng: ")
+    ("QLD_NCHON_MOT_DIM_HOAC_TUYEN_CUA" . "\nCh\\U+1ECDn m\\U+1ED9t dim ho\\U+1EB7c tuy\\U+1EBFn c\\U+1EE7a TGIRR: ")
+    ("QLD_NKHONG_XAC_DINH_DUOC_TUYEN" . "\nKh\\U+00F4ng x\\U+00E1c \\U+0111\\U+1ECBnh \\U+0111\\U+01B0\\U+1EE3c tuy\\U+1EBFn.")
+    ("QLD_NTUYEN" . "\nTuy\\U+1EBFn ")
+    ("QLD_DA_BI_XOA_CHON_O_DE_DON_DIM_" . " \\U+0111\\U+00E3 b\\U+1ECB xo\\U+00E1. Ch\\U+1ECDn [O]rphan \\U+0111\\U+1EC3 d\\U+1ECDn dim m\\U+1ED3 c\\U+00F4i.")
+    ("QLD_NCHAY_LAI_TDL_CHO_TUYEN" . "\nCh\\U+1EA1y l\\U+1EA1i TDL cho tuy\\U+1EBFn ")
+    ("QLD_DIM_MO_COI_TUYEN_DA_BI_XOA_C" . " dim m\\U+1ED3 c\\U+00F4i (tuy\\U+1EBFn \\U+0111\\U+00E3 b\\U+1ECB xo\\U+00E1).")
+    ("QLD_N_L_IET_KE_C_HON_HET_A_N_HIE" . "\n[L]i\\U+1EC7t k\\U+00EA, [C]h\\U+1ECDn h\\U+1EBFt, [\\U+1EA8]n/hi\\U+1EC7n layer ")
+    ("QLD_R_E_DIM_TUYEN_X_OA_DIM_CUA_T" . ", [R]e-dim tuy\\U+1EBFn, [X]o\\U+00E1 dim c\\U+1EE7a tuy\\U+1EBFn")
+    ("QLD_D_XOA_TAT_CA_ENTER_THOI" . ", [D] xo\\U+00E1 t\\U+1EA5t c\\U+1EA3, Enter th\\U+00F4i: ")
+    ("QLD_NDA_CHON" . "\n\\U+0110\\U+00E3 ch\\U+1ECDn ")
+    ("QLD_NTUYEN_HANDLE_NAY_KHONG_CO_D" . "\nTuy\\U+1EBFn (handle) n\\U+00E0y kh\\U+00F4ng c\\U+00F3 dim.")
+    ("QLD_NKHONG_CO_DIM_MO_COI" . "\nKh\\U+00F4ng c\\U+00F3 dim m\\U+1ED3 c\\U+00F4i.")
+    ("QLD_NXOA_TAT_CA" . "\nXo\\U+00E1 t\\U+1EA5t c\\U+1EA3 ")
+    ("QLD_DIM_CUA_TGIRR_Y_N_N" . " dim c\\U+1EE7a TGIRR? [Y/N]: ")
+    ("QLD_NDA_GIU_NGUYEN" . "\n\\U+0110\\U+00E3 gi\\U+1EEF nguy\\U+00EAn.")
+    ("QLD_NCHUA_CO_DIM_NAO_CUA_TGIRR_D" . "\nCh\\U+01B0a c\\U+00F3 dim n\\U+00E0o c\\U+1EE7a TGIRR \\U+0111\\U+1EC3 xo\\U+00E1.")
    )
 )
 
@@ -225,7 +263,7 @@
         d (TGIRR:HEX-VAL (ascii (substr hexStr 4 1))))
   (+ (lsh a 12) (lsh b 8) (lsh c 4) d))
 
-;; Chuyen ma Unicode sang chuoi byte UTF-8
+;; Chuyen ma Unicode sang chuoi byte UTF-8 (chi dung cho CAD engine ANSI cu)
 (defun TGIRR:CP->UTF8 (cp)
   (cond
     ((< cp 128)
@@ -238,43 +276,48 @@
              (chr (logior 128 (logand (lsh cp -6) 63)))
              (chr (logior 128 (logand cp 63)))))))
 
-;; Giai ma \U+xxxx trong chuoi thanh ky tu UTF-8
-(defun TGIRR:DECODE-U (str / pos out hex cp)
+;; Engine AutoLISP dang dung Unicode code point (GstarCAD, ZWCAD, AutoCAD co LISPSYS=1).
+;; Kiem tra bang thuc nghiem: chi engine Unicode moi tra ve dung 1 ky tu co ma 787 (U+1ED5).
+(defun TGIRR:UNICODE-ENGINE-P (/ r)
+  (setq r (vl-catch-all-apply 'chr (list 787)))
+  (and (not (vl-catch-all-error-p r)) (= (strlen r) 1) (= (ascii r) 787)))
+
+;; Doi 1 ma Unicode thanh ky tu: engine Unicode thi (chr ma), engine ANSI thi ghep byte UTF-8.
+(defun TGIRR:CP->STR (cp uni)
+  (if uni (chr cp) (TGIRR:CP->UTF8 cp)))
+
+;; Giai ma \U+xxxx trong chuoi thanh ky tu that
+(defun TGIRR:DECODE-U (str / pos out hex cp uni)
   (if (not str) ""
     (progn
+      (setq uni (TGIRR:UNICODE-ENGINE-P))
       (setq out "")
       (while (setq pos (vl-string-search "\\U+" str))
         (setq out (strcat out (substr str 1 pos)))
         (setq hex (substr str (+ pos 4) 4))
         (setq cp (TGIRR:HEX4-INT hex))
-        (setq out (strcat out (TGIRR:CP->UTF8 cp)))
+        (setq out (strcat out (TGIRR:CP->STR cp uni)))
         (setq str (substr str (+ pos 8))))
       (strcat out str))))
 
-;; Kiem tra xem CAD hien tai co can giai ma \U+ sang UTF-8 khong
-;; AutoCAD 2020 tro ve truoc (khong co bien LISPSYS) tu hien thi \U+ qua nhan noi bo.
-;; GstarCAD, ZWCAD va AutoCAD doi moi (LISPSYS) dung chuoi UTF-8 thuan.
-(defun TGIRR:NEED-UTF8-P (/ prod lsys)
-  (setq prod (strcase (getvar "PRODUCT")))
-  (setq lsys (vl-catch-all-apply 'getvar (list "LISPSYS")))
-  (if (vl-catch-all-error-p lsys) (setq lsys nil))
-  (or
-    (vl-string-search "GSTAR" prod)
-    (vl-string-search "ZW" prod)
-    (and lsys (numberp lsys) (> lsys 0))))
-
-;; Tu dong chuyen doi sang UTF-8 neu CAD ho tro Unicode native
-(if (TGIRR:NEED-UTF8-P)
-  (setq *TGIRR:STRINGS*
-    (mapcar
-      '(lambda (pair)
-         (cons (car pair) (TGIRR:DECODE-U (cdr pair))))
-      *TGIRR:STRINGS*)))
+;; Giu ten cu cho tuong thich voi cac ban cai dat cu.
+(defun TGIRR:NEED-UTF8-P () (TGIRR:UNICODE-ENGINE-P))
 
 ;; Ham tra cuu chuoi theo Key (an toan: neu khong tim thay key thi tra ve chinh key do)
 (defun TGIRR:STR (key / pair)
   (if (setq pair (assoc key *TGIRR:STRINGS*))
     (cdr pair)
     key))
+
+;; Tu dong giai ma \U+ -> ky tu that. Chay SAU khi TGIRR:STR da duoc dinh nghia
+;; nen du buoc nay loi thi viec tra cuu chuoi van hoat dong.
+(if (TGIRR:UNICODE-ENGINE-P)
+  (vl-catch-all-apply
+    '(lambda ()
+       (setq *TGIRR:STRINGS*
+         (mapcar
+           '(lambda (pair)
+              (cons (car pair) (TGIRR:DECODE-U (cdr pair))))
+           *TGIRR:STRINGS*)))))
 
 (princ)

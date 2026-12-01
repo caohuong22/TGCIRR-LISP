@@ -1,4 +1,10 @@
+#if AUTOCAD
 using Autodesk.AutoCAD.DatabaseServices;
+#elif ZWCAD
+using ZwSoft.ZwCAD.DatabaseServices;
+#elif GSTARCAD
+using Gssoft.Gscad.DatabaseServices;
+#endif
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,13 +20,13 @@ namespace Tgirrr.CadLisp {
 
   readonly TextBox inset = Input(0), spacing = Input(0);
   readonly ComboBox units = new ComboBox { Padding = new Thickness(6, 4, 6, 4), MinWidth = 150 };
-  readonly TextBlock insetLabel = new TextBlock(), spacingLabel = new TextBlock(), source = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(171, 190, 207)) };
-  readonly CheckBox serpentineCheck = new CheckBox { Content = "Nối dây liên tục kiểu zigzag (1 cuộn rắn bò)", Foreground = Brushes.White, VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastSerpentine };
-  readonly CheckBox annotateCheck = new CheckBox { Content = "Ghi chú thông số + tổng chiều dài dây", Foreground = Brushes.White, VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastAnnotate };
-  readonly CheckBox directionCheck = new CheckBox { Content = "Chọn hướng dây trên bản vẽ (2 điểm)", Foreground = Brushes.White, VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastUseDirection };
-  readonly CheckBox edgeCheck = new CheckBox { Content = "Offset từ cạnh chuẩn: pick 1 điểm trên cạnh của Boundary", Foreground = Brushes.White, VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastUseEdge };
-  readonly Button clearDirection = new Button { Content = "XÓA HƯỚNG ĐÃ CHỌN", Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(10, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-  readonly TextBlock directionHint = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(171, 190, 207)), TextWrapping = TextWrapping.Wrap };
+  readonly TextBlock insetLabel = new TextBlock(), spacingLabel = new TextBlock(), source = new TextBlock { Foreground = PaletteTheme.Brush(PaletteTheme.DimText) };
+  readonly CheckBox serpentineCheck = new CheckBox { Content = "Nối dây liên tục kiểu zigzag (1 cuộn rắn bò)", VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastSerpentine };
+  readonly CheckBox annotateCheck = new CheckBox { Content = "Ghi chú thông số + tổng chiều dài dây", VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastAnnotate };
+  readonly CheckBox directionCheck = new CheckBox { Content = "Chọn hướng dây trên bản vẽ (2 điểm)", VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastUseDirection };
+  readonly CheckBox edgeCheck = new CheckBox { Content = "Offset từ cạnh chuẩn: pick 1 điểm trên cạnh của Boundary", VerticalContentAlignment = VerticalAlignment.Center, IsChecked = lastUseEdge };
+  readonly Button clearDirection = PaletteTheme.MakeButton("XÓA HƯỚNG ĐÃ CHỌN", false);
+  readonly TextBlock directionHint = new TextBlock { Foreground = PaletteTheme.Brush(PaletteTheme.DimText), TextWrapping = TextWrapping.Wrap };
 
   internal double Inset, Spacing;
   internal bool Serpentine, Annotate, UseEdge;
@@ -43,12 +49,14 @@ namespace Tgirrr.CadLisp {
    MinHeight = 430;
    WindowStartupLocation = WindowStartupLocation.CenterScreen;
    ResizeMode = ResizeMode.CanResizeWithGrip;
-   Background = new SolidColorBrush(Color.FromRgb(36, 45, 57));
-   Foreground = Brushes.White;
-   FontFamily = new FontFamily("Segoe UI");
+   PaletteTheme.ApplyDialogTheme(this);
+   clearDirection.Margin = new Thickness(10, 0, 0, 0);
+   clearDirection.Padding = new Thickness(8, 3, 8, 3);
+   clearDirection.HorizontalAlignment = HorizontalAlignment.Left;
+   clearDirection.VerticalAlignment = VerticalAlignment.Center;
    var root = new StackPanel { Margin = new Thickness(18) };
    Content = root;
-   root.Children.Add(new TextBlock { Text = "RẢI DÂY NHỎ GIỌT", FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(202, 139, 67)), Margin = new Thickness(0, 0, 0, 10) });
+   root.Children.Add(PaletteTheme.MakeTitle("RẢI DÂY NHỎ GIỌT", new Thickness(0, 0, 0, 10)));
 
    var unitRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
    unitRow.ColumnDefinitions.Add(new ColumnDefinition());
@@ -76,13 +84,15 @@ namespace Tgirrr.CadLisp {
    root.Children.Add(fields);
 
    var options = new Border {
-    Background = new SolidColorBrush(Color.FromRgb(29, 39, 51)),
+    Background = PaletteTheme.Brush(PaletteTheme.BgDark),
+    BorderBrush = PaletteTheme.Brush(PaletteTheme.CardBorder),
+    BorderThickness = new Thickness(1),
     CornerRadius = new CornerRadius(4),
     Padding = new Thickness(10, 8, 10, 8),
     Margin = new Thickness(0, 10, 0, 0)
    };
    var optPanel = new StackPanel();
-   optPanel.Children.Add(new TextBlock { Text = "TÙY CHỌN", FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(202, 139, 67)), Margin = new Thickness(0, 0, 0, 6) });
+   optPanel.Children.Add(PaletteTheme.MakeSectionHeader("TÙY CHỌN", 0));
    var dirRow = new StackPanel { Orientation = Orientation.Horizontal };
    dirRow.Children.Add(directionCheck);
    dirRow.Children.Add(clearDirection);
@@ -95,22 +105,28 @@ namespace Tgirrr.CadLisp {
    root.Children.Add(options);
 
    root.Children.Add(new Border {
-    Background = new SolidColorBrush(Color.FromRgb(29, 39, 51)),
+    Background = PaletteTheme.Brush(PaletteTheme.BgDark),
+    BorderBrush = PaletteTheme.Brush(PaletteTheme.CardBorder),
+    BorderThickness = new Thickness(1),
     CornerRadius = new CornerRadius(4),
     Padding = new Thickness(10, 8, 10, 8),
     Margin = new Thickness(0, 10, 0, 10),
     Child = new TextBlock {
      Text = "Không chọn hướng: dây rải THẲNG song song trục dài của Boundary. Đường offset phía trong được giữ lại để nối các đầu dây.",
      TextWrapping = TextWrapping.Wrap,
-     Foreground = new SolidColorBrush(Color.FromRgb(171, 190, 207))
+     Foreground = PaletteTheme.Brush(PaletteTheme.DimText)
     }
    });
 
    var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-   var close = new Button { Content = "ĐÓNG", Width = 82, Padding = new Thickness(8, 7, 8, 7), Margin = new Thickness(0, 0, 8, 0) };
+   var close = PaletteTheme.MakeButton("ĐÓNG", false);
+   close.Width = 82;
    close.Click += (s, e) => Close();
    buttons.Children.Add(close);
-   var run = new Button { Content = "RẢI DÂY", Width = 112, Padding = new Thickness(8, 7, 8, 7), FontWeight = FontWeights.SemiBold, Background = new SolidColorBrush(Color.FromRgb(156, 99, 44)), Foreground = Brushes.White, IsDefault = true };
+   var run = PaletteTheme.MakeButton("RẢI DÂY", true);
+   run.Width = 112;
+   run.Margin = new Thickness(0);
+   run.IsDefault = true;
    run.Click += (s, e) => Run();
    buttons.Children.Add(run);
    root.Children.Add(buttons);

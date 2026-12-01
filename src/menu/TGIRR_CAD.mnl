@@ -1,17 +1,15 @@
 ;;; TGIRR CAD - menu support (nap khi TGIRR_CAD.mnu duoc MENULOAD)
-;;; Tu dong nap loader LISP va kich hoat day du cac lenh TGIRR.
+;;; Chia nap loader LISP thich hop (ZWCAD hay GstarCAD). Loader tu chay TGIRRLOAD
+;;; o cuoi file nen KHONG goi lai o day: goi lai se NETLOAD/mo palette 2 lan
+;;; trong luc dang MENULOAD (lenh long nhau -> NETLOAD that bai).
 (princ "\nTGIRR CAD: menu TGIRR_CAD da nap.")
 (cond
   ((findfile "TGIRRLoaderG.lsp")
-   (load "TGIRRLoaderG.lsp")
-   (if c:TGIRRLOAD (c:TGIRRLOAD)))
+   (load "TGIRRLoaderG.lsp"))
   ((findfile "TGIRRLoaderZ.lsp")
-   (load "TGIRRLoaderZ.lsp")
-   (if c:TGIRRLOAD (c:TGIRRLOAD)))
+   (load "TGIRRLoaderZ.lsp"))
   ((findfile "TGIRRLoader.lsp")
-   (load "TGIRRLoader.lsp")
-   (if c:TGIRRLOAD (c:TGIRRLOAD)))
+   (load "TGIRRLoader.lsp"))
   (t
-   (if (findfile "TGIRRCOMMANDS.lsp") (load "TGIRRCOMMANDS.lsp"))
-   (if c:TGIRRLOAD (c:TGIRRLOAD))))
+   (if (findfile "TGIRRCOMMANDS.lsp") (load "TGIRRCOMMANDS.lsp"))))
 (princ)

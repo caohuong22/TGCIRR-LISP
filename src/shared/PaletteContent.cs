@@ -3,20 +3,19 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Automation;
 
 namespace Tgirrr.CadLisp {
  /// <summary>
- /// Noi dung palette chinh TGIRR CAD: header (thuong hieu, ⚡ Quick Tools, ⟳ Nạp lại),
+ /// Noi dung palette chinh TGIRR CAD: header (thuong hieu, ⟳ Nạp lại),
  /// o tim lenh, cac nhom nut co the thu gon + dong trang thai.
  /// Toan bo nut sinh tu TgToolCatalog cho host dang chay.
  /// </summary>
  public sealed class PaletteContent : UserControl {
   readonly string host = CadHost.Name;
-  readonly List<ToolChip.Star> stars = new List<ToolChip.Star>();
   readonly HashSet<string> collapsed = GroupCollapseStore.Load();
   readonly StackPanel body = new StackPanel();
-  readonly StackPanel root = new StackPanel { Margin = new Thickness(10, 8, 10, 8) };
+  int resultCount;
   TextBox search;
   TextBlock hint;
   TextBlock status;
@@ -25,18 +24,21 @@ namespace Tgirrr.CadLisp {
 
   public PaletteContent() {
    Background = PaletteTheme.Brush(PaletteTheme.BgDark);
-   root.Children.Add(BuildHeader());
-   root.Children.Add(BuildSearchBox());
-   root.Children.Add(body);
-   root.Children.Add(BuildStatusLine());
-   Content = new ScrollViewer {
-    Content = root,
+   UseLayoutRounding = true;
+   var root = new DockPanel { Margin = new Thickness(8) };
+   var toolbar = BuildHeader();
+   DockPanel.SetDock(toolbar, Dock.Top);
+   root.Children.Add(toolbar);
+   var footer = BuildStatusLine();
+   DockPanel.SetDock(footer, Dock.Bottom);
+   root.Children.Add(footer);
+   root.Children.Add(new ScrollViewer {
+    Content = body,
     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
     HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-   };
+   });
+   Content = root;
    RebuildBody();
-   // Palette Quick Tools cung co the doi ★ -> view nay phai theo (F3).
-   PinService.Changed += RefreshPins;
    PreviewKeyDown += OnKeyDown;
   }
 
@@ -53,50 +55,24 @@ namespace Tgirrr.CadLisp {
 
   // ----- Header --------------------------------------------------------------
   FrameworkElement BuildHeader() {
-   var dock = new DockPanel { Margin = new Thickness(2, 2, 2, 6), LastChildFill = true };
-
-   var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-   var logo = new Border {
-    Background = PaletteTheme.Brush(PaletteTheme.Cyan),
-    CornerRadius = new CornerRadius(3),
-    Padding = new Thickness(4, 1, 4, 1),
-    Margin = new Thickness(0, 0, 6, 0)
-   };
-   logo.Child = new TextBlock {
-    Text = "TG",
-    FontSize = 10.5,
-    FontWeight = FontWeights.Bold,
-    Foreground = PaletteTheme.Brush(PaletteTheme.AccentInk)
-   };
-   left.Children.Add(logo);
-   left.Children.Add(new TextBlock {
-    Text = "TGIRR CAD",
-    FontSize = 13,
-    FontWeight = FontWeights.Bold,
-    Foreground = Brushes.White,
-    VerticalAlignment = VerticalAlignment.Center
-   });
-   DockPanel.SetDock(left, Dock.Left);
-
-   var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-   var quickBtn = PaletteTheme.MakeHeaderButton("⚡ Quick", "Mở/đóng palette Quick Tools riêng (TGIRRQUICK)",
+   var dock = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
+   // Icon vector: mui ten xoay (reload) va banh rang (settings), khong phu thuoc font Unicode.
+   var reload = PaletteTheme.MakeHeaderVectorButton(
+    "M12,4 A8,8 0 1 0 19.5,14 M12,1 V7 L16.5,4 Z",
+    "Nạp lại Lisp và plugin (" + CadHost.ReloadCommand + ")",
     PaletteTheme.Brush(PaletteTheme.MutedText));
-   quickBtn.Click += (s, e) => ToolRunner.Run("TGIRRQUICK", true);
-    var settingsBtn = PaletteTheme.MakeHeaderButton("⚙", "Bật/tắt nạp từng LISP (TGIRRSETTINGS) — tránh xung đột với LISP khác",
+   reload.Click += (s, e) => ToolRunner.Run(CadHost.ReloadCommand, false);
+   var settings = PaletteTheme.MakeHeaderVectorButton(
+    "M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7.2,7.2 M16.8,16.8 L19,19 M19,5 L16.8,7.2 M7.2,16.8 L5,19",
+    "Cài đặt nạp lệnh (TGIRRSETTINGS)",
     PaletteTheme.Brush(PaletteTheme.MutedText));
-    settingsBtn.Click += (s, e) => ToolRunner.Run("TGIRRSETTINGS", true);
-    var reloadBtn = PaletteTheme.MakeHeaderButton("⟳ Nạp lại", "Nạp lại toàn bộ Lisp + plugin (" + CadHost.ReloadCommand + ")",
-     PaletteTheme.Brush(PaletteTheme.MutedText));
-    reloadBtn.Click += (s, e) => ToolRunner.Run(CadHost.ReloadCommand, false);
-    right.Children.Add(quickBtn);
-    right.Children.Add(new TextBlock { Text = " ", FontSize = 10.5 });
-    right.Children.Add(settingsBtn);
-    right.Children.Add(new TextBlock { Text = " ", FontSize = 10.5 });
-    right.Children.Add(reloadBtn);
-   DockPanel.SetDock(right, Dock.Right);
-
-   dock.Children.Add(left);
-   dock.Children.Add(right);
+   settings.Click += (s, e) => ToolRunner.Run("TGIRRSETTINGS", true);
+   foreach (Button action in new[] { reload, settings }) {
+    DockPanel.SetDock(action, Dock.Right);
+    AutomationProperties.SetName(action, (string)action.ToolTip);
+    dock.Children.Add(action);
+   }
+   dock.Children.Add(BuildSearchBox());
    return dock;
   }
 
@@ -108,19 +84,16 @@ namespace Tgirrr.CadLisp {
     BorderThickness = new Thickness(1),
     CornerRadius = new CornerRadius(4),
     Padding = new Thickness(6, 3, 6, 3),
-    Margin = new Thickness(0, 0, 0, 7)
+    Height = 30
    };
    var grid = new Grid();
    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-   var glass = new TextBlock {
-    Text = "⌕",
-    FontSize = 12,
-    Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
-    VerticalAlignment = VerticalAlignment.Center,
-    Margin = new Thickness(0, 0, 5, 0)
-   };
+   var glass = PaletteTheme.MakeVectorPath(
+    "M10,3 A7,7 0 1 0 10,17 A7,7 0 1 0 10,3 M15.2,15.2 L20,20",
+    PaletteTheme.Brush(PaletteTheme.DimText), 12, false);
+   glass.Margin = new Thickness(0, 0, 6, 0);
    Grid.SetColumn(glass, 0);
    grid.Children.Add(glass);
 
@@ -133,8 +106,9 @@ namespace Tgirrr.CadLisp {
     VerticalContentAlignment = VerticalAlignment.Center,
     AcceptsReturn = false
    };
+   AutomationProperties.SetName(search, "Tìm lệnh");
    hint = new TextBlock {
-    Text = "Tìm lệnh (mã, tên, biệt danh)...  Ctrl+F",
+    Text = "Tìm lệnh · Ctrl+F",
     FontSize = 11.5,
     Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
     IsHitTestVisible = false,
@@ -191,12 +165,13 @@ namespace Tgirrr.CadLisp {
   void RebuildBody() {
    rebuilding = true;
    body.Children.Clear();
-   stars.Clear();
+   resultCount = 0;
    foreach (string key in TgToolCatalog.GroupKeys(host)) {
     TgToolInfo[] all = TgToolCatalog.ForGroup(host, key);
     var visible = new List<TgToolInfo>();
     foreach (TgToolInfo t in all) if (Matches(t)) visible.Add(t);
     if (visible.Count == 0) continue;
+    resultCount += visible.Count;
     bool isOpen = filter.Length > 0 || !collapsed.Contains(key);
     body.Children.Add(BuildGroup(key, all[0].GroupTitle, PaletteTheme.Accent(all[0].Accent), visible, isOpen));
    }
@@ -209,13 +184,12 @@ namespace Tgirrr.CadLisp {
      Margin = new Thickness(4, 2, 4, 6)
     });
    }
-   RefreshPins();
-   ResetStatus();
    rebuilding = false;
+   ResetStatus();
   }
 
   Button Chip(TgToolInfo tool) {
-   var b = ToolChip.Create(tool, false, stars);
+   var b = ToolChip.Create(tool);
    b.MouseEnter += (s, e) => ShowToolStatus(tool);
    b.MouseLeave += (s, e) => ResetStatus();
    return b;
@@ -234,8 +208,8 @@ namespace Tgirrr.CadLisp {
     BorderBrush = PaletteTheme.Brush(PaletteTheme.CardBorder),
     BorderThickness = new Thickness(1),
     CornerRadius = new CornerRadius(5),
-    Padding = new Thickness(6, 4, 6, 6),
-    Margin = new Thickness(0, 0, 0, 6)
+    Padding = new Thickness(7, 3, 3, 3),
+    Margin = new Thickness(0, 0, 0, 4)
    };
    var panel = new StackPanel();
 
@@ -251,20 +225,11 @@ namespace Tgirrr.CadLisp {
     ToolTip = isOpen ? "Thu gọn nhóm này" : "Mở rộng nhóm này"
    };
    var headerRow = new StackPanel { Orientation = Orientation.Horizontal };
-   headerRow.Children.Add(new TextBlock {
-    Text = isOpen ? "▾" : "▸",
-    FontSize = 10,
-    Width = 12,
-    Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
-    VerticalAlignment = VerticalAlignment.Center
-   });
-   headerRow.Children.Add(new Rectangle {
-    Width = 3,
-    Height = 11,
-    Fill = new SolidColorBrush(accent),
-    Margin = new Thickness(2, 0, 5, 0),
-    VerticalAlignment = VerticalAlignment.Center
-   });
+   var chevron = PaletteTheme.MakeVectorPath(
+    isOpen ? "M2,3 L6,7 L10,3" : "M4,2 L8,6 L4,10",
+    PaletteTheme.Brush(PaletteTheme.DimText), 8, false);
+   chevron.Margin = new Thickness(0, 0, 5, 0);
+   headerRow.Children.Add(chevron);
    headerRow.Children.Add(new TextBlock {
     Text = title,
     FontSize = 10.5,
@@ -294,7 +259,7 @@ namespace Tgirrr.CadLisp {
    };
    foreach (TgToolInfo tool in tools) {
     Button b = Chip(tool);
-    b.Margin = new Thickness(0, 0, 4, 4);
+    b.Margin = new Thickness(0, 0, 3, 2);
     groupBody.Children.Add(b);
    }
    panel.Children.Add(groupBody);
@@ -308,8 +273,8 @@ namespace Tgirrr.CadLisp {
     Text = " ",
     Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
     FontSize = 10.5,
-    TextAlignment = TextAlignment.Center,
-    TextWrapping = TextWrapping.Wrap,
+    TextTrimming = TextTrimming.CharacterEllipsis,
+    TextWrapping = TextWrapping.NoWrap,
     Margin = new Thickness(0, 2, 0, 2)
    };
    return status;
@@ -317,14 +282,7 @@ namespace Tgirrr.CadLisp {
 
   void ResetStatus() {
    if (status == null || rebuilding) return;
-   status.Text = TgToolCatalog.ForHost(host).Length + " lệnh \u2022 " + PinService.Count +
-    " đã ghim Quick Tools \u2022 Ctrl+F tìm \u2022 bấm ★ để ghim";
-  }
-
-  /// <summary>Goi khi danh sách ghim đổi ở nơi khác (Quick Tools) để ★ không lệch (F3).</summary>
-  internal void RefreshPins() {
-   for (int i = stars.Count - 1; i >= 0; i--) stars[i].Refresh();
-   if (!rebuilding) ResetStatus();
+   status.Text = resultCount + (filter.Length == 0 ? " lệnh" : " lệnh phù hợp");
   }
  }
 }

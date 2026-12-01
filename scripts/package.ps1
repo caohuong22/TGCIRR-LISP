@@ -72,7 +72,6 @@ Write-Host '--- Kiem tra moi truong build ---' -ForegroundColor DarkGray
 Test-Prerequisite
 
 # Tao lai menu, icon native va catalog tu tools.json truoc khi dong goi.
-# Nho vay bundle luon nhan cac nut moi cua Quick Tools va TGIRRBAR.
 & (Join-Path $PSScriptRoot 'prepare-package-assets.ps1')
 
 Write-Host ''

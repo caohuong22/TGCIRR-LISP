@@ -37,11 +37,11 @@ $accentByGroup = @{}
 foreach ($g in $catalog.groups) { $accentByGroup[$g.key] = $g.accent }
 
 $accentColor = @{
-    'Cyan'  = [System.Windows.Media.Color]::FromRgb(56, 189, 248)
-    'Green' = [System.Windows.Media.Color]::FromRgb(52, 211, 153)
-    'Amber' = [System.Windows.Media.Color]::FromRgb(251, 191, 36)
+    'Cyan'  = [Tgirrr.CadLisp.ToolIcons]::Blue
+    'Green' = [Tgirrr.CadLisp.ToolIcons]::Mint
+    'Amber' = [Tgirrr.CadLisp.ToolIcons]::Sand
 }
-$defaultAccent = [System.Windows.Media.Color]::FromRgb(56, 189, 248)
+$defaultAccent = [Tgirrr.CadLisp.ToolIcons]::Blue
 
 $outDir = Join-Path $Root 'src\menu\icons'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null

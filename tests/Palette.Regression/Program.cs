@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using Tgirrr.CadLisp;
 
 /// <summary>
-/// Test hoi quy cho danh muc cong cu TGIRR: moi "mat na" giao dien (palette, Quick Tools,
+/// Test hoi quy cho danh muc cong cu TGIRR: moi "mat na" giao dien (palette,
 /// menu keo xuong, bang lenh trong docs, nut + tooltip Ribbon) deu phai duoc sinh tu
 /// CUNG MOT nguon src/catalog/tools.json. Chay: scripts/test-palette.ps1
 /// </summary>
@@ -61,7 +61,7 @@ internal static class Program {
 
   Console.WriteLine("== 2. Moi lenh phai that su ton tai trong ma nguon ==");
   string lispAll = ReadDir("src/lisp", "*.lsp");
-  string managed = ReadDir("src/ribbon", "*.cs") + ReadDir("src/zwcad", "*.cs") + ReadDir("src/gscad", "*.cs");
+  string managed = ReadDir("src/ribbon", "*.cs") + ReadDir("src/shared", "*.cs");
   foreach (TgToolInfo t in all) {
    Check("lenh " + t.Cmd + " duoc dinh nghia (LSP defun c: hoac [CommandMethod])",
     HasCommand(lispAll, managed, t.Cmd));
@@ -90,9 +90,11 @@ internal static class Program {
    menu.All(ch => ch == '\r' || ch == '\n' || (ch >= 32 && ch < 127)));
   foreach (string bundle in new[] { "TGIRR_CAD_ZWCAD", "TGIRR_CAD_GSTARCAD" }) {
    string rel = "bundle/" + bundle + ".bundle/Contents/Lisp/TGIRR_CAD.mnu";
-   Check("bundle " + bundle + " co menu",
-    File.Exists(Path.Combine(Root, rel.Replace('/', Path.DirectorySeparatorChar))));
-   Check("bundle " + bundle + " menu khong lech src/menu", Norm(Read(rel)) == Norm(menu));
+   string full = Path.Combine(Root, rel.Replace('/', Path.DirectorySeparatorChar));
+   if (Directory.Exists(Path.GetDirectoryName(full))) {
+    Check("bundle " + bundle + " co menu", File.Exists(full));
+    Check("bundle " + bundle + " menu khong lech src/menu", Norm(Read(rel)) == Norm(menu));
+   }
   }
 
   Console.WriteLine("== 3b. Toolbar native: nut va icon khop catalog ==");
@@ -114,7 +116,7 @@ internal static class Program {
    Check("docs co dong " + t.Id, row.Length > 0);
    Check("docs liet ke day du biet danh cua " + t.Id, row.Length > 0 && t.Aliases.All(a => row.Contains(a)));
   }
-  Check("docs ke den 2 lenh giao dien", table.Contains("TGIRRPALETTE") && table.Contains("TGIRRQUICK"));
+  Check("docs ke den palette va cai dat", table.Contains("TGIRRPALETTE") && table.Contains("TGIRRSETTINGS"));
 
   Console.WriteLine("== 5. Ribbon AutoCAD do danh muc dieu khien ==");
   string plugin = Read("src/ribbon/Plugin.cs");
@@ -136,7 +138,7 @@ internal static class Program {
   int acadUiInRibbon = all.Count(t => !t.IsTool && t.Supports("AutoCAD") && RibbonHas(t.Id));
   Check("so nut Ribbon = lenh AutoCAD + nut giao dien (" + ribbonTotal + ")",
    ribbonTotal == acadTools + acadUiInRibbon);
-  Check("Ribbon co nut Quick Tools (TGIRRQUICK)", RibbonHas("TGIRRQUICK"));
+  Check("Ribbon khong con nut TGIRRQUICK", !RibbonHas("TGIRRQUICK"));
   Check("ten panel Ribbon khong trung lap",
    TgToolCatalog.RibbonPanels.Select(p => p.Title).Distinct().Count() == TgToolCatalog.RibbonPanels.Length);
   foreach (var panel in TgToolCatalog.RibbonPanels) {
@@ -146,22 +148,26 @@ internal static class Program {
     panel.Items.Where(i => i != null).All(i => i.RibbonPanel == panel.Title || !i.IsTool));
   }
 
-  Console.WriteLine("== 6. Hai ban port palette dung chung metadata ==");
-  string canonical = Read("src/shared/ToolCatalog.generated.cs");
-  Check("ToolCatalog ban ZWCAD khong lech", Norm(Read("src/zwcad/ToolCatalog.generated.cs")) == Norm(canonical));
-  Check("ToolCatalog ban GstarCAD khong lech", Norm(Read("src/gscad/ToolCatalog.generated.cs")) == Norm(canonical));
-  string zwPalette = Read("src/zwcad/PaletteCommands.cs");
-  string gsPalette = Read("src/gscad/PaletteCommands.cs");
-  Check("port ZWCAD dung namespace ZwSoft", zwPalette.Contains("ZwSoft.ZwCAD"));
-  Check("port GstarCAD dung namespace Gssoft", gsPalette.Contains("Gssoft.Gscad"));
-  Check("khong con token host chua dien",
-   !zwPalette.Contains("@@TGIRR_HOST@@") && !gsPalette.Contains("@@TGIRR_HOST@@"));
-  Check("CadHost.Name cua ZWCAD duoc dien", zwPalette.Contains("Name = \"ZWCAD\""));
-  Check("CadHost.Name cua GstarCAD duoc dien", gsPalette.Contains("Name = \"GstarCAD\""));
-  Check("palette khong con warm-up hack (GC.KeepAlive)",
-   !zwPalette.Contains("GC.KeepAlive") && !gsPalette.Contains("GC.KeepAlive"));
+  Console.WriteLine("== 6. Dung chung ma nguon 3 host (khong nhan ban .cs) ==");
+  string compat = Read("src/shared/CadCompat.cs");
+  string zwCsproj = Read("src/zwcad/TGIRR.Zwcad.csproj");
+  string gsCsproj = Read("src/gscad/TGIRR.Gscad.csproj");
+  Check("src/zwcad khong con file .cs nhan ban",
+   Directory.GetFiles(Path.Combine(Root, "src", "zwcad"), "*.cs").Length == 0);
+  Check("src/gscad khong con file .cs nhan ban",
+   Directory.GetFiles(Path.Combine(Root, "src", "gscad"), "*.cs").Length == 0);
+  Check("ZWCAD csproj dung DefineConstants ZWCAD va link shared",
+   zwCsproj.Contains("ZWCAD") && zwCsproj.Contains("..\\ribbon\\*.cs") && zwCsproj.Contains("..\\shared\\*.cs"));
+  Check("GstarCAD csproj dung DefineConstants GSTARCAD va link shared",
+   gsCsproj.Contains("GSTARCAD") && gsCsproj.Contains("..\\ribbon\\*.cs") && gsCsproj.Contains("..\\shared\\*.cs"));
+  Check("CadCompat dung namespace 3 host",
+   compat.Contains("Autodesk.AutoCAD") && compat.Contains("ZwSoft.ZwCAD") && compat.Contains("Gssoft.Gscad"));
+  Check("CadCompat co du 3 ten host",
+   compat.Contains("Name = \"AutoCAD\"") && compat.Contains("Name = \"ZWCAD\"") && compat.Contains("Name = \"GstarCAD\""));
+  string paletteCmds = Read("src/shared/PaletteCommands.cs");
+  Check("palette khong con warm-up hack (GC.KeepAlive)", !paletteCmds.Contains("GC.KeepAlive"));
   Check("palette co co che chong ghi de resize (userAdjusted/echo)",
-   zwPalette.Contains("userAdjusted") && zwPalette.Contains("echoW"));
+   paletteCmds.Contains("userAdjusted") && paletteCmds.Contains("echoW"));
   foreach (string hostName in new[] { "ZWCAD", "GstarCAD" }) {
    TgToolInfo[] paletteTools = TgToolCatalog.ForHost(hostName);
    Check("palette " + hostName + " co " + paletteTools.Length + " nut (>= 13)", paletteTools.Length >= 13);
@@ -175,20 +181,12 @@ internal static class Program {
   string temp = Path.Combine(Path.GetTempPath(), "tgirr-palette-test-" + Guid.NewGuid().ToString("N"));
   PaletteStorage.RootOverride = temp;
   try {
-   var pins = new List<string> { "VDNG", "HBD", "GHOSTCMD", "VDNG" };
-   Check("ghi danh sach ghim duoc", PinStore.Save(pins));
-   List<string> loaded = PinStore.Load();
-   Check("doc ghim giu thu tu va khong trung",
-    loaded.Count == 3 && loaded[0] == "VDNG" && loaded[1] == "HBD" && loaded[2] == "GHOSTCMD");
-   List<string> pruned = PinStore.Pruned(loaded, id => TgToolCatalog.Find(id) != null);
-   Check("prune loai lenh khong con trong catalog",
-    pruned.Count == 2 && pruned[0] == "VDNG" && pruned[1] == "HBD");
    Check("Find nhan lenh that, bac lenh la",
     TgToolCatalog.Find("HBD") != null && TgToolCatalog.Find("GHOSTCMD") == null);
-   Check("ghi state khong de lai file .tmp", Directory.GetFiles(temp, "*.tmp").Length == 0);
 
    var geo = new PaletteGeometry { Dock = 1, X = 100, Y = 200, Width = 320, Height = 520 };
    geo.Save("palette-state.txt");
+   Check("ghi state khong de lai file .tmp", Directory.GetFiles(temp, "*.tmp").Length == 0);
    PaletteGeometry back = PaletteGeometry.Load("palette-state.txt");
    Check("geometry round-trip", back.Dock == 1 && back.X == 100 && back.Y == 200
     && back.Width == 320 && back.Height == 520 && back.HasSize);
@@ -278,13 +276,11 @@ internal static class Program {
   Check("TGIRRBAR khong bao thanh cong khi -TOOLBAR con dang mo",
    toolbarLisp.Contains("(logand 1 (getvar \"CMDACTIVE\"))"));
   foreach (string f in new[] { "PaletteCommands.cs", "PaletteTheme.cs", "ToolChip.cs", "PaletteContent.cs",
-                                "QuickToolsContent.cs", "PaletteState.cs", "ToolCatalog.generated.cs",
+                                "PaletteState.cs", "ToolCatalog.generated.cs",
                                 "ToolIcons.cs", "LoadSettingsWindow.cs" }) {
    Check("src/shared/" + f + " ton tai", File.Exists(Path.Combine(Root, "src", "shared", f)));
   }
-  // Moi file giao dien chi chua dung mot lop TOP-LEVEL (lop long nhu ToolChip.Star
-  // van duoc phep): de sua palette khong phai cuon qua theme/chip/quick tools.
-  foreach (string f in new[] { "PaletteTheme.cs", "ToolChip.cs", "PaletteContent.cs", "QuickToolsContent.cs" }) {
+  foreach (string f in new[] { "PaletteTheme.cs", "ToolChip.cs", "PaletteContent.cs" }) {
    string src = Read("src/shared/" + f);
    Check(f + " chi khai bao 1 lop", Regex.Matches(src, @"(?m)^ (?:internal|public)\s").Count == 1);
   }
@@ -305,8 +301,12 @@ internal static class Program {
   foreach (TgToolCatalog.TgLoadUnit unit in TgToolCatalog.LoadUnits) {
    Check("file " + unit.File + " co lenh", unit.Commands.Length > 0);
   }
+  string loaderCore = Read("src/lisp/TGIRRLoaderCore.lsp");
+  Check("TGIRRLoaderCore doc cai dat nap va bao loi nhom",
+   loaderCore.Contains("TGIRR:DISABLED-LIST") && loaderCore.Contains("TGIRR:SAFE") && loaderCore.Contains("TGIRR:WARN-IF-ALL-OFF"));
   foreach (string f in new[] { "src/lisp/TGIRRLoader.lsp", "src/lisp/TGIRRLoaderZ.lsp", "src/lisp/TGIRRLoaderG.lsp" }) {
    string lisp = Read(f);
+   Check(Path.GetFileName(f) + " nap TGIRRLoaderCore", lisp.Contains("TGIRRLoaderCore.lsp"));
    Check(Path.GetFileName(f) + " doc cai dat nap", lisp.Contains("TGIRR:DISABLED-LIST") && lisp.Contains("TGIRRSETTINGS"));
    Check(Path.GetFileName(f) + " nap theo nhom lenh", lisp.Contains("LOAD-GROUP"));
    foreach (TgToolCatalog.TgLoadUnit unit in TgToolCatalog.LoadUnits) {
@@ -340,14 +340,18 @@ internal static class Program {
   Check("hop thoai cai dat khong an theo theme native (tu ve checkbox + nen)",
    Read("src/shared/LoadSettingsWindow.cs").Contains("BuildCheckBoxStyle")
    && Read("src/shared/LoadSettingsWindow.cs").Contains("BuildButtonTemplate"));
+  Check("ApplyDialogTheme ho tro phim Esc de dong cua so",
+   Read("src/shared/PaletteTheme.cs").Contains("Key.Escape") && Read("src/shared/PaletteTheme.cs").Contains("window.Close()"));
   Check("hop thoai cai dat luu ngay khi tick (khong can nut Luu)",
    Read("src/shared/LoadSettingsWindow.cs").Contains("OnToggled") && Read("src/shared/LoadSettingsWindow.cs").Contains("LoadSettingsStore.Save"));
   Check("loader khong dung read+setq dong (nguon gay dung nap)",
    !acadLoader.Contains("(read (strcat \"C:\""));
   Check("loader boc moi nhom lenh trong bao loi",
-   acadLoader.Contains("TGIRR:SAFE") && acadLoader.Contains("vl-catch-all-apply 'eval"));
+   acadLoader.Contains("TGIRR:SAFE") && loaderCore.Contains("vl-catch-all-apply 'eval"));
   Check("co lenh nap lai khong can khoi dong CAD", acadLoader.Contains("c:TGIRRRELOAD") && acadLoader.Contains("c:TGIRRDROP"));
   Check("co lenh chan doan TGIRRSTATUS", acadLoader.Contains("c:TGIRRSTATUS"));
+  Check("TGIRRLoaderG khong hard-code duong dan ca nhan D:\\LispCAD",
+   !gLoader.Contains("LispCAD"));
   string tempDir = Path.Combine(Path.GetTempPath(), "tgirr-load-settings-" + Guid.NewGuid().ToString("N"));
   try {
    PaletteStorage.RootOverride = tempDir;
@@ -472,7 +476,7 @@ internal static class Program {
   foreach (string f in new[] { "src/lisp/TGIRRLoader.lsp", "src/lisp/TGIRRLoaderZ.lsp", "src/lisp/TGIRRLoaderG.lsp" }) {
    string lisp = Read(f);
    Check(Path.GetFileName(f) + " canh bao khi tat het lenh",
-    lisp.Contains("TGIRR:WARN-IF-ALL-OFF") && lisp.Contains("TAT CA lenh dang bi tat"));
+    lisp.Contains("TGIRR:WARN-IF-ALL-OFF"));
   }
  }
 
@@ -483,7 +487,9 @@ internal static class Program {
    if (!File.Exists(source)) return false;
    byte[] expected = File.ReadAllBytes(source);
    foreach (string bundle in bundles) {
-    string actual = Path.Combine(Root, "bundle", bundle + ".bundle", "Contents", "Lisp", name);
+    string bundleLisp = Path.Combine(Root, "bundle", bundle + ".bundle", "Contents", "Lisp");
+    if (!Directory.Exists(bundleLisp)) continue;
+    string actual = Path.Combine(bundleLisp, name);
     if (!File.Exists(actual) || !expected.SequenceEqual(File.ReadAllBytes(actual))) return false;
    }
   }

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$Check
 )
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,7 @@ $root = Split-Path -Parent $PSScriptRoot
 #   src\catalog\tools.json
 # Dau ra:
 #   src\menu\TGIRR_CAD.mnu                 (menu keo xuong ZWCAD / GstarCAD)
-#   src\shared\ToolCatalog.generated.cs     (palette + Quick Tools + Ribbon tooltip)
+#   src\shared\ToolCatalog.generated.cs     (palette + Ribbon tooltip)
 #   docs\COMMANDS.md                        (bang lenh giua 2 marker GENERATED)
 #   src\lisp\TGIRRCOMMANDS.lsp              (shim lenh .NET, LF)
 #   bundle\TGIRR_CAD_{ZWCAD,GSTARCAD}.bundle\Contents\Lisp\{TGIRR_CAD.mnu,TGIRRCOMMANDS.lsp}
@@ -18,6 +18,48 @@ $root = Split-Path -Parent $PSScriptRoot
 
 function Read-Utf8([string]$path) {
     return [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+}
+
+# Kiem tra 1 file LISP: 100% ASCII, can bang ngoac, khong co dau nhay don thua
+# ngay truoc ')'. Loi thu 3 tung lam TGIRRCOMMANDS.lsp khong nap duoc tren
+# GstarCAD nen toan bo lenh c/TL, c/TGL... bien mat.
+function Assert-LispSane([string]$path) {
+    if (-not (Test-Path $path)) { return }
+    $bytes = [System.IO.File]::ReadAllBytes($path)
+    foreach ($b in $bytes) {
+        if ($b -gt 127) { throw ("LISP phai la ASCII 7-bit: {0}" -f $path) }
+    }
+    $text = [System.Text.Encoding]::ASCII.GetString($bytes)
+    $depth = 0; $inStr = $false; $line = 1; $i = 0
+    while ($i -lt $text.Length) {
+        $c = $text[$i]
+        if ($c -eq "`n") { $line++; $i++; continue }
+        if ($inStr) {
+            if ($c -eq [char]92) { $i += 2; continue }
+            if ($c -eq [char]34) { $inStr = $false }
+            $i++; continue
+        }
+        if ($c -eq [char]59) {
+            while ($i -lt $text.Length -and $text[$i] -ne "`n") { $i++ }
+            continue
+        }
+        if ($c -eq [char]34) { $inStr = $true; $i++; continue }
+        if ($c -eq [char]39) {
+            $j = $i + 1
+            while ($j -lt $text.Length -and ($text[$j] -eq ' ' -or $text[$j] -eq "`t" -or $text[$j] -eq "`r")) { $j++ }
+            if ($j -lt $text.Length -and $text[$j] -eq ')') {
+                throw ("{0}: dong {1} co dau nhay don thua truoc ')'" -f $path, $line)
+            }
+        }
+        if ($c -eq '(') { $depth++ }
+        elseif ($c -eq ')') {
+            $depth--
+            if ($depth -lt 0) { throw ("{0}: dong {1} thua ')'" -f $path, $line) }
+        }
+        $i++
+    }
+    if ($inStr) { throw ("{0}: co chuoi chua dong" -f $path) }
+    if ($depth -ne 0) { throw ("{0}: thieu {1} dau ')'" -f $path, $depth) }
 }
 
 function ConvertTo-AsciiLabel([string]$text) {
@@ -229,7 +271,7 @@ $cs.Add('//   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/gen-ca
 $cs.Add('namespace Tgirrr.CadLisp {')
 $cs.Add(' internal enum TgToolAccent { Cyan, Green, Amber }')
 $cs.Add('')
-$cs.Add(' /// <summary>Mot cong cu trong catalog, dung chung cho palette, Quick Tools, menu va docs.</summary>')
+$cs.Add(' /// <summary>Mot cong cu trong catalog, dung chung cho palette, menu va docs.</summary>')
 $cs.Add(' internal sealed class TgToolInfo {')
 $cs.Add('  internal readonly string Id, Cmd, Label, Icon, GroupKey, GroupTitle, RibbonPanel, Runner;')
 $cs.Add('  internal readonly string TipTitle, TipDesc, TipUsage, TipCommand, MenuTag, MenuLabel, MenuHelp;')
@@ -374,19 +416,19 @@ $shim.Add(';;; TGIRRSETTINGS (xem TGIRR:LOAD-ENABLED-P trong loader).')
 $shim.Add('(vl-load-com)')
 $shim.Add(';; Tu dong tim va nap TGIRRSTRINGS.lsp neu chua co')
 $shim.Add('(defun TGIRR:ENSURE-STRINGS (/ f)')
-$shim.Add('  (if (or (not (boundp ''*TGIRR:STRINGS*'')) (null *TGIRR:STRINGS*))')
+$shim.Add('  (if (or (not (boundp ''*TGIRR:STRINGS*)) (null *TGIRR:STRINGS*))')
 $shim.Add('    (progn')
 $shim.Add('      (setq f (findfile "TGIRRSTRINGS.lsp"))')
 $shim.Add('      (if (not f)')
 $shim.Add('        (if (setq f (findfile "TGIRRCOMMANDS.lsp"))')
-$shim.Add('          (setq f (strcat (vl-filename-directory f) "\TGIRRSTRINGS.lsp"))))')
+$shim.Add('          (setq f (strcat (vl-filename-directory f) "\\TGIRRSTRINGS.lsp"))))')
 $shim.Add('      (if (and f (findfile f))')
 $shim.Add('        (vl-catch-all-apply ''load (list f))))))')
 $shim.Add('(TGIRR:ENSURE-STRINGS)')
 $shim.Add('(if (not TGIRR:STR)')
 $shim.Add('  (defun TGIRR:STR (key / pair)')
 $shim.Add('    (TGIRR:ENSURE-STRINGS)')
-$shim.Add('    (if (and (boundp ''*TGIRR:STRINGS*'') *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))')
+$shim.Add('    (if (and (boundp ''*TGIRR:STRINGS*) *TGIRR:STRINGS* (setq pair (assoc key *TGIRR:STRINGS*)))')
 $shim.Add('      (cdr pair)')
 $shim.Add('      key)))')
 $shim.Add('')
@@ -627,6 +669,16 @@ if (Test-Path $docsPath) {
 } else {
     Write-Host '  [BO QUA] docs/COMMANDS.md khong ton tai' -ForegroundColor DarkGray
 }
+
+# --- Kiem tra cu phap LISP truoc khi dong goi -------------------------------
+# Chung minh moi file LISP van la ASCII 7-bit, can bang ngoac va khong con dau
+# nhay don thua. Build se dung han neu co loi thay vi ship file khong nap duoc.
+Write-Host '== Kiem tra LISP (ASCII, can bang ngoac) ==' -ForegroundColor Cyan
+$lispCheck = @()
+$lispCheck += @(Get-ChildItem (Join-Path $root 'src\lisp') -Filter '*.lsp' -File -ErrorAction SilentlyContinue)
+$lispCheck += @(Get-ChildItem (Join-Path $root 'src\menu') -Filter '*.mnl' -File -ErrorAction SilentlyContinue)
+foreach ($f in $lispCheck) { Assert-LispSane $f.FullName }
+Write-Host ("  [OK]   {0} file LISP/MNL" -f $lispCheck.Count) -ForegroundColor Green
 
 if ($drift.Count -gt 0) {
     if ($Check) { throw ("Catalog drift (" + $drift.Count + " file): " + (($drift | ForEach-Object { Split-Path $_ }) -join ', ')) }

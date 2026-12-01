@@ -1,12 +1,28 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.Colors;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -24,11 +40,11 @@ namespace Tgirrr.CadLisp {
 
   [CommandMethod("TGIRRTGN")]
   public void Run() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    Editor ed = doc.Editor;
    var window = new NumberingWindow(last.Clone());
-   if (Application.ShowModalWindow(window) != true) return;
+   if (CadApp.ShowModalWindow(window) != true) return;
    NumberSettings settings = window.Settings;
    last = settings.Clone();
 

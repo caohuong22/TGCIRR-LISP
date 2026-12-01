@@ -23,13 +23,12 @@ ID_TGIRR_TGN     [Danh so doi tuong / vung tuoi (&TGN)]^C^CTGN
 ID_TGIRR_CPLUS   [Copy theo quy luat (&CPLUS)]^C^CCPLUS
 ID_TGIRR_DOITEXT [Chuyen MText sang Text / Gom list (&DOITEXT)]^C^CDOITEXT
 ID_TGIRR_DOIMTEXT [Gop nhieu Text thanh 1 MText (&T2M)]^C^CDOIMTEXT
-ID_TGIRR_KHO     [Chen khung ban ve trong (&KHO)]^C^CKHO
+ID_TGIRR_KHO     [Chon khung in hoac chen khung (&KHO)]^C^CKHO
 ID_TGIRR_TENBV   [Dien thong tin khung ten (&TENBV)]^C^CTENBV
 ID_TGIRR_DANHMUC [Danh muc ban ve theo Layout (&DANHMUC)]^C^CDANHMUC
 ID_TGIRR_TGIRRIN [Bang quan ly profile in theo Layout (TGIRRIN)]^C^CIN
                  [--]
 ID_TGIRR_PALETTE [Bang cong cu Palette (&PALETTE)]^C^CTGIRRPALETTE
-ID_TGIRR_QUICK   [Palette Quick Tools da ghim (&QUICK)]^C^CTGIRRQUICK
                  [--]
 ID_TGIRR_SETTINGS [Cai dat nap LISP (&SETTINGS)]^C^CTGIRRSETTINGS
                  [--]
@@ -56,7 +55,7 @@ ID_TGIRR_TGN     [_Button("TGN - Chon pham vi, so bat dau, buoc nhay, kich thuoc
 ID_TGIRR_CPLUS   [_Button("CPLUS - Chon noi dung can tang trong UI roi bam lien tiep cac diem dat", "CPLUS.bmp", "CPLUS_L.bmp")]^C^CCPLUS
 ID_TGIRR_DOITEXT [_Button("DOITEXT - Chon cac MText can chuyen, chon che do List (gom danh sach)...", "DOITEXT.bmp", "DOITEXT_L.bmp")]^C^CDOITEXT
 ID_TGIRR_DOIMTEXT [_Button("DOIMTEXT - Chon cac TEXT can gop, pick diem chen MTEXT (Enter de lay...", "DOIMTEXT.bmp", "DOIMTEXT_L.bmp")]^C^CDOIMTEXT
-ID_TGIRR_KHO     [_Button("KHO - Chay trong Layout, chon kho giay (mac dinh lay kho da chon...", "KHO.bmp", "KHO_L.bmp")]^C^CKHO
+ID_TGIRR_KHO     [_Button("KHO - Go KHO, Enter chon khung co san roi bam block hoac duong bao...", "KHO.bmp", "KHO_L.bmp")]^C^CKHO
 ID_TGIRR_TENBV   [_Button("TENBV - Dien thong tin, chon kho giay, bam Ap dung", "TENBV.bmp", "TENBV_L.bmp")]^C^CTENBV
 ID_TGIRR_DANHMUC [_Button("DANHMUC - Bam nut hoac go DANHMUC", "DANHMUC.bmp", "DANHMUC_L.bmp")]^C^CDANHMUC
 ID_TGIRR_TGIRRIN [_Button("IN - Bam nut hoac go TGIRRIN", "TGIRRIN.bmp", "TGIRRIN_L.bmp")]^C^CIN
@@ -80,11 +79,10 @@ ID_TGIRR_TGN     [TGN - Chon pham vi, so bat dau, buoc nhay, kich thuoc khung va
 ID_TGIRR_CPLUS   [CPLUS - Chon noi dung can tang trong UI roi bam lien tiep cac diem dat]
 ID_TGIRR_DOITEXT [DOITEXT - Chon cac MText can chuyen, chon che do List (gom danh sach)...]
 ID_TGIRR_DOIMTEXT [DOIMTEXT - Chon cac TEXT can gop, pick diem chen MTEXT (Enter de lay...]
-ID_TGIRR_KHO     [KHO - Chay trong Layout, chon kho giay (mac dinh lay kho da chon...]
+ID_TGIRR_KHO     [KHO - Go KHO, Enter chon khung co san roi bam block hoac duong bao...]
 ID_TGIRR_TENBV   [TENBV - Dien thong tin, chon kho giay, bam Ap dung]
 ID_TGIRR_DANHMUC [DANHMUC - Bam nut hoac go DANHMUC]
 ID_TGIRR_TGIRRIN [IN - Bam nut hoac go TGIRRIN]
 ID_TGIRR_PALETTE [TGIRRPALETTE - Palette tu nho vi tri, kich thuoc va trang thai neo giua cac...]
-ID_TGIRR_QUICK   [TGIRRQUICK - Bam * o mot nut tren palette TGIRR CAD de ghim vao Quick Tools]
 ID_TGIRR_SETTINGS [TGIRRSETTINGS - Mo hop thoai, bo dau cac LISP khong muon nap roi bam Luu]
 ID_TGIRR_BAR     [TGIRRBAR - Go TGIRRBAR: lenh tu them thu muc chua icon vao Support File...]

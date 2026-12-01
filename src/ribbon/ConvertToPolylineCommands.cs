@@ -2,12 +2,28 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.Colors;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -37,7 +53,7 @@ namespace Tgirrr.CadLisp {
   public void ConvertKeepAlias() { Run(true); }
 
   void Run(bool keep) {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    Editor ed = doc.Editor;
    var filter = new SelectionFilter(new[] { new TypedValue((int)DxfCode.Start, FilterTypes) });
@@ -83,7 +99,10 @@ namespace Tgirrr.CadLisp {
     PolyPiece piece = PieceFrom(tr, entity);
     if (piece == null) return 0;
     var space = (BlockTableRecord)tr.GetObject(doc.Database.CurrentSpaceId, OpenMode.ForWrite);
-    CreatePolyline(tr, space, piece, StyleOf(entity), piece.Elevation);
+    Polyline created = CreatePolyline(tr, space, piece, StyleOf(entity), piece.Elevation);
+    // POLYLINE cu co be rong net (ConstantWidth) -> giu lai cho LWPOLYLINE moi.
+    var oldPolyline = entity as Polyline2d;
+    if (oldPolyline != null && oldPolyline.ConstantWidth != 0) created.ConstantWidth = oldPolyline.ConstantWidth;
     if (!keep) {
      entity.UpgradeOpen();
      entity.Erase();
@@ -210,7 +229,7 @@ namespace Tgirrr.CadLisp {
   }
 
   // Loc tap ung vien (handle moi xuat hien SAU lenh explode) ve dung san pham cua region:
-  //  - Line/Arc/Ellipse/Spline: bien cua region -> nhan.
+  //  - Line/Arc/Circle/Ellipse/Spline: bien cua region -> nhan (region tron explode ra CIRCLE).
   //  - Region: chi nhan neu Handle CUNG goc (san pham explode de quy cua chinh no); neu Handle khac
   //    thi do la region khac do tien trinh khac tao -> bo qua, khong gom, khong xoa.
   //  - Loai khac: bo qua.
@@ -226,7 +245,7 @@ namespace Tgirrr.CadLisp {
      if (FromHex(handleText) == handle) continue;
      Entity entity = tr.GetObject(candidate, OpenMode.ForRead, false) as Entity;
      if (entity == null) continue;
-     if (entity is Line || entity is Arc || entity is Ellipse || entity is Spline || entity is Region) {
+     if (entity is Line || entity is Arc || entity is Circle || entity is Ellipse || entity is Spline || entity is Region) {
       result.Add(candidate);
      }
     }
@@ -290,7 +309,10 @@ namespace Tgirrr.CadLisp {
    }
    var arc = entity as Arc;
    if (arc != null) {
-    PolyPiece piece = PolylineGeometry.Arc(arc.Center.X, arc.Center.Y, arc.Radius, arc.StartAngle, arc.EndAngle, arc.Center.Z);
+    // Cung tron day du (start == end): bulge tan(pi/2) cuc lon -> dung vong tron 4 diem.
+    PolyPiece piece = PolylineGeometry.Sweep(arc.StartAngle, arc.EndAngle) >= 2 * Math.PI - 1e-9
+     ? PolylineGeometry.Circle(arc.Center.X, arc.Center.Y, arc.Radius, arc.Center.Z)
+     : PolylineGeometry.Arc(arc.Center.X, arc.Center.Y, arc.Radius, arc.StartAngle, arc.EndAngle, arc.Center.Z);
     piece.Elevation = arc.Center.Z;
     return piece;
    }
@@ -324,18 +346,21 @@ namespace Tgirrr.CadLisp {
   static PolyPiece FromOldPolyline(Transaction tr, IEnumerable vertices, bool closed, double elevation) {
    var points = new List<PolyVertex>();
    var bulges = new List<double>();
+   bool elevationSet = false;
    foreach (ObjectId vertexId in vertices) {
     var vertex2d = tr.GetObject(vertexId, OpenMode.ForRead) as Vertex2d;
     if (vertex2d != null) {
      points.Add(Vertex(vertex2d.Position));
      bulges.Add(vertex2d.Bulge);
-     elevation = vertex2d.Position.Z;
+     if (!elevationSet) { elevation = vertex2d.Position.Z; elevationSet = true; }
      continue;
     }
     var vertex3d = tr.GetObject(vertexId, OpenMode.ForRead) as PolylineVertex3d;
     if (vertex3d != null) {
      points.Add(Vertex(vertex3d.Position));
      bulges.Add(0.0);
+     // POLYLINE 3D: giu Z dinh dau tien (LWPOLYLINE la 2D, dinh lech Z bi ha ve mat phang nay).
+     if (!elevationSet) { elevation = vertex3d.Position.Z; elevationSet = true; }
     }
    }
    PolyPiece piece = PolylineGeometry.FromVertices(points, bulges, closed, elevation);
@@ -344,7 +369,7 @@ namespace Tgirrr.CadLisp {
 
   static PolyVertex Vertex(Point3d point) { return new PolyVertex(point.X, point.Y); }
 
-  static void CreatePolyline(Transaction tr, BlockTableRecord space, PolyPiece piece, EntityStyle style, double elevation) {
+  static Polyline CreatePolyline(Transaction tr, BlockTableRecord space, PolyPiece piece, EntityStyle style, double elevation) {
    var polyline = new Polyline();
    for (int i = 0; i < piece.Points.Count; i++) {
     double bulge = i < piece.Bulges.Count ? piece.Bulges[i] : 0.0;
@@ -361,6 +386,7 @@ namespace Tgirrr.CadLisp {
    }
    space.AppendEntity(polyline);
    tr.AddNewlyCreatedDBObject(polyline, true);
+   return polyline;
   }
  }
 }

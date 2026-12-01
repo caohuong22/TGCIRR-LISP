@@ -1,9 +1,25 @@
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.Colors;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +28,7 @@ namespace Tgirrr.CadLisp {
  public sealed class DripLayoutCommands {
   [CommandMethod("TGIRRVDNG")]
   public void Run() {
-   var doc = Application.DocumentManager.MdiActiveDocument;
+   var doc = CadApp.DocumentManager.MdiActiveDocument;
    var ed = doc.Editor;
    var filter = new SelectionFilter(new[] { new TypedValue(0, "LWPOLYLINE,CIRCLE") });
    var selection = ed.GetSelection(new PromptSelectionOptions { MessageForAdding = "\nChọn một hoặc nhiều Boundary kín: " }, filter);
@@ -22,7 +38,7 @@ namespace Tgirrr.CadLisp {
    DripLayoutWindow window;
    while (true) {
     window = new DripLayoutWindow(doc.Database.Insunits);
-    if (Application.ShowModalWindow(window) != true) {
+    if (CadApp.ShowModalWindow(window) != true) {
      if (!window.PickDirectionRequested) return;
      var pDir1 = ed.GetPoint(new PromptPointOptions("\nChọn điểm 1 xác định HƯỚNG dây nhỏ giọt: "));
      if (pDir1.Status != PromptStatus.OK) return;
@@ -35,7 +51,7 @@ namespace Tgirrr.CadLisp {
      if (Math.Abs(dv.X) < 1e-9 && Math.Abs(dv.Y) < 1e-9) { ed.WriteMessage("\nVDNG: 2 điểm trùng nhau — hủy chọn hướng."); return; }
      var next = new DripLayoutWindow(doc.Database.Insunits);
      next.SetDirection(dv.X, dv.Y);
-     if (Application.ShowModalWindow(next) != true) return;
+     if (CadApp.ShowModalWindow(next) != true) return;
      window = next;
      break;
     }
@@ -87,7 +103,7 @@ namespace Tgirrr.CadLisp {
         if (distA < bestDist) {
          bestDist = distA;
          seedRadius = arcSeg.Radius;
-         var seed = new Polyline(2);
+         var seed = CadCompat.NewPolyline(2);
          seed.AddVertexAt(0, poly.GetPoint2dAt(i), poly.GetBulgeAt(i), 0, 0);
          seed.AddVertexAt(1, poly.GetPoint2dAt((i + 1) % n), 0, 0, 0);
          seed.Elevation = poly.Elevation;
@@ -316,7 +332,7 @@ namespace Tgirrr.CadLisp {
   static double MmFactor(UnitsValue u) => u == UnitsValue.Millimeters ? 1 : u == UnitsValue.Centimeters ? 10 : u == UnitsValue.Meters ? 1000 : 1;
 
   static Polyline CircleBoundary(Circle circle) {
-   var p = new Polyline(4);
+   var p = CadCompat.NewPolyline(4);
    double r = circle.Radius, x = circle.Center.X, y = circle.Center.Y, bulge = Math.Tan(Math.PI / 8);
    p.AddVertexAt(0, new Point2d(x + r, y), bulge, 0, 0);
    p.AddVertexAt(1, new Point2d(x, y + r), bulge, 0, 0);

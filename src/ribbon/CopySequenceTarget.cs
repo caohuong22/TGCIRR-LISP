@@ -1,5 +1,13 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+#if AUTOCAD
+using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+#elif ZWCAD
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+#elif GSTARCAD
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.Geometry;
+#endif
 using System;
 namespace Tgirrr.CadLisp {
  internal abstract class CopySequenceTarget {

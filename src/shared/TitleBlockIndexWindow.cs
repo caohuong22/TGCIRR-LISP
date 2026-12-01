@@ -13,14 +13,6 @@ namespace Tgirrr.CadLisp {
  /// Chi dung WPF + System.* (khong API CAD) -> dung chung ca 3 host (port nguyen van).
  /// </summary>
  internal sealed class TitleBlockIndexWindow : Window {
-  static readonly Color PanelBg = Color.FromRgb(30, 41, 54);
-  static readonly Color TextMain = Color.FromRgb(232, 240, 248);
-  static readonly Color TextDim = Color.FromRgb(178, 194, 210);
-  static readonly Color AccentCyan = Color.FromRgb(86, 190, 232);
-  static readonly Color BoxBg = Color.FromRgb(22, 30, 41);
-  static readonly Color BoxBorder = Color.FromRgb(96, 118, 145);
-  static readonly Color GridLines = Color.FromRgb(52, 66, 86);
-
   const double DefaultTextHeightMm = 2.5;
 
   readonly List<TitleBlockIndexColumn> columns = new List<TitleBlockIndexColumn>();
@@ -32,7 +24,7 @@ namespace Tgirrr.CadLisp {
   readonly TextBox heightBox = new TextBox();
   readonly TextBlock status = new TextBlock {
    FontSize = 11,
-   Foreground = Fill(TextDim),
+   Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
    TextWrapping = TextWrapping.Wrap,
    Margin = new Thickness(0, 8, 0, 0)
   };
@@ -73,9 +65,7 @@ namespace Tgirrr.CadLisp {
    MinWidth = 760;
    MinHeight = 520;
    WindowStartupLocation = WindowStartupLocation.CenterScreen;
-   Background = Fill(PanelBg);
-   Foreground = Fill(TextMain);
-   FontFamily = new FontFamily("Segoe UI");
+   PaletteTheme.ApplyDialogTheme(this);
 
    var root = new Grid { Margin = new Thickness(16) };
    root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -84,23 +74,13 @@ namespace Tgirrr.CadLisp {
    root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
    root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
    root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-   Content = new Border { Background = Fill(PanelBg), Child = root };
+   Content = new Border { Background = PaletteTheme.Brush(PaletteTheme.CardBg), Child = root };
 
-   var title = new TextBlock {
-    Text = "DANH MUC BAN VE THEO LAYOUT",
-    FontSize = 14,
-    FontWeight = FontWeights.SemiBold,
-    Foreground = Fill(AccentCyan),
-    Margin = new Thickness(0, 0, 0, 4)
-   };
-   var intro = new TextBlock {
-    Text = "Doc thong tin khung ten (do TENBV ghi, XData TGIRR_TB) trong MOI layout roi lap danh muc. "
+   var title = PaletteTheme.MakeTitle("DANH MUC BAN VE THEO LAYOUT");
+   var intro = PaletteTheme.MakeSubtitle(
+    "Doc thong tin khung ten (do TENBV ghi, XData TGIRR_TB) trong MOI layout roi lap danh muc. "
      + "Chon cot can dua vao, chon layout dich de chen bang AcDbTable; CSV mo duoc bang Excel (UTF-8 co BOM, phan cach \";\").",
-    FontSize = 11,
-    Foreground = Fill(TextDim),
-    TextWrapping = TextWrapping.Wrap,
-    Margin = new Thickness(0, 0, 0, 8)
-   };
+    new Thickness(0, 0, 0, 8));
    var head = new StackPanel();
    head.Children.Add(title);
    head.Children.Add(intro);
@@ -127,7 +107,7 @@ namespace Tgirrr.CadLisp {
      Content = column.Header,
      IsChecked = isLayout || chosen.Contains(column.Key),
      IsEnabled = !isLayout,
-     Foreground = Fill(TextMain),
+     Foreground = PaletteTheme.Brush(PaletteTheme.MainText),
      FontSize = 11,
      Margin = new Thickness(0, 2, 14, 2)
     };
@@ -137,9 +117,9 @@ namespace Tgirrr.CadLisp {
     columnPanel.Children.Add(box);
    }
    var columnBox = new GroupBox {
-    Header = new TextBlock { Text = "Cot dua vao danh muc", Foreground = Fill(AccentCyan), FontSize = 11.5 },
-    Foreground = Fill(TextMain),
-    BorderBrush = Fill(GridLines),
+    Header = new TextBlock { Text = "Cot dua vao danh muc", Foreground = PaletteTheme.Brush(PaletteTheme.Cyan), FontSize = 11.5 },
+    Foreground = PaletteTheme.Brush(PaletteTheme.MainText),
+    BorderBrush = PaletteTheme.Brush(PaletteTheme.GridLines),
     Padding = new Thickness(8, 4, 8, 4),
     Content = columnPanel,
     Margin = new Thickness(0, 0, 0, 8)
@@ -153,17 +133,17 @@ namespace Tgirrr.CadLisp {
    grid.CanUserAddRows = false;
    grid.HeadersVisibility = DataGridHeadersVisibility.Column;
    grid.GridLinesVisibility = DataGridGridLinesVisibility.All;
-   grid.Background = Fill(BoxBg);
-   grid.Foreground = Fill(TextMain);
-   grid.RowBackground = Fill(BoxBg);
-   grid.AlternatingRowBackground = Fill(Color.FromRgb(27, 36, 48));
-   grid.HorizontalGridLinesBrush = Fill(GridLines);
-   grid.VerticalGridLinesBrush = Fill(GridLines);
+   grid.Background = PaletteTheme.Brush(PaletteTheme.BoxBg);
+   grid.Foreground = PaletteTheme.Brush(PaletteTheme.MainText);
+   grid.RowBackground = PaletteTheme.Brush(PaletteTheme.BoxBg);
+   grid.AlternatingRowBackground = PaletteTheme.Brush(Color.FromRgb(27, 36, 48));
+   grid.HorizontalGridLinesBrush = PaletteTheme.Brush(PaletteTheme.GridLines);
+   grid.VerticalGridLinesBrush = PaletteTheme.Brush(PaletteTheme.GridLines);
    grid.FontSize = 11.5;
    grid.RowHeight = 20;
    Grid.SetRow(grid, 2);
    root.Children.Add(new Border {
-    BorderBrush = Fill(GridLines),
+    BorderBrush = PaletteTheme.Brush(PaletteTheme.GridLines),
     BorderThickness = new Thickness(1),
     Child = grid,
     Margin = new Thickness(0, 0, 0, 8)
@@ -187,7 +167,7 @@ namespace Tgirrr.CadLisp {
    Grid.SetColumn(layoutBox, 1);
    targetRow.Children.Add(layoutBox);
    targetRow.Children.Add(Label("hoac go ten:", 2, 0));
-   targetBox.Text = TargetLayout;
+   targetBox.Text = layoutBox.SelectedItem as string ?? "";
    targetBox.FontSize = 12;
    targetBox.Width = 160;
    targetBox.Margin = new Thickness(0, 0, 14, 0);
@@ -379,7 +359,7 @@ namespace Tgirrr.CadLisp {
    var block = new TextBlock {
     Text = text,
     FontSize = 11.5,
-    Foreground = Fill(TextDim),
+    Foreground = PaletteTheme.Brush(PaletteTheme.DimText),
     VerticalAlignment = VerticalAlignment.Center,
     Margin = new Thickness(0, 0, 6, 0)
    };
@@ -389,33 +369,13 @@ namespace Tgirrr.CadLisp {
   }
 
   static void StyleBox(Control control) {
-   control.Background = Fill(BoxBg);
-   control.Foreground = Fill(TextMain);
-   control.BorderBrush = Fill(BoxBorder);
+   control.Background = PaletteTheme.Brush(PaletteTheme.BoxBg);
+   control.Foreground = PaletteTheme.Brush(PaletteTheme.MainText);
+   control.BorderBrush = PaletteTheme.Brush(PaletteTheme.BoxBorder);
    control.BorderThickness = new Thickness(1);
-   if (control is TextBox) ((TextBox)control).Padding = new Thickness(4, 2, 4, 2);
-   if (control is TextBox) ((TextBox)control).CaretBrush = Fill(TextMain);
+   if (control is TextBox tb) { tb.Padding = new Thickness(4, 2, 4, 2); tb.CaretBrush = PaletteTheme.Brush(PaletteTheme.MainText); }
   }
 
-  static SolidColorBrush Fill(Color c) {
-   var b = new SolidColorBrush(c);
-   b.Freeze();
-   return b;
-  }
-
-  static Button Button(string text, bool accent) {
-   return new Button {
-    Content = text,
-    MinWidth = 92,
-    Padding = new Thickness(10, 5, 10, 5),
-    Margin = new Thickness(0, 0, 8, 0),
-    FontSize = 12,
-    Background = Fill(accent ? AccentCyan : Color.FromRgb(52, 66, 86)),
-    Foreground = Fill(accent ? Color.FromRgb(15, 23, 42) : Colors.White),
-    BorderThickness = new Thickness(0),
-    Cursor = System.Windows.Input.Cursors.Hand,
-    FontWeight = accent ? FontWeights.SemiBold : FontWeights.Normal
-   };
-  }
+  static Button Button(string text, bool accent) => PaletteTheme.MakeButton(text, accent);
  }
 }

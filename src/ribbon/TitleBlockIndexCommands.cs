@@ -1,12 +1,28 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+#if AUTOCAD
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+#elif ZWCAD
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+#elif GSTARCAD
+using Gssoft.Gscad.ApplicationServices;
+using Gssoft.Gscad.Colors;
+using Gssoft.Gscad.DatabaseServices;
+using Gssoft.Gscad.EditorInput;
+using Gssoft.Gscad.Geometry;
+using Gssoft.Gscad.Runtime;
+#endif
 
 namespace Tgirrr.CadLisp {
  /// <summary>
@@ -63,7 +79,7 @@ namespace Tgirrr.CadLisp {
 
   [CommandMethod("TGIRRDANHMUC")]
   public void Run() {
-   Document doc = Application.DocumentManager.MdiActiveDocument;
+   Document doc = CadApp.DocumentManager.MdiActiveDocument;
    if (doc == null) return;
    Editor ed = doc.Editor;
    try {
@@ -79,14 +95,15 @@ namespace Tgirrr.CadLisp {
       ed.WriteMessage("\n[TGIRR] Bản vẽ chưa có Layout nào (paper space) — thêm Layout rồi chạy lại.");
       return;
      }
-     currentLayout = CurrentLayoutName(tr, doc);
+     currentLayout = Convert.ToString(Application.GetSystemVariable("CTAB"));
+     if (FindLayout(layouts, currentLayout) == null) currentLayout = "";
      records = ScanLayouts(tr, layouts);
      tr.Commit();
     }
 
     var window = new TitleBlockIndexWindow(records, TitleBlockIndexSettings.LoadKeys(),
      LayoutNames(layouts), currentLayout, dwgPath);
-    if (Application.ShowModalWindow(window) != true) return;
+    if (CadApp.ShowModalWindow(window) != true) return;
     if (window.SelectedKeys.Count > 0) TitleBlockIndexSettings.SaveKeys(window.SelectedKeys);
 
     if (window.ExportCsv) WriteCsv(ed, window.CsvPath, records, window.SelectedKeys);
@@ -107,6 +124,9 @@ namespace Tgirrr.CadLisp {
     return;
    }
    // Diem dat bang: goc tren - trai (cac o nam ben phai vao duoi).
+   if (!string.Equals(Convert.ToString(Application.GetSystemVariable("CTAB")), target.Name, StringComparison.OrdinalIgnoreCase))
+    Application.SetSystemVariable("CTAB", target.Name);
+   if (Convert.ToInt32(Application.GetSystemVariable("CVPORT")) > 1) ed.SwitchToPaperSpace();
    var pointOptions = new PromptPointOptions("\nChọn điểm đặt bảng danh mục (góc trên - trái) trong layout \""
     + target.Name + "\": ");
    PromptPointResult point = ed.GetPoint(pointOptions);
@@ -125,13 +145,15 @@ namespace Tgirrr.CadLisp {
      var space = (BlockTableRecord)tr.GetObject(target.SpaceId, OpenMode.ForWrite);
      var options = new TitleBlockIndexBuilder.Options { Keys = window.SelectedKeys.ToArray() };
      List<TitleBlockIndexRecord> sorted = TitleBlockIndexBuilder.Sort(records);
-     written = InsertTable(tr, space, styleId, point.Value, sorted, options, window.TextHeightMm, unitPerMm);
+     written = InsertTable(tr, space, styleId, point.Value.TransformBy(ed.CurrentUserCoordinateSystem), sorted, options, window.TextHeightMm, unitPerMm);
      tr.Commit();
     }
    }
    if (written > 0) {
     ed.WriteMessage("\n[TGIRR] Đã chèn bảng danh mục (" + written + " dòng) vào layout \"" + target.Name
      + "\" tại gốc trên-trái. Bảng nằm trên layer " + LayerName + "; sửa nội dung bằng lệnh TABLE của CAD.");
+    if (written < records.Count)
+     ed.WriteMessage("\n[TGIRR] Bảng chỉ chứa " + written + "/" + records.Count + " layout. Xuất CSV để xem đầy đủ.");
    }
   }
 
@@ -228,7 +250,8 @@ namespace Tgirrr.CadLisp {
 
    double textHeight = Math.Max(0.5, textHeightMm) * unitPerMm;
    var table = new Table();
-   table.TableStyle = ObjectId.Null;
+   table.SetDatabaseDefaults(space.Database);
+   table.TableStyle = space.Database.Tablestyle;
    table.Layer = LayerName;
    table.Position = corner;
    // SetSize co tren ca 3 host (AutoCAD 2023 / ZWCAD / GstarCAD) va khong bi danh dau obsolete
@@ -246,9 +269,10 @@ namespace Tgirrr.CadLisp {
     widths[c] = TitleBlockIndexService.ColumnWidth(header, values, TitleBlockIndexBuilder.CharWidth * 1.6,
      CellMarginMm * 3.0, TitleBlockIndexBuilder.MinColumnWidth, TitleBlockIndexBuilder.MaxColumnWidth);
    }
-   double total = 0.0;
-   foreach (double width in widths) total += width;
-   table.Width = total * unitPerMm;
+   for (int c = 0; c < widths.Length; c++)
+    table.Columns[c].Width = widths[c] * unitPerMm;
+   if (table.Cells[0, 0].IsMerged.HasValue && table.Cells[0, 0].IsMerged.Value)
+    table.UnmergeCells(CellRange.Create(table, 0, 0, 0, widths.Length - 1));
 
    int written = 0;
    for (int r = 0; r < data.Count; r++) {
@@ -264,14 +288,7 @@ namespace Tgirrr.CadLisp {
     }
     written++;
    }
-   // Be rong cot: Table KHONG co ColumnWidth tren ca 3 host -> chia theo ti le be rong uoc luong.
-   double sumWidth = 0.0;
-   foreach (double width in widths) sumWidth += width;
-   if (sumWidth > 1e-9) {
-    foreach (double width in widths) {
-     try { table.SetColumnWidth(width / sumWidth); } catch { }
-    }
-   }
+   table.GenerateLayout();
    space.AppendEntity(table);
    tr.AddNewlyCreatedDBObject(table, true);
    // Tra ve so dong du lieu (khong tinh dong tieu de).
@@ -314,7 +331,7 @@ namespace Tgirrr.CadLisp {
   /// <summary>
   /// Liet ke MOI layout (paper space) cua Database: duyet BlockTable, giu record co LayoutId != Null
   /// (dau hieu chac chan cua paper space tren ca 3 host; model space co LayoutId = Null).
-  /// Ten layout lay tu BlockTableRecord.Name -> khong can mo doi tuong Layout; TabOrder mo trong
+  /// Ten layout lay tu Layout.LayoutName; TabOrder mo trong
   /// try/catch (host khong cho mo thi de null). Sap xep theo TabOrder, roi theo thu tu BlockTable
   /// (thu tu tao layout).
   /// </summary>
@@ -325,7 +342,9 @@ namespace Tgirrr.CadLisp {
     var btr = tr.GetObject(btrId, OpenMode.ForRead, false) as BlockTableRecord;
     if (btr == null || btr.LayoutId.IsNull) continue;
     if (btr.IsAnonymous || btr.IsFromExternalReference) continue;
-    string name = SafeName(btr);
+    if (string.Equals(btr.Name, ModelSpaceName, StringComparison.OrdinalIgnoreCase)) continue;
+    var layout = (Layout)tr.GetObject(btr.LayoutId, OpenMode.ForRead);
+    string name = layout.LayoutName;
     if (name.Length == 0 || string.Equals(name, ModelSpaceName, StringComparison.OrdinalIgnoreCase)) continue;
     entries.Add(new LayoutEntry {
      SpaceId = btrId,
@@ -348,21 +367,6 @@ namespace Tgirrr.CadLisp {
    var result = new List<LayoutEntry>();
    foreach (var pair in indexed) result.Add(pair.Value);
    return result;
-  }
-
-  static string SafeName(BlockTableRecord btr) {
-   try { return btr.Name ?? ""; } catch { return ""; }
-  }
-
-  /// <summary>Ten layout hien hanh (paper space) — mac dinh cua o chon layout dich; "" khi o Model.</summary>
-  static string CurrentLayoutName(Transaction tr, Document doc) {
-   try {
-    ObjectId currentId = doc.Database.CurrentSpaceId;
-    if (currentId.IsNull) return "";
-    var space = tr.GetObject(currentId, OpenMode.ForRead, false) as BlockTableRecord;
-    if (space == null || space.LayoutId.IsNull) return "";
-    return SafeName(space);
-   } catch { return ""; }
   }
 
   static LayoutEntry FindLayout(List<LayoutEntry> layouts, string name) {

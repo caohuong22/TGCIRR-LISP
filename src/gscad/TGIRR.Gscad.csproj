@@ -4,6 +4,8 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>Tgirrr.CadLisp</RootNamespace>
     <AssemblyName>TGIRR.Gscad</AssemblyName>
+    <DefineConstants>$(DefineConstants);GSTARCAD</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -13,6 +15,11 @@
     <GscadDir Condition="'$(GscadDir)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\Reference\gstarCad\')">$(MSBuildThisFileDirectory)..\..\Reference\gstarCad\</GscadDir>
     <GscadDir Condition="'$(GscadDir)' == ''">C:\Program Files\Gstarsoft\GstarCAD2027\</GscadDir>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ribbon\*.cs" Exclude="..\ribbon\Plugin.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="..\shared\*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="GcCoreMgd">
@@ -27,5 +34,8 @@
       <HintPath>$(GscadDir)GcMgd.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\shared\HDPE.lin" LogicalName="TGIRR.HDPE.lin" />
   </ItemGroup>
 </Project>

@@ -19,6 +19,9 @@ function Get-TgirrrCatalog {
 function Get-TgirrrLispFiles([string]$LoaderName) {
     $catalog = Get-TgirrrCatalog
     $files = New-Object System.Collections.Generic.List[string]
+    if (Test-Path (Join-Path $TgirrrRoot 'src\lisp\TGIRRLoaderCore.lsp')) {
+        $files.Add('TGIRRLoaderCore.lsp')
+    }
     if (Test-Path (Join-Path $TgirrrRoot 'src\lisp\TGIRRSTRINGS.lsp')) {
         $files.Add('TGIRRSTRINGS.lsp')
     }

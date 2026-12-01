@@ -1,6 +1,7 @@
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Collections.Generic;
@@ -8,6 +9,11 @@ using System.Windows.Media;
 [assembly: ExtensionApplication(typeof(Tgirrr.CadLisp.Plugin))]
 namespace Tgirrr.CadLisp {
  public sealed class Plugin : IExtensionApplication {
+  static RibbonControl hookedRibbon;
+  static bool keepTabActive;
+  static bool wasContextual;
+  static bool internalSwitch;
+
   public void Initialize(){
     ComponentManager.ItemInitialized+=OnItem;
     Autodesk.AutoCAD.ApplicationServices.Application.Idle+=OnIdle;
@@ -18,6 +24,10 @@ namespace Tgirrr.CadLisp {
     ComponentManager.ItemInitialized-=OnItem;
     Autodesk.AutoCAD.ApplicationServices.Application.Idle-=OnIdle;
     LoadSettingsWindow.Changed-=OnSettingsChanged;
+    if(hookedRibbon!=null){
+      hookedRibbon.PropertyChanged-=OnRibbonPropertyChanged;
+      hookedRibbon=null;
+    }
   }
   void OnItem(object sender,RibbonItemEventArgs e)=>Build();
   void OnIdle(object sender,EventArgs e){
@@ -27,24 +37,68 @@ namespace Tgirrr.CadLisp {
     }
   }
 
+  static void HookRibbon(RibbonControl ribbon){
+    if(ribbon==null||ReferenceEquals(hookedRibbon,ribbon))return;
+    if(hookedRibbon!=null) hookedRibbon.PropertyChanged-=OnRibbonPropertyChanged;
+    hookedRibbon=ribbon;
+    hookedRibbon.PropertyChanged+=OnRibbonPropertyChanged;
+  }
+
+  static void OnRibbonPropertyChanged(object sender,PropertyChangedEventArgs e){
+    if(internalSwitch)return;
+    if(!string.IsNullOrEmpty(e.PropertyName)&&e.PropertyName!="ActiveTab")return;
+    var ribbon=ComponentManager.Ribbon;
+    if(ribbon==null)return;
+    var active=ribbon.ActiveTab;
+    if(active==null)return;
+    if(active.Id=="TGIRR_TAB"){
+      keepTabActive=true;
+      wasContextual=false;
+    }else if(active.IsContextualTab||active.IsMergedContextualTab){
+      wasContextual=true;
+    }else if(wasContextual&&keepTabActive){
+      wasContextual=false;
+      ribbon.Dispatcher.BeginInvoke(new Action(()=>{
+        if(!keepTabActive)return;
+        var tab=ribbon.FindTab("TGIRR_TAB");
+        if(tab==null||!tab.IsVisible)return;
+        internalSwitch=true;
+        try{ tab.IsActive=true; }finally{ internalSwitch=false; }
+      }));
+    }else{
+      keepTabActive=false;
+      wasContextual=false;
+    }
+  }
+
   /// <summary>TGIRRSETTINGS vua dong: dung lai tab de nut hien/an theo cai dat moi.</summary>
   static void OnSettingsChanged(){
     try { Rebuild(); } catch { }
   }
 
-  /// <summary>Dung lai tab TGIRR (giu nguyen trang thai an/hien nguoi dung da chon).</summary>
+  /// <summary>Dung lai tab TGIRR (giu nguyen trang thai an/hien va tab dang chon).</summary>
   static void Rebuild(){
     var ribbon=ComponentManager.Ribbon;
     if(ribbon==null)return;
     bool visible=true;
+    bool active=keepTabActive;
     var existing=ribbon.FindTab("TGIRR_TAB");
-    if(existing!=null){
-      visible=existing.IsVisible;
-      ribbon.Tabs.Remove(existing);
+    internalSwitch=true;
+    try{
+      if(existing!=null){
+        visible=existing.IsVisible;
+        active=active||existing.IsActive;
+        ribbon.Tabs.Remove(existing);
+      }
+      Build();
+      var tab=ribbon.FindTab("TGIRR_TAB");
+      if(tab!=null){
+        tab.IsVisible=visible;
+        if(active&&visible) tab.IsActive=true;
+      }
+    }finally{
+      internalSwitch=false;
     }
-    Build();
-    var tab=ribbon.FindTab("TGIRR_TAB");
-    if(tab!=null)tab.IsVisible=visible;
   }
 
   [CommandMethod("TGIRR_RIBBON")]
@@ -59,8 +113,15 @@ namespace Tgirrr.CadLisp {
     if(ribbon!=null){
       var tab=ribbon.FindTab("TGIRR_TAB");
       if(tab!=null){
-        tab.IsVisible=true;
-        tab.IsActive=true;
+        keepTabActive=true;
+        wasContextual=false;
+        internalSwitch=true;
+        try{
+          tab.IsVisible=true;
+          tab.IsActive=true;
+        }finally{
+          internalSwitch=false;
+        }
       }
     }
     var ed=doc?.Editor;
@@ -69,10 +130,11 @@ namespace Tgirrr.CadLisp {
   static void Build(){
     var ribbon=ComponentManager.Ribbon;
     if(ribbon==null)return;
+    HookRibbon(ribbon);
     var existing=ribbon.FindTab("TGIRR_TAB");
     // Tab da co: khong dung vao. Nguoi dung co the da an tab hoac dang lam viec o tab khac.
     if(existing!=null)return;
-    var tab=new RibbonTab{Id="TGIRR_TAB",Title="TGIRR CAD LISP",IsVisible=true};
+    var tab=new RibbonTab{Id="TGIRR_TAB",Name="TGIRR CAD LISP",Title="TGIRR CAD LISP",IsVisible=true};
     // Moi panel + nut sinh tu TgToolCatalog (nguồn src/catalog/tools.json),
     // nen tooltip cua Ribbon khong the lech voi palette / menu / docs.
     foreach (TgToolCatalog.TgRibbonPanel def in TgToolCatalog.RibbonPanels){
@@ -83,15 +145,16 @@ namespace Tgirrr.CadLisp {
         if(!LoadSettingsStore.IsEnabled(tool.Id))continue;
         var tip=new RibbonToolTip{Title=tool.TipTitle,Content=tool.TipDesc,Command=tool.TipCommand};
         if(!string.IsNullOrEmpty(tool.TipUsage)) tip.ExpandedContent="Cách dùng:\n"+tool.TipUsage;
-        var image=IconFor(tool);
+        var smallImage=IconFor(tool, 16);
+        var largeImage=IconFor(tool, 32);
         items.Add(new RibbonButton{
           Text=tool.Id,
           ShowText=false,
           Size=RibbonItemSize.Large,
           Orientation=System.Windows.Controls.Orientation.Vertical,
           CommandHandler=HandlerFor(tool),
-          Image=image,
-          LargeImage=image,
+          Image=smallImage,
+          LargeImage=largeImage,
           ToolTip=tip
         });
       }
@@ -112,8 +175,8 @@ namespace Tgirrr.CadLisp {
   }
 
   /// <summary>Icon vector dung chung (src/shared/ToolIcons.cs) cho moi be mat.</summary>
-  static ImageSource IconFor(TgToolInfo tool) {
-    return ToolIcons.For(TgToolCatalog.RibbonIconByKey(tool.Id), PaletteTheme.Accent(tool.Accent));
+  static ImageSource IconFor(TgToolInfo tool, int size = 32) {
+    return ToolIcons.For(TgToolCatalog.RibbonIconByKey(tool.Id), PaletteTheme.Accent(tool.Accent), size);
   }
  }
  public sealed class LispHandler:ICommand{readonly string command;readonly bool preserveSelection;public LispHandler(string value,bool keepSelection=false){command=value;preserveSelection=keepSelection;}public event EventHandler CanExecuteChanged{add{}remove{}}public bool CanExecute(object parameter)=>Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument!=null;public void Execute(object parameter){var doc=Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;if(doc!=null)doc.SendStringToExecute((preserveSelection?"":"\x1b\x1b")+"_."+command+" ",true,false,false);}}

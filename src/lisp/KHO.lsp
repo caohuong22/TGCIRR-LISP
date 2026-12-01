@@ -56,7 +56,6 @@
             (list '(0 . "LAYER") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLayerTableRecord")
                   (cons 2 *TGIRR:TB-LAYER*) '(70 . 0) '(62 . 7) '(6 . "Continuous"))))
         (progn
-          (TGIRR:TB-SETVAR "CMDECHO" 0)
           (command "_.-LAYER" "_New" *TGIRR:TB-LAYER* "")))))
   (setq record (tblobjname "LAYER" *TGIRR:TB-LAYER*))
   (if record
@@ -70,7 +69,6 @@
       (if (and color (< color 0))
         (setq data (subst (cons 62 (abs color)) (assoc 62 data) data)))
       (entmod data)))
-  (TGIRR:TB-SETVAR "CMDECHO" 0)
   *TGIRR:TB-LAYER*)
 
 (defun TGIRR:TB-ENSURE-STYLE (/ created)
@@ -83,7 +81,6 @@
               '(71 . 0) '(42 . 2.5) '(3 . "arial.ttf") '(4 . ""))))
       (if (not created)
         (progn
-          (TGIRR:TB-SETVAR "CMDECHO" 0)
           (command "_.-STYLE" *TGIRR:TB-STYLE* "arial.ttf" "0" "1" "0" "N" "N")))))
   *TGIRR:TB-STYLE*)
 
@@ -394,7 +391,7 @@
   (if (not path) (setq path (findfile "TGIRR_TB_A2.dwg")))
   path)
 
-(defun TGIRR:TB-INSERT-TEMPLATE (path size / spec k point old-clayer entity data)
+(defun TGIRR:TB-INSERT-TEMPLATE (path size / spec k point old-clayer previous entity data)
   (setq spec (assoc size *TGIRR:TB-SIZES*))
   (if (not spec)
     nil
@@ -405,66 +402,102 @@
                         0.0))
       (setq old-clayer (TGIRR:TB-GETVAR "CLAYER"))
       (TGIRR:TB-SETVAR "CLAYER" *TGIRR:TB-LAYER*)
-      (command "_.-INSERT" path point k k 0.0)
+      (setq previous (entlast))
+      (command "_.-INSERT" path (trans point 0 1) k k 0.0)
       (if old-clayer (TGIRR:TB-SETVAR "CLAYER" old-clayer))
       (setq entity (entlast))
       (setq data (if entity (entget entity)))
-      (if (and data
+      (if (and data (not (equal entity previous))
                (= "INSERT" (cdr (assoc 0 data)))
                (= "TGIRR_TB_A2" (strcase (cdr (assoc 2 data)))))
-        entity
+        (progn
+          ;; INSERT also applies the DWG unit conversion (the supplied template
+          ;; says inches). The dimensions above are already in paper mm, so set
+          ;; the final block scales explicitly, independent of INSUNITS.
+          (setq data (subst (cons 41 k) (assoc 41 data) data))
+          (setq data (subst (cons 42 k) (assoc 42 data) data))
+          (setq data (subst (cons 43 k) (assoc 43 data) data))
+          (if (entmod data)
+            (progn (entupd entity) entity)
+            (progn (entdel entity) nil)))
         nil))))
 
-(defun TGIRR:TB-MEDIA-MATCH (names w h / target n key)
-  ;; Uu tien ten media co dung kich thuoc NGANG x DAI (vd 420.00_x_297.00),
-  ;; tranh chon nham ban portrait cung kho (297.00_x_420.00).
-  (setq key (strcat (rtos w 2 2) "_X_" (rtos h 2 2)))
+(defun TGIRR:TB-MEDIA-MATCH (names w h / target n key integer-key old-dimzin)
+  ;; RTOS respects DIMZIN even with an explicit precision. Canonical media
+  ;; names normally contain two decimal places regardless of drawing settings.
+  (setq old-dimzin (TGIRR:TB-GETVAR "DIMZIN"))
+  (TGIRR:TB-SETVAR "DIMZIN" 0)
+  (setq key (strcat (rtos w 2 2) "_X_" (rtos h 2 2))
+        integer-key (strcat (rtos w 2 0) "_X_" (rtos h 2 0)))
+  (if old-dimzin (TGIRR:TB-SETVAR "DIMZIN" old-dimzin))
   (foreach n names
     (if (and (not target) n (= (type n) 'STR)
              (vl-string-search key (vl-string-translate " " "_" (strcase n))))
       (setq target n)))
+  (if (not target)
+    (foreach n names
+      (if (and (not target) n (= (type n) 'STR)
+               (vl-string-search integer-key (vl-string-translate " " "_" (strcase n))))
+        (setq target n))))
   target)
 
-;; Dat Page Setup cua Layout: kho giay, vung in = Layout, ty le 1:1.
-;; Nho vay Print/Preview dung dung to giay cua khung vua chen.
-;; Dung ActiveX va bo qua loi tren cac CAD khong ho tro day du thuoc tinh.
-(defun TGIRR:TB-PAGESETUP (size / spec app doc lay names media)
-  (setq spec (assoc size *TGIRR:TB-SIZES*))
-  (if spec
+;; Return T only if every required page-setup operation succeeds. In particular,
+;; Core Console and some CAD hosts do not expose an ActiveDocument through COM.
+(defun TGIRR:TB-PAGESETUP (size / spec app doc lay names media result ok operation)
+  (setq spec (assoc size *TGIRR:TB-SIZES*) ok T)
+  (if (not spec) (setq ok nil))
+  (if ok
     (progn
       (setq app (vl-catch-all-apply 'vlax-get-acad-object '()))
-      (if (not (vl-catch-all-error-p app))
+      (if (or (vl-catch-all-error-p app) (not app)) (setq ok nil))))
+  (if ok
+    (progn
+      (setq doc (vl-catch-all-apply 'vla-get-ActiveDocument (list app)))
+      (if (or (vl-catch-all-error-p doc) (not doc)) (setq ok nil))))
+  (if ok
+    (progn
+      (setq lay (vl-catch-all-apply 'vla-get-ActiveLayout (list doc)))
+      (if (or (vl-catch-all-error-p lay) (not lay)) (setq ok nil))))
+  (if ok
+    (progn
+      ;; Some compatible CAD hosts omit this optional refresh method.
+      (vl-catch-all-apply 'vla-RefreshPlotDeviceInfo (list lay))))
+  (if ok
+    (progn
+      (setq names (vl-catch-all-apply 'vla-GetCanonicalMediaNames (list lay)))
+      (if (vl-catch-all-error-p names)
+        (setq ok nil)
         (progn
-          (setq doc (vl-catch-all-apply 'vla-get-ActiveDocument (list app)))
-          (if (not (vl-catch-all-error-p doc))
+          (setq names (vl-catch-all-apply 'vlax-variant-value (list names)))
+          (if (vl-catch-all-error-p names)
+            (setq ok nil)
             (progn
-              (setq lay (vl-catch-all-apply 'vla-get-ActiveLayout (list doc)))
-              (if (not (vl-catch-all-error-p lay))
-                (progn
-                  ;; 1 = milimet
-                  (vl-catch-all-apply 'vla-put-PaperUnits (list lay 1))
-                  (setq names (vl-catch-all-apply 'vla-GetCanonicalMediaNames (list lay)))
-                  (if (not (vl-catch-all-error-p names))
-                    (progn
-                      (setq names (vl-catch-all-apply 'vlax-safearray->list
-                                    (list (vlax-variant-value names))))
-                      (if (not (vl-catch-all-error-p names))
-                        (progn
-                          (setq media (TGIRR:TB-MEDIA-MATCH names (nth 1 spec) (nth 2 spec)))
-                          (if media
-                            (vl-catch-all-apply 'vla-put-CanonicalMediaName (list lay media))
-                            (prompt (strcat (TGIRR:STR "TB_NCHUA_TIM_THAY_KHO_IN") size
-                                           (TGIRR:STR "TB_TRONG_MAY_IN_HIEN_TAI_HAY_CH"))))))))
-                  ;; 5 = acLayout (in toan bo to giay)
-                  (vl-catch-all-apply 'vla-put-PlotType (list lay 5))
-                  (vl-catch-all-apply 'vla-put-UseStandardScale (list lay :vlax-true))
-                  ;; 16 = acScale1to1
-                  (vl-catch-all-apply 'vla-put-StandardScale (list lay 16))
-                  (vl-catch-all-apply 'vla-put-PlotRotation (list lay 0))
-                  T)))))))))
+              (setq names (vl-catch-all-apply 'vlax-safearray->list (list names)))
+              (if (vl-catch-all-error-p names) (setq ok nil))))))))
+  (if ok
+    (progn
+      (setq media (TGIRR:TB-MEDIA-MATCH names (nth 1 spec) (nth 2 spec)))
+      (if (not media) (setq ok nil))))
+  (if ok
+    (foreach operation (list (list 'vla-put-PaperUnits 1)
+                             (list 'vla-put-CanonicalMediaName media)
+                             ;; ActiveX AcPlotType: acLayout=5; AcPlotScale: ac1_1=16.
+                             (list 'vla-put-PlotType 5)
+                             (list 'vla-put-UseStandardScale :vlax-true)
+                             (list 'vla-put-StandardScale 16)
+                             (list 'vla-put-PlotRotation 0))
+      (setq result (vl-catch-all-apply (car operation) (list lay (cadr operation))))
+      (if (vl-catch-all-error-p result) (setq ok nil))))
+  ok)
+
+(defun TGIRR:TB-REPORT-PAGESETUP (size)
+  (if (TGIRR:TB-PAGESETUP size)
+    (prompt (strcat (TGIRR:STR "TB_NDA_DAT_KHO_IN") size
+                    (TGIRR:STR "TB_PAGESETUP_SUCCESS")))
+    (prompt (TGIRR:STR "TB_PAGESETUP_FAILED"))))
 
 ;; Khung don gian (du phong khi thieu file TGIRR_TB_A2.dwg).
-(defun TGIRR:TB-INSERT-SIMPLE (size / name existing replace answer keep point insert)
+(defun TGIRR:TB-INSERT-SIMPLE (size / name existing replace answer keep point insert entity pair)
   (setq name (TGIRR:TB-BLOCK-NAME (strcat "TGIRR_TB_" size)))
   (setq existing (TGIRR:TB-INSERTS nil))
   (setq replace nil
@@ -476,8 +509,7 @@
       (if (or (= answer "") (= (strcase answer) "Y"))
         (progn
           (setq replace T)
-          (setq keep (TGIRR:TB-VALUES (car existing)))
-          (foreach entity existing (entdel entity))))))
+          (setq keep (TGIRR:TB-VALUES (car existing)))))))
   (if (or (not existing) replace)
     (progn
       (if (not (TGIRR:TB-BLOCK-DEFINE name size))
@@ -487,14 +519,14 @@
           (setq insert (TGIRR:TB-INSERT name point))
           (if insert
             (progn
-              (TGIRR:TB-PAGESETUP size)
-              (prompt (strcat (TGIRR:STR "TB_NDA_DAT_KHO_IN") size
-                             (TGIRR:STR "TB_VUNG_IN_LAYOUT_TY_LE_1_1_CAN"))))
+              (foreach pair keep (TGIRR:TB-ATTR-PUT insert (car pair) (cdr pair)))
+              (foreach entity existing (entdel entity))
+              (TGIRR:TB-REPORT-PAGESETUP size))
             (prompt (strcat (TGIRR:STR "TB_NKHONG_CHEN_DUOC_BLOCK") name "."))))))
     (prompt (TGIRR:STR "TB_NGIU_NGUYEN_KHUNG_TEN_HIEN_C")))
   (princ))
 
-(defun c:KHO (/ size path existing replace answer insert)
+(defun TGIRR:TB-INSERT-COMMAND (/ size path existing replace answer insert entity)
   (if (not (TGIRR:TB-PREPARE))
     (prompt (TGIRR:STR "TB_NDA_HUY_KHUNG_TEN_CHI_DAT_DU"))
     (progn
@@ -514,20 +546,97 @@
                     (TGIRR:STR "TB_NLAYOUT_DA_CO_KHUNG_THAY_THE")))
                   (if (or (= answer "") (= (strcase answer) "Y"))
                     (progn
-                      (setq replace T)
-                      (foreach entity existing (entdel entity))))))
+                      (setq replace T)))))
               (if (or (not existing) replace)
                 (progn
                   (setq insert (TGIRR:TB-INSERT-TEMPLATE path size))
                   (if insert
                     (progn
-                      (TGIRR:TB-PAGESETUP size)
-                      (prompt (strcat (TGIRR:STR "TB_NDA_CHEN_KHUNG_TRONG") size
-                                     (TGIRR:STR "TB_VA_DAT_IN_LAYOUT_1_1_TU_THEM"))))
+                      (foreach entity existing (entdel entity))
+                      (prompt (strcat (TGIRR:STR "TB_NDA_CHEN_KHUNG_TRONG") size "."))
+                      (TGIRR:TB-REPORT-PAGESETUP size))
                     (prompt (TGIRR:STR "TB_NKHONG_CHEN_DUOC_KHUNG_KIEM_"))))
                 (prompt (TGIRR:STR "TB_NGIU_NGUYEN_KHUNG_HIEN_CO"))))
             (TGIRR:TB-INSERT-SIMPLE size))))
       (princ))))
+
+;;; ----- Chon khung co san va dat Plot Window --------------------------------
+;; Bounding box cua block / duong bao kin la WCS. Window su dung he toa do
+;; man hinh (DCS), nen chuyen ca bon goc, sau do tinh lai min/max.
+(defun TGIRR:TB-WINDOW-BOUNDS (entity / data kind obj result lo hi corners p xs ys)
+  (setq data (entget entity) kind (cdr (assoc 0 data)))
+  (if (and (or (= kind "INSERT")
+               (and (member kind '("LWPOLYLINE" "POLYLINE"))
+                    (= 1 (logand 1 (cdr (assoc 70 data))))))
+           (= (strcase (cdr (assoc 410 data))) (strcase (getvar "CTAB"))))
+    (progn
+      (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list entity)))
+      (if (not (vl-catch-all-error-p obj))
+        (progn
+          (setq result (vl-catch-all-apply 'vla-GetBoundingBox (list obj 'lo 'hi)))
+          (if (not (vl-catch-all-error-p result))
+            (progn
+              (setq lo (vlax-safearray->list lo) hi (vlax-safearray->list hi))
+              (setq corners (list lo hi
+                                  (list (car lo) (cadr hi) (caddr lo))
+                                  (list (car hi) (cadr lo) (caddr hi))))
+              (foreach p corners
+                (setq p (trans p 0 2) xs (cons (car p) xs) ys (cons (cadr p) ys)))
+              (setq lo (list (apply 'min xs) (apply 'min ys))
+                    hi (list (apply 'max xs) (apply 'max ys)))
+              (if (and (> (- (car hi) (car lo)) 1e-9)
+                       (> (- (cadr hi) (cadr lo)) 1e-9))
+                (list lo hi)))))))))
+
+(defun TGIRR:TB-POINT2-ARRAY (point / array)
+  (setq array (vlax-make-safearray vlax-vbDouble '(0 . 1)))
+  (vlax-safearray-fill array point))
+
+;; Khong doi thiet bi/kho giay; Plot Window + Fit + Center chi dat cho tab nay.
+(defun TGIRR:TB-APPLY-WINDOW (bounds / app doc lay result ok op)
+  (setq ok T app (vl-catch-all-apply 'vlax-get-acad-object '()))
+  (if (or (not app) (vl-catch-all-error-p app)) (setq ok nil))
+  (if ok (progn
+    (setq doc (vl-catch-all-apply 'vla-get-ActiveDocument (list app)))
+    (if (or (not doc) (vl-catch-all-error-p doc)) (setq ok nil))))
+  (if ok (progn
+    (setq lay (vl-catch-all-apply 'vla-get-ActiveLayout (list doc)))
+    (if (or (not lay) (vl-catch-all-error-p lay)) (setq ok nil))))
+  (if ok (progn
+    (setq result (vl-catch-all-apply 'vla-SetWindowToPlot
+       (list lay (TGIRR:TB-POINT2-ARRAY (car bounds)) (TGIRR:TB-POINT2-ARRAY (cadr bounds)))))
+    (if (vl-catch-all-error-p result) (setq ok nil))))
+  (if ok
+    (foreach op (list (list 'vla-put-PlotType 4)
+                      (list 'vla-put-UseStandardScale :vlax-true)
+                      (list 'vla-put-StandardScale 0)
+                      (list 'vla-put-CenterPlot :vlax-true))
+      (if ok (progn
+        (setq result (vl-catch-all-apply (car op) (list lay (cadr op))))
+        (if (vl-catch-all-error-p result) (setq ok nil))))))
+  (if (and (not ok) result (vl-catch-all-error-p result))
+    (prompt (strcat "\n[TGIRR] " (vl-catch-all-error-message result))))
+  ok)
+
+(defun c:KHOWIN (/ picked bounds)
+  (cond
+    ((and (= 0 (getvar "TILEMODE")) (/= 1 (getvar "CVPORT")))
+      (prompt (TGIRR:STR "TB_WINDOW_PAPERSPACE")))
+    ((setq picked (entsel (TGIRR:STR "TB_WINDOW_PICK")))
+      (setq bounds (TGIRR:TB-WINDOW-BOUNDS (car picked)))
+      (if (not bounds)
+        (prompt (TGIRR:STR "TB_WINDOW_INVALID"))
+        (if (TGIRR:TB-APPLY-WINDOW bounds)
+          (prompt (TGIRR:STR "TB_WINDOW_SUCCESS"))
+          (prompt (TGIRR:STR "TB_WINDOW_FAILED")))))
+    (T (prompt (TGIRR:STR "TB_NDA_HUY"))))
+  (princ))
+
+(defun c:KHO (/ choice)
+  (initget "Chon Chen")
+  (setq choice (getkword (TGIRR:STR "TB_WINDOW_MODE")))
+  (if (= choice "Chen") (TGIRR:TB-INSERT-COMMAND) (c:KHOWIN))
+  (princ))
 
 ;;; ==========================================================================
 ;;; TENBV - dien / dong bo thong tin khung ten

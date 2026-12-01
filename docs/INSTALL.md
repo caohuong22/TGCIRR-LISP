@@ -70,5 +70,5 @@ lenh vua tat khoi phien hien tai). `TGIRRSTATUS` in trang thai nap de chan doan.
 
 ## Giao dien chi co icon
 
-Moi nut tren Ribbon, palette, Quick Tools va thanh cong cu native chi hien icon (khong co chu
+Moi nut tren Ribbon, palette va thanh cong cu native chi hien icon (khong co chu
 tren nut). Hover vao nut de xem ten lenh (vd `HBD`) va cach dung ngan (`ID - cach dung`).

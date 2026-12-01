@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Tgirrr.CadLisp {
- internal sealed class LinetypeDefinition { public string Name,Description,Text,Style,SourcePath;public double Dash,Before,Y,Scale,After; }
+ internal sealed class LinetypeDefinition { public string Name,Description,Text,Style,SourcePath;public double Dash,Before,Y,Scale,After; public override string ToString(){return Name;} }
 
  /// <summary>
  /// Doc/ghi file .LIN va sinh dinh nghia net co chu. Tach khoi LinetypeService
