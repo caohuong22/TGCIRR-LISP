@@ -25,7 +25,7 @@ Thư viện AutoLISP + .NET tiếng Việt gồm công cụ bố trí tưới, �
 
 - Gõ **`TGIRRSETTINGS`** (hoặc nút ⚙ trên palette): bỏ dấu lệnh không muốn nạp —
   **lưu ngay mỗi lần tick**, đóng bằng X/Esc cũng không mất.
-- Danh sách gồm 14 lệnh AutoLISP (SBS/SBSE/SCH, HBD/JH/SP2PL, DOITEXT/DOIMTEXT, KHO/TENBV, QLD/QLDX/QLDH, TGIRRBAR)
+- Danh sách gồm 15 lệnh AutoLISP (SBS/SBSE/SCH, HBD/JH/SP2PL, DOITEXT/DOIMTEXT, KHO/TENBV, QLD/QLDX/QLDH, FIXLAYOUT, TGIRRBAR)
   và 8 lệnh .NET (CVPL, VDNG, TNET, TGL, TGLADD, TL, TGN, CPLUS).
 - Lệnh .NET đăng ký **tên nội bộ `TGIRR<CMD>`**; `TGIRRCOMMANDS.lsp` (sinh tự động) tạo lại tên
   quen thuộc `TL`, `TGL`… nên tắt `TL` là LISP `TL` của anh chạy được.

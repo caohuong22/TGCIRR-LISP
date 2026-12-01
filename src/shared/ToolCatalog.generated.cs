@@ -232,9 +232,18 @@ namespace Tgirrr.CadLisp {
          menuTag: "TGIRRIN", menuLabel: "Bang quan ly profile in theo Layout (TGIRRIN)",
          menuHelp: "Xem page setup tung layout, ap profile in da luu cho mot hoac tat ca layout"),
        new TgToolInfo(
+         id: "FIXLAYOUT", cmd: "FIXLAYOUT", label: "L\u00e0m s\u1ea1ch Layout", icon: "fix-layout",
+         aliases: TgToolCatalog.NoAliases, groupKey: "PRINT", groupTitle: "IN \u1ea4N & KHUNG T\u00caN", accent: TgToolAccent.Green,
+         ribbonPanel: "KHUNG T\u00caN", hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 23, isTool: true,
+         keepSelection: false, requiresSelection: false, runner: "command", managed: false,
+         tipTitle: "FIXLAYOUT \u2014 L\u00e0m s\u1ea1ch & kh\u00f4i ph\u1ee5c Layout", tipDesc: "T\u1ea1o l\u1ea1i t\u1eebng Layout s\u1ea1ch t\u1eeb Layout c\u0169 qua ActiveX: gi\u1eef nguy\u00ean \u0111\u1ed1i t\u01b0\u1ee3ng, tr\u1ea1ng th\u00e1i b\u1eadt/t\u1eaft Viewport, TabOrder v\u00e0 kh\u00f4i ph\u1ee5c Page Setup chu\u1ea9n (DWG To PDF.pc3, A3, mm, monochrome.ctb, t\u1ef1 xoay 0/90\u00b0).",
+         tipUsage: "G\u00f5 FIXLAYOUT ho\u1eb7c b\u1ea5m n\u00fat; ch\u1ecdn All (t\u1ea5t c\u1ea3 Layout, m\u1eb7c \u0111\u1ecbnh khi Enter) ho\u1eb7c Current (Layout hi\u1ec7n h\u00e0nh). T\u1ef1 m\u1edf kh\u00f3a t\u1ea1m layer kh\u00f3a \u0111\u1ec3 b\u1eadt l\u1ea1i Viewport r\u1ed3i tr\u1ea3 nguy\u00ean tr\u1ea1ng th\u00e1i c\u0169.", tipCommand: "L\u1ec7nh: FIXLAYOUT",
+         menuTag: "FIXLAYOUT", menuLabel: "Lam sach va khoi phuc Layout (&FIXLAYOUT)",
+         menuHelp: "Tao lai Layout sach giu nguyen doi tuong, Viewport va khoi phuc Page Setup chuan"),
+       new TgToolInfo(
          id: "TGIRRPALETTE", cmd: "TGIRRPALETTE", label: "B\u1ea3ng c\u00f4ng c\u1ee5 Palette", icon: "palette",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 23, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 24, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRPALETTE \u2014 B\u1ea3ng c\u00f4ng c\u1ee5 Palette", tipDesc: "B\u1eadt/t\u1eaft palette c\u00f4ng c\u1ee5 TGIRR CAD ch\u1ee9a to\u00e0n b\u1ed9 l\u1ec7nh theo nh\u00f3m.",
          tipUsage: "Palette t\u1ef1 nh\u1edb v\u1ecb tr\u00ed, k\u00edch th\u01b0\u1edbc v\u00e0 tr\u1ea1ng th\u00e1i neo gi\u1eefa c\u00e1c phi\u00ean CAD.", tipCommand: "L\u1ec7nh: TGIRRPALETTE",
@@ -243,7 +252,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRSETTINGS", cmd: "TGIRRSETTINGS", label: "C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", icon: "settings",
          aliases: TgToolCatalog.NoAliases, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 24, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 25, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRSETTINGS \u2014 C\u00e0i \u0111\u1eb7t n\u1ea1p LISP", tipDesc: "B\u1eadt/t\u1eaft n\u1ea1p t\u1eebng file AutoLISP c\u1ee7a TGIRR \u0111\u1ec3 tr\u00e1nh xung \u0111\u1ed9t v\u1edbi LISP kh\u00e1c.",
          tipUsage: "M\u1edf h\u1ed9p tho\u1ea1i, b\u1ecf d\u1ea5u c\u00e1c LISP kh\u00f4ng mu\u1ed1n n\u1ea1p r\u1ed3i b\u1ea5m L\u01b0u. LISP \u0111\u00e3 n\u1ea1p trong phi\u00ean hi\u1ec7n t\u1ea1i kh\u00f4ng g\u1ee1 \u0111\u01b0\u1ee3c, n\u00ean thay \u0111\u1ed5i \u00e1p d\u1ee5ng t\u1eeb l\u1ea7n kh\u1edfi \u0111\u1ed9ng CAD sau.", tipCommand: "L\u1ec7nh: TGIRRSETTINGS",
@@ -252,7 +261,7 @@ namespace Tgirrr.CadLisp {
        new TgToolInfo(
          id: "TGIRRBAR", cmd: "TGIRRBAR", label: "Thanh c\u00f4ng c\u1ee5 icon", icon: "toolbar",
          aliases: new[] { "TGIRRTB" }, groupKey: null, groupTitle: null, accent: TgToolAccent.Cyan,
-         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 25, isTool: false,
+         ribbonPanel: null, hosts: new[] { "AutoCAD", "ZWCAD", "GstarCAD" }, order: 26, isTool: false,
          keepSelection: false, requiresSelection: false, runner: "", managed: false,
          tipTitle: "TGIRRBAR \u2014 Thanh c\u00f4ng c\u1ee5 icon native", tipDesc: "B\u1eadt thanh c\u00f4ng c\u1ee5 icon native (dock/k\u00e9o th\u1ea3 nh\u01b0 toolbar CAD) ch\u1ee9a to\u00e0n b\u1ed9 l\u1ec7nh TGIRR, icon 16x16 v\u00e0 32x32.",
          tipUsage: "G\u00f5 TGIRRBAR: l\u1ec7nh t\u1ef1 th\u00eam th\u01b0 m\u1ee5c ch\u1ee9a icon v\u00e0o Support File Search Path, n\u1ea1p TGIRR_CAD.mnu v\u00e0 b\u1eadt thanh TGIRR CAD. B\u1ea5m chu\u1ed9t ph\u1ea3i l\u00ean thanh \u0111\u1ec3 dock tr\u00e1i/ph\u1ea3i/tr\u00ean ho\u1eb7c \u0111\u1ed5i sang icon l\u1edbn.", tipCommand: "L\u1ec7nh: TGIRRBAR (ho\u1eb7c TGIRRTB)",
@@ -296,7 +305,7 @@ namespace Tgirrr.CadLisp {
     new TgRibbonPanel("V\u0102N B\u1ea2N", new TgToolInfo[] { Find("CPLUS"), Find("TGN"), Find("DOITEXT"), Find("DOIMTEXT") }),
     new TgRibbonPanel("LAYER", new TgToolInfo[] { Find("TGL"), Find("TGLADD") }),
     new TgRibbonPanel("N\u00c9T V\u1ebc", new TgToolInfo[] { Find("TNET"), Find("VDNG") }),
-    new TgRibbonPanel("KHUNG T\u00caN", new TgToolInfo[] { Find("KHO"), Find("TENBV"), Find("DANHMUC"), Find("IN") }),
+    new TgRibbonPanel("KHUNG T\u00caN", new TgToolInfo[] { Find("KHO"), Find("TENBV"), Find("DANHMUC"), Find("IN"), Find("FIXLAYOUT") }),
     new TgRibbonPanel("GIAO DI\u1ec6N", new TgToolInfo[] { Find("TGIRRPALETTE"), Find("TGIRRSETTINGS") })
   };
 
@@ -320,6 +329,7 @@ namespace Tgirrr.CadLisp {
     new TgLoadUnit("DOITEXT.lsp", new[] { "DOITEXT", "DOIMTEXT" }, "Nhom chuyen doi Text <-> MText."),
     new TgLoadUnit("KHO.lsp", new[] { "KHO", "TENBV" }, "Nhom khung ten ban ve (chen khung, dien thong tin)."),
     new TgLoadUnit("QLDIM.lsp", new[] { "QLD", "QLDX", "QLDH" }, "Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai."),
+    new TgLoadUnit("FIXLAYOUT.lsp", new[] { "FIXLAYOUT" }, "Lam sach Layout loi, khoi phuc Viewport va Page Setup chuan PDF A3."),
     new TgLoadUnit("TGIRRBAR.lsp", new[] { "TGIRRBAR" }, "Thanh cong cu icon native TGIRR CAD.")
   };
 
@@ -370,6 +380,7 @@ namespace Tgirrr.CadLisp {
       if (id == "TENBV") return "title-sync";
       if (id == "DANHMUC") return "title-index";
       if (id == "IN") return "print-profile";
+      if (id == "FIXLAYOUT") return "fix-layout";
       if (id == "TGIRRPALETTE") return "palette";
       if (id == "TGIRRSETTINGS") return "settings";
       if (id == "TGIRRBAR") return "toolbar";

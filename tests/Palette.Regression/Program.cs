@@ -289,10 +289,10 @@ internal static class Program {
   Check("catalog co lenh TGIRRSETTINGS", all.Any(t => t.Id == "TGIRRSETTINGS"));
   Check("catalog khai bao du file LISP co the tat", TgToolCatalog.LoadUnits.Length >= 4);
   string[] lispCommands = TgToolCatalog.LoadUnitCommands();
-  Check("hop thoai liet ke du " + lispCommands.Length + " lenh LISP", lispCommands.Length == 14);
+  Check("hop thoai liet ke du " + lispCommands.Length + " lenh LISP", lispCommands.Length == 15);
   foreach (string cmd in new[] {
    "SBS", "SBSE", "SCH", "HBD", "JH", "SP2PL", "DOITEXT", "DOIMTEXT", "KHO", "TENBV",
-   "QLD", "QLDX", "QLDH", "TGIRRBAR"
+   "QLD", "QLDX", "QLDH", "FIXLAYOUT", "TGIRRBAR"
   }) {
    Check("hop thoai cai dat co lenh " + cmd, Array.IndexOf(lispCommands, cmd) >= 0);
    Check("lenh " + cmd + " thuoc mot file LISP", TgToolCatalog.LoadUnitFor(cmd) != null);

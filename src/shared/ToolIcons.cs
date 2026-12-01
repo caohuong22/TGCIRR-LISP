@@ -142,6 +142,10 @@ namespace Tgirrr.CadLisp {
       Glyph(dc, accent, stroke, "M9,12 V4 H23 V12 M9,22 H4 V12 H28 V22 H23",
        "M9,19 H23 V28 H9 Z M23,15 H24");
       break;
+     case "fix-layout":
+      Glyph(dc, accent, stroke, "M5,6 H21 V11 M5,6 V26 H24 V17 M9,11 H17",
+       "M20,4 L22,9 L27,11 L22,13 L20,18 L18,13 L13,11 L18,9 Z M12,21 H21");
+      break;
      case "palette":
       Glyph(dc, accent, stroke, "M4,5 H28 V27 H4 Z M12,5 V27",
        "M16,11 H24 M16,16 H24 M16,21 H21");

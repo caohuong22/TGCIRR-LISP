@@ -121,6 +121,9 @@
         },
         {
           "id": "IN"
+        },
+        {
+          "id": "FIXLAYOUT"
         }
       ]
     },
@@ -179,6 +182,13 @@
         "QLDH"
       ],
       "note": "Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai."
+    },
+    {
+      "file": "FIXLAYOUT.lsp",
+      "commands": [
+        "FIXLAYOUT"
+      ],
+      "note": "Lam sach Layout loi, khoi phuc Viewport va Page Setup chuan PDF A3."
     },
     {
       "file": "TGIRRBAR.lsp",
@@ -955,6 +965,39 @@
       "docs": {
         "section": "IN ẤN",
         "function": "Bảng quản lý profile in theo Layout: đọc page setup hiện hành của mọi layout, áp profile in đã lưu (máy in, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in màu) cho một hoặc tất cả layout bằng `PlotSettingsValidator` — không in thật"
+      }
+    },
+    {
+      "role": "tool",
+      "id": "FIXLAYOUT",
+      "cmd": "FIXLAYOUT",
+      "icon": "fix-layout",
+      "label": "Làm sạch Layout",
+      "aliases": [],
+      "group": "PRINT",
+      "ribbonPanel": "KHUNG TÊN",
+      "hosts": [
+        "AutoCAD",
+        "ZWCAD",
+        "GstarCAD"
+      ],
+      "keepSelection": false,
+      "requiresSelection": false,
+      "runner": "command",
+      "tip": {
+        "title": "FIXLAYOUT — Làm sạch & khôi phục Layout",
+        "desc": "Tạo lại từng Layout sạch từ Layout cũ qua ActiveX: giữ nguyên đối tượng, trạng thái bật/tắt Viewport, TabOrder và khôi phục Page Setup chuẩn (DWG To PDF.pc3, A3, mm, monochrome.ctb, tự xoay 0/90°).",
+        "usage": "Gõ FIXLAYOUT hoặc bấm nút; chọn All (tất cả Layout, mặc định khi Enter) hoặc Current (Layout hiện hành). Tự mở khóa tạm layer khóa để bật lại Viewport rồi trả nguyên trạng thái cũ.",
+        "command": "Lệnh: FIXLAYOUT"
+      },
+      "menu": {
+        "tag": "FIXLAYOUT",
+        "label": "Lam sach va khoi phuc Layout (&FIXLAYOUT)",
+        "help": "Tao lai Layout sach giu nguyen doi tuong, Viewport va khoi phuc Page Setup chuan"
+      },
+      "docs": {
+        "section": "IN ẤN",
+        "function": "Làm sạch Layout lỗi: tạo lại Layout sạch qua ActiveX, giữ đối tượng + trạng thái Viewport + TabOrder và khôi phục Page Setup chuẩn PDF A3"
       }
     },
     {

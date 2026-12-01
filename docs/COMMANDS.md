@@ -32,6 +32,7 @@ Nhập/nhan/tooltip của mọi lệnh khai báo **một lần** trong [`src/cat
 | IN ẤN | TENBV | Nhập thông tin dự án/bản vẽ bằng hộp thoại và điền vào khung tên theo vị trí (hiệu chỉnh bằng `TENBVCAL`) | Có (`TENBV`) |
 | IN ẤN | DANHMUC | Lập danh mục bản vẽ theo Layout từ thông tin khung tên (`TENBV`): chèn bảng `AcDbTable` vào layout chọn + xuất CSV (UTF-8 BOM) mở bằng Excel | Có (`DANHMUC`) |
 | IN ẤN | IN | Bảng quản lý profile in theo Layout: đọc page setup hiện hành của mọi layout, áp profile in đã lưu (máy in, khổ giấy, vùng in, tỷ lệ, xoay, kiểu in màu) cho một hoặc tất cả layout bằng `PlotSettingsValidator` — không in thật | Có (`IN`, `TGIRRIN`) |
+| IN ẤN | FIXLAYOUT | Làm sạch Layout lỗi: tạo lại Layout sạch qua ActiveX, giữ đối tượng + trạng thái Viewport + TabOrder và khôi phục Page Setup chuẩn PDF A3 | Có (`FIXLAYOUT`) |
 | GIAO DIỆN | TGIRRPALETTE | Bật/tắt bảng công cụ Palette (AutoCAD, ZWCAD & GstarCAD) | Có (`TGIRRPALETTE`) |
 | GIAO DIỆN | TGIRRSETTINGS | Bật/tắt nạp từng file AutoLISP (SBS, HBD, DOITEXT, TGIRRBAR) để tránh xung đột | Có (`TGIRRSETTINGS`) |
 | GIAO DIỆN | TGIRRBAR | Bật thanh công cụ icon native (toolbar ***TOOLBARS trong TGIRR_CAD.mnu) | Có (`TGIRRBAR`, `TGIRRTB`) |

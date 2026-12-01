@@ -27,6 +27,7 @@ ID_TGIRR_KHO     [Chon khung in hoac chen khung (&KHO)]^C^CKHO
 ID_TGIRR_TENBV   [Dien thong tin khung ten (&TENBV)]^C^CTENBV
 ID_TGIRR_DANHMUC [Danh muc ban ve theo Layout (&DANHMUC)]^C^CDANHMUC
 ID_TGIRR_TGIRRIN [Bang quan ly profile in theo Layout (TGIRRIN)]^C^CIN
+ID_TGIRR_FIXLAYOUT [Lam sach va khoi phuc Layout (&FIXLAYOUT)]^C^CFIXLAYOUT
                  [--]
 ID_TGIRR_PALETTE [Bang cong cu Palette (&PALETTE)]^C^CTGIRRPALETTE
                  [--]
@@ -59,6 +60,7 @@ ID_TGIRR_KHO     [_Button("KHO - Go KHO, Enter chon khung co san roi bam block h
 ID_TGIRR_TENBV   [_Button("TENBV - Dien thong tin, chon kho giay, bam Ap dung", "TENBV.bmp", "TENBV_L.bmp")]^C^CTENBV
 ID_TGIRR_DANHMUC [_Button("DANHMUC - Bam nut hoac go DANHMUC", "DANHMUC.bmp", "DANHMUC_L.bmp")]^C^CDANHMUC
 ID_TGIRR_TGIRRIN [_Button("IN - Bam nut hoac go TGIRRIN", "TGIRRIN.bmp", "TGIRRIN_L.bmp")]^C^CIN
+ID_TGIRR_FIXLAYOUT [_Button("FIXLAYOUT - Go FIXLAYOUT hoac bam nut; chon All (tat ca Layout, mac dinh...", "FIXLAYOUT.bmp", "FIXLAYOUT_L.bmp")]^C^CFIXLAYOUT
 
 ***HELPSTRINGS
 ID_TGIRR_HBD     [HBD - Chon truoc cac Hatch roi bam nut, hoac bam nut roi quet chon]
@@ -83,6 +85,7 @@ ID_TGIRR_KHO     [KHO - Go KHO, Enter chon khung co san roi bam block hoac duong
 ID_TGIRR_TENBV   [TENBV - Dien thong tin, chon kho giay, bam Ap dung]
 ID_TGIRR_DANHMUC [DANHMUC - Bam nut hoac go DANHMUC]
 ID_TGIRR_TGIRRIN [IN - Bam nut hoac go TGIRRIN]
+ID_TGIRR_FIXLAYOUT [FIXLAYOUT - Go FIXLAYOUT hoac bam nut; chon All (tat ca Layout, mac dinh...]
 ID_TGIRR_PALETTE [TGIRRPALETTE - Palette tu nho vi tri, kich thuoc va trang thai neo giua cac...]
 ID_TGIRR_SETTINGS [TGIRRSETTINGS - Mo hop thoai, bo dau cac LISP khong muon nap roi bam Luu]
 ID_TGIRR_BAR     [TGIRRBAR - Go TGIRRBAR: lenh tu them thu muc chua icon vao Support File...]

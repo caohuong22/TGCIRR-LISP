@@ -14,6 +14,7 @@
     <ComponentEntry AppName="Nhom chuyen doi Text &lt;-&gt; MText." ModuleName="./Contents/Lisp/DOITEXT.lsp" LoadOnAutoCADStartup="True" />
     <ComponentEntry AppName="Nhom khung ten ban ve (chen khung, dien thong tin)." ModuleName="./Contents/Lisp/KHO.lsp" LoadOnAutoCADStartup="True" />
     <ComponentEntry AppName="Quan ly dim cua TGIRR (TDL): xem, xoa, an/hien, chay lai." ModuleName="./Contents/Lisp/QLDIM.lsp" LoadOnAutoCADStartup="True" />
+    <ComponentEntry AppName="Lam sach Layout loi, khoi phuc Viewport va Page Setup chuan PDF A3." ModuleName="./Contents/Lisp/FIXLAYOUT.lsp" LoadOnAutoCADStartup="True" />
     <ComponentEntry AppName="Thanh cong cu icon native TGIRR CAD." ModuleName="./Contents/Lisp/TGIRRBAR.lsp" LoadOnAutoCADStartup="True" />
     <ComponentEntry AppName="TGIRR TGIRRCOMMANDS" ModuleName="./Contents/Lisp/TGIRRCOMMANDS.lsp" LoadOnAutoCADStartup="True" />
     <ComponentEntry AppName="TGIRR TGIRRLoader" ModuleName="./Contents/Lisp/TGIRRLoader.lsp" LoadOnAutoCADStartup="True" />

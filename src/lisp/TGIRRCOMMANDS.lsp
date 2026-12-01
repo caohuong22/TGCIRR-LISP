@@ -56,7 +56,7 @@
   (not (member id (TGIRR:CMDSET-DISABLED))))
 
 ;; Toan bo lenh TGIRR quan ly duoc (de canh bao khi tat sach).
-(setq *TGIRR:ALL-COMMANDS* (list "HBD" "JH" "SP2PL" "CVPL" "SBS" "SBSE" "SCH" "VDNG" "TNET" "TGL" "TGLADD" "TL" "TDL" "QLD" "TGN" "CPLUS" "DOITEXT" "DOIMTEXT" "KHO" "TENBV" "DANHMUC" "IN"))
+(setq *TGIRR:ALL-COMMANDS* (list "HBD" "JH" "SP2PL" "CVPL" "SBS" "SBSE" "SCH" "VDNG" "TNET" "TGL" "TGLADD" "TL" "TDL" "QLD" "TGN" "CPLUS" "DOITEXT" "DOIMTEXT" "KHO" "TENBV" "DANHMUC" "IN" "FIXLAYOUT"))
 
 (defun TGIRR:RUN (command / doc)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
@@ -145,6 +145,7 @@
 (if (not (TGIRR:LOAD-ENABLED-P "QLD")) (setq C:QLD nil))
 (if (not (TGIRR:LOAD-ENABLED-P "QLDX")) (setq C:QLDX nil))
 (if (not (TGIRR:LOAD-ENABLED-P "QLDH")) (setq C:QLDH nil))
+(if (not (TGIRR:LOAD-ENABLED-P "FIXLAYOUT")) (setq C:FIXLAYOUT nil))
 (if (not (TGIRR:LOAD-ENABLED-P "TGIRRBAR")) (setq C:TGIRRBAR nil))
 
 (princ)

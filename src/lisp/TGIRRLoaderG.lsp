@@ -131,6 +131,8 @@
         '(("KHO" (setq C:KHO nil)) ("TENBV" (setq C:TENBV nil)))))
       (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "QLDIM.lsp" '("QLD" "QLDX" "QLDH")
         '(("QLD" (setq C:QLD nil)) ("QLDX" (setq C:QLDX nil)) ("QLDH" (setq C:QLDH nil)))))
+      (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "FIXLAYOUT.lsp" '("FIXLAYOUT")
+        '(("FIXLAYOUT" (setq C:FIXLAYOUT nil)))))
       (TGIRR:SAFE '(TGIRR:G-LOAD-GROUP "TGIRRBAR.lsp" '("TGIRRBAR")
         '(("TGIRRBAR" (setq C:TGIRRBAR nil)))))
       (TGIRR:SAFE '(TGIRR:G-LOAD-FILE "TGIRRCOMMANDS.lsp"))
